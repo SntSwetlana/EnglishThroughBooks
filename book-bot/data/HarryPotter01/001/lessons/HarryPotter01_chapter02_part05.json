@@ -1,0 +1,179 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 2",
+    "part": "Page 5",
+    "title": "Chapter 2 Page 5",
+    "level": "B2/C1/C2",
+    "text": "As always, he becomes the target of unwarranted suspicion. Piers claims that Harry had been talking to the snake, and Uncle Vernon immediately assumes that Harry is somehow responsible. Rather than considering any rational explanation, the Dursleys respond with fear and hostility. Their reaction demonstrates how deeply they distrust anything connected to Harry.\n\nBack at Privet Drive, Harry receives his familiar punishment. He is locked inside his cupboard and denied food. Such treatment has become routine, reflecting years of persistent mistreatment and emotional neglect. Yet even in isolation, Harry remains remarkably resilient.\n\nLying awake in the darkness, he reflects on his life and the mystery surrounding his past. He possesses only fragmented recollections of his parents and continues to wonder why complete strangers sometimes seem to recognise him. Despite enduring loneliness, prejudice, and hardship, he has not become bitter. Instead, he retains a sense of curiosity, kindness, and hope.\n\nThe chapter concludes by reinforcing a central theme of the novel: appearances can be deceiving. To the outside world, Harry seems to be an ordinary boy living an ordinary life. In reality, however, he stands on the threshold of a destiny shaped by magic, mystery, and extraordinary circumstances. The escape of the snake is more than a bizarre incident—it is the first clear sign that the forces surrounding Harry's life are becoming impossible to suppress, and that his true identity will soon emerge.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/02",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+        "B2": {
+        "quizlet": [
+            ["locked inside", "заперт внутри", "locked inside his cupboard"],
+            ["denied food", "лишён еды", "denied food"],
+            ["lying awake", "лежа без сна", "Lying awake"],
+            ["ordinary life", "обычная жизнь", "ordinary life"],
+            ["strange people", "странные люди", "complete strangers"],
+            ["remain resilient", "оставаться стойким", "remains remarkably resilient"],
+            ["sense of hope", "чувство надежды", "sense of curiosity, kindness, and hope"],
+            ["become bitter", "стать озлобленным", "not become bitter"],
+            ["true identity", "истинная личность", "true identity"],
+            ["ordinary boy", "обычный мальчик", "ordinary boy"]
+        ]
+        },
+
+        "C1": {
+        "quizlet": [
+                ["unwarranted suspicion", "необоснованные подозрения", "unwarranted suspicion"],
+                ["rational explanation", "рациональное объяснение", "rational explanation"],
+                ["fear and hostility", "страх и враждебность", "fear and hostility"],
+                ["persistent mistreatment", "постоянное плохое обращение", "persistent mistreatment"],
+                ["emotional neglect", "эмоциональное пренебрежение", "emotional neglect"],
+                ["fragmented recollections", "обрывочные воспоминания", "fragmented recollections"],
+                ["central theme", "центральная тема", "central theme"],
+                ["appearances can be deceiving", "внешность может быть обманчива", "appearances can be deceiving"],
+                ["extraordinary circumstances", "необычайные обстоятельства", "extraordinary circumstances"],
+                ["surrounding his past", "окружающая его прошлое тайна", "mystery surrounding his past"]
+            ]
+        },
+
+        "C2": {
+         "quizlet": [
+                ["target of unwarranted suspicion", "объект необоснованных подозрений", "target of unwarranted suspicion"],
+                ["immediately assumes", "немедленно предполагает", "immediately assumes"],
+                ["rather than considering", "вместо того чтобы рассмотреть", "Rather than considering"],
+                ["reflecting years of", "отражая годы", "reflecting years of persistent mistreatment"],
+                ["despite enduring loneliness", "несмотря на пережитое одиночество", "Despite enduring loneliness"],
+                ["stands on the threshold of", "стоит на пороге", "stands on the threshold of a destiny"],
+                ["destiny shaped by", "судьба, сформированная", "destiny shaped by magic"],
+                ["first clear sign", "первый явный признак", "first clear sign"],
+                ["becoming impossible to suppress", "становятся невозможными для подавления", "becoming impossible to suppress"],
+                ["will soon emerge", "скоро проявится", "will soon emerge"]
+            ]
+        },
+    "questions": [
+        {
+        "type": "choice",
+        "question": "Why does Uncle Vernon blame Harry for the incident at the zoo?",
+        "options": [
+            "He saw Harry break the glass",
+            "Harry admitted responsibility",
+            "He assumes Harry is connected to strange events",
+            "The zoo staff blamed Harry"
+        ],
+        "answer": 2,
+        "explanation": "Uncle Vernon immediately assumes Harry is somehow responsible because he distrusts anything unusual connected to him."
+        },
+        {
+        "type": "choice",
+        "question": "How do the Dursleys react instead of seeking a rational explanation?",
+        "options": [
+            "With curiosity",
+            "With fear and hostility",
+            "With amusement",
+            "With sympathy"
+        ],
+        "answer": 1,
+        "explanation": "The text states that the Dursleys respond with fear and hostility rather than considering any rational explanation."
+        },
+        {
+        "type": "choice",
+        "question": "What punishment does Harry receive after returning home?",
+        "options": [
+            "He is sent to bed early",
+            "He loses his pocket money",
+            "He is locked in his cupboard and denied food",
+            "He is forbidden from going outside"
+        ],
+        "answer": 2,
+        "explanation": "Harry is locked inside his cupboard and denied food."
+        },
+        {
+        "type": "choice",
+        "question": "What does Harry's punishment reflect?",
+        "options": [
+            "A temporary misunderstanding",
+            "Years of mistreatment and neglect",
+            "A strict parenting style",
+            "Harry's bad behaviour"
+        ],
+        "answer": 1,
+        "explanation": "The punishment reflects years of persistent mistreatment and emotional neglect."
+        },
+        {
+        "type": "choice",
+        "question": "How does Harry respond to his difficult circumstances?",
+        "options": [
+            "He becomes angry and bitter",
+            "He runs away",
+            "He remains resilient",
+            "He stops trusting everyone"
+        ],
+        "answer": 2,
+        "explanation": "Despite his hardships, Harry remains remarkably resilient."
+        },
+        {
+        "type": "choice",
+        "question": "What does Harry think about while lying awake?",
+        "options": [
+            "His schoolwork",
+            "His future birthday",
+            "The mystery surrounding his past",
+            "The zoo employees"
+        ],
+        "answer": 2,
+        "explanation": "Harry reflects on his life and the mystery surrounding his past."
+        },
+        {
+        "type": "choice",
+        "question": "What memories does Harry have of his parents?",
+        "options": [
+            "Clear and detailed memories",
+            "Only fragmented recollections",
+            "No memories at all",
+            "Only happy memories"
+        ],
+        "answer": 1,
+        "explanation": "Harry possesses only fragmented recollections of his parents."
+        },
+        {
+        "type": "choice",
+        "question": "Despite loneliness and prejudice, what qualities does Harry retain?",
+        "options": [
+            "Pride and ambition",
+            "Anger and determination",
+            "Curiosity, kindness, and hope",
+            "Fear and caution"
+        ],
+        "answer": 2,
+        "explanation": "Harry retains a sense of curiosity, kindness, and hope."
+        },
+        {
+        "type": "choice",
+        "question": "What central theme does the chapter reinforce?",
+        "options": [
+            "Money brings happiness",
+            "Appearances can be deceiving",
+            "Friendship solves every problem",
+            "Children should obey adults"
+        ],
+        "answer": 1,
+        "explanation": "The chapter explicitly states that appearances can be deceiving."
+        },
+        {
+        "type": "choice",
+        "question": "What does the snake's escape symbolize?",
+        "options": [
+            "A random accident",
+            "The end of Harry's troubles",
+            "The first clear sign of Harry's magical destiny",
+            "The zoo's poor security"
+        ],
+        "answer": 2,
+        "explanation": "The escape is presented as the first clear sign that Harry's true identity and magical destiny are beginning to emerge."
+        }
+    ]
+  }
+}

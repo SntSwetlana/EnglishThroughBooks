@@ -1,0 +1,177 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 2",
+    "part": "Page 2",
+    "title": "Chapter 2 Page 2",
+    "level": "B2/C1/C2",
+    "text": "Harry remembers several examples. His hair mysteriously grew back overnight after Aunt Petunia cut it almost completely off. A jumper that she attempted to force him into suddenly shrank to an impossible size. On another occasion, while fleeing from Dudley's gang, Harry somehow found himself on the roof of the school kitchens. These incidents are never explained, yet they suggest the presence of a latent magical ability that Harry himself does not understand.\n\nUpon arriving at the zoo, Harry experiences one of the happiest mornings he has enjoyed in years. He keeps a safe distance from Dudley and Piers and spends his time observing the animals. Unlike many of the people around him, Harry displays genuine curiosity and empathy. These qualities become especially important when the group enters the reptile house.\n\nInside, Harry notices a large boa constrictor lying motionless behind a glass barrier. The snake appears exhausted and bored after years of captivity. Feeling an immediate connection, Harry begins silently communicating with it. To his astonishment, the snake seems capable of understanding him. The two share an unspoken bond based on their similar circumstances. Both are confined, misunderstood, and deprived of freedom.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/02",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": { 
+        "B2": { 
+            "quizlet": [ 
+                ["grew back overnight", "отросли за ночь", "grew back overnight"], 
+                ["cut it off", "отрезать", "cut it almost completely off"], 
+                ["safe distance", "безопасное расстояние", "safe distance"], 
+                ["spend his time", "проводить время", "spends his time"], 
+                ["reptile house", "террариум", "reptile house"], 
+                ["glass barrier", "стеклянная перегородка", "glass barrier"], 
+                ["years of captivity", "годы в неволе", "years of captivity"], 
+                ["unspoken bond", "молчаливая связь", "unspoken bond"], 
+                ["similar circumstances", "похожие обстоятельства", "similar circumstances"], 
+                ["deprived of freedom", "лишённые свободы", "deprived of freedom"] 
+            ] 
+        }, 
+        "C1": { 
+            "quizlet": [ 
+                ["school kitchens", "школьные кухни", "school kitchens"], 
+                ["latent magical ability", "скрытая магическая способность", "latent magical ability"], 
+                ["genuine curiosity", "искреннее любопытство", "genuine curiosity"], 
+                ["display empathy", "проявлять сочувствие", "displays genuine curiosity and empathy"], 
+                ["immediate connection", "мгновенная связь", "immediate connection"], 
+                ["capable of understanding", "способный понимать", "capable of understanding him"], 
+                ["motionless behind", "неподвижно лежащий за", "lying motionless behind"], 
+                ["to his astonishment", "к его изумлению", "To his astonishment"], 
+                ["confined and misunderstood", "заточённые и непонятые", "confined, misunderstood"], 
+                ["suggest the presence of", "указывать на наличие", "suggest the presence of"] 
+            ] 
+        }, 
+        "C2": { 
+            "quizlet": [ 
+                ["mysteriously grew back", "таинственным образом отросли", "mysteriously grew back"], 
+                ["attempted to force him into", "пыталась заставить его надеть", "attempted to force him into"], 
+                ["shrank to an impossible size", "сжался до невозможного размера", "shrank to an impossible size"], 
+                ["fleeing from Dudley's gang", "убегая от банды Дадли", "fleeing from Dudley's gang"], 
+                ["found himself on the roof", "обнаружил себя на крыше", "found himself on the roof"], 
+                ["never explained", "никогда не были объяснены", "never explained"], 
+                ["upon arriving at the zoo", "по прибытии в зоопарк", "Upon arriving at the zoo"], 
+                ["one of the happiest mornings", "одно из самых счастливых утр", "one of the happiest mornings"], 
+                ["silently communicating", "молча общаясь", "silently communicating"], 
+                ["both are confined", "оба находятся в заточении", "Both are confined"] 
+            ] 
+        } 
+    }, 
+    "questions": [ 
+        { 
+            "type": "choice", 
+            "question": "What happened to Harry's hair after Aunt Petunia cut it?", 
+            "options": [ 
+                "It stayed short", 
+                "It turned grey", 
+                "It grew back overnight", 
+                "It fell out completely" 
+            ], 
+            "answer": 2, 
+            "explanation": "Harry remembers that his hair mysteriously grew back overnight after it had been cut."
+        }, 
+        { 
+            "type": "choice", 
+            "question": "What happened to the jumper Aunt Petunia tried to force Harry into?", 
+            "options": [ 
+                "It tore apart", 
+                "It became dirty", 
+                "It disappeared", 
+                "It shrank to an impossible size" 
+            ], 
+            "answer": 3, 
+            "explanation": "The jumper suddenly shrank to an impossible size when Aunt Petunia tried to force Harry into it." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "Where did Harry unexpectedly find himself while escaping Dudley's gang?", 
+            "options": [ 
+                "In a tree", 
+                "On the school roof", 
+                "In a classroom", 
+                "At Mrs Figg's house" 
+            ], 
+            "answer": 1, 
+            "explanation": "Harry somehow ended up on the roof of the school kitchens while fleeing from Dudley's gang." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "What do these strange incidents suggest?", 
+            "options": [ 
+                "Harry is very lucky", 
+                "Harry is imagining things", 
+                "Harry possesses a latent magical ability", 
+                "Harry is a talented athlete" 
+            ], 
+            "answer": 2, 
+            "explanation": "Although unexplained, the incidents suggest the presence of a latent magical ability." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "How does Harry spend his time at the zoo?", 
+            "options": [ 
+                "Following Dudley", 
+                "Buying souvenirs", 
+                "Observing the animals", 
+                "Talking to visitors" 
+            ], 
+            "answer": 2, 
+            "explanation": "Harry keeps his distance from Dudley and spends his time observing the animals." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "Which qualities does Harry display at the zoo?", 
+            "options": [ 
+                "Anger and impatience", 
+                "Curiosity and empathy", 
+                "Pride and arrogance", 
+                "Fear and suspicion" 
+            ], 
+            "answer": 1, 
+            "explanation": "The text specifically states that Harry displays genuine curiosity and empathy." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "What animal attracts Harry's attention in the reptile house?", 
+            "options": [ 
+                "A cobra", 
+                "A crocodile", 
+                "A boa constrictor", 
+                "A lizard" 
+            ], 
+            "answer": 2, 
+            "explanation": "Harry notices a large boa constrictor lying behind a glass barrier." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "How does the snake appear after years of captivity?", 
+            "options": [ 
+                "Aggressive and dangerous", 
+                "Exhausted and bored", 
+                "Excited and energetic", 
+                "Confused and frightened" 
+            ], 
+            "answer": 1, 
+            "explanation": "The snake appears exhausted and bored after years of captivity." 
+        }, 
+        { 
+            "type": "choice", 
+            "question": "What surprises Harry about the snake?", 
+            "options": [ 
+                "It attacks visitors", 
+                "It escapes its enclosure", 
+                "It seems capable of understanding him", 
+                "It is larger than expected" 
+            ], 
+            "answer": 2, 
+            "explanation": "Harry is astonished because the snake appears able to understand him." 
+            
+        }, 
+        { 
+            "type": "choice", 
+            "question": "Why do Harry and the snake form a connection?", 
+            "options": [ 
+                "They are both lonely and confined", 
+                "They both enjoy the zoo", 
+                "They dislike Dudley", 
+                "They are both magical" ], 
+            "answer": 0, 
+            "explanation": "The text explains that both are confined, misunderstood, and deprived of freedom, creating an unspoken bond between them." 
+        } 
+    ] 
+}

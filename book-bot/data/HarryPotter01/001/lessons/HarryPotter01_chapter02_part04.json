@@ -1,0 +1,179 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 2",
+    "part": "Page 4",
+    "title": "Chapter 2 Page 4",
+    "level": "B2/C1/C2",
+    "text": "Through gestures, the snake reveals that it comes from Brazil but has never actually seen its homeland because it was bred in captivity. This revelation deepens Harry's sympathy. He recognises a fellow victim of circumstances beyond its control. Their interaction represents one of the first moments in Harry's life when he experiences genuine understanding from another living creature.\n\nThe atmosphere changes dramatically when Dudley pushes Harry aside and demands a better view of the snake. Moments later, something extraordinary occurs. The glass front of the enclosure vanishes without warning. Freed from captivity, the boa constrictor rapidly uncoils and escapes. As it slithers past Harry, it appears to thank him before disappearing into the zoo.\n\nThe event creates chaos throughout the reptile house. Visitors scream, employees panic, and the Dursleys are left in shock. Yet despite the confusion, nobody can explain how the glass disappeared. Once again, Harry finds himself at the centre of an unexplained phenomenon.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/02",
+        "title": "🎧 Listen to audio"
+    },
+    "levels": {
+        "B2": {
+        "quizlet": [
+            ["comes from Brazil", "родом из Бразилии", "comes from Brazil"],
+            ["bred in captivity", "выращен в неволе", "bred in captivity"],
+            ["push aside", "оттолкнуть в сторону", "pushes Harry aside"],
+            ["better view", "лучший обзор", "better view"],
+            ["glass front", "стеклянная стенка", "glass front"],
+            ["without warning", "без предупреждения", "without warning"],
+            ["rapidly uncoils", "быстро разворачивается", "rapidly uncoils"],
+            ["slithers past", "проскальзывает мимо", "slithers past Harry"],
+            ["left in shock", "остались в шоке", "left in shock"],
+            ["at the centre of", "в центре чего-либо", "at the centre of"]
+        ]
+        },
+
+        "C1": {
+        "quizlet": [
+            ["deepens Harry's sympathy", "усиливает сочувствие Гарри", "deepens Harry's sympathy"],
+            ["fellow victim", "товарищ по несчастью", "fellow victim"],
+            ["circumstances beyond its control", "обстоятельства вне его контроля", "circumstances beyond its control"],
+            ["genuine understanding", "искреннее понимание", "genuine understanding"],
+            ["living creature", "живое существо", "living creature"],
+            ["atmosphere changes dramatically", "атмосфера резко меняется", "atmosphere changes dramatically"],
+            ["extraordinary occurs", "происходит нечто необыкновенное", "something extraordinary occurs"],
+            ["freed from captivity", "освобождён из неволи", "Freed from captivity"],
+            ["creates chaos", "создаёт хаос", "creates chaos"],
+            ["unexplained phenomenon", "необъяснимое явление", "unexplained phenomenon"]
+        ]
+        },
+
+        "C2": {
+        "quizlet": [
+            ["has never actually seen its homeland", "никогда не видел свою родину", "has never actually seen its homeland"],
+            ["reveals through gestures", "объясняет жестами", "Through gestures, the snake reveals"],
+            ["represents one of the first moments", "представляет собой один из первых моментов", "represents one of the first moments"],
+            ["demands a better view", "требует лучший обзор", "demands a better view"],
+            ["vanishes without warning", "исчезает без предупреждения", "vanishes without warning"],
+            ["appears to thank him", "словно благодарит его", "appears to thank him"],
+            ["despite the confusion", "несмотря на замешательство", "despite the confusion"],
+            ["nobody can explain", "никто не может объяснить", "nobody can explain"],
+            ["finds himself at the centre", "оказывается в центре событий", "finds himself at the centre"],
+            ["once again", "снова, ещё раз", "Once again"]
+        ]
+        },
+        "questions": [
+            {
+            "type": "choice",
+            "question": "Why has the snake never seen Brazil?",
+            "options": [
+                "It escaped as a baby",
+                "It was born in England",
+                "It was bred in captivity",
+                "It dislikes Brazil"
+            ],
+            "answer": 2,
+            "explanation": "The snake has never seen its homeland because it was bred in captivity."
+            },
+            {
+            "type": "choice",
+            "question": "How does the snake communicate where it comes from?",
+            "options": [
+                "By speaking",
+                "By gestures",
+                "By writing",
+                "By making sounds"
+            ],
+            "answer": 1,
+            "explanation": "The text explains that the snake reveals information through gestures."
+            },
+            {
+            "type": "choice",
+            "question": "Why does Harry sympathise with the snake?",
+            "options": [
+                "It is dangerous",
+                "It is from another country",
+                "It is a victim of circumstances beyond its control",
+                "It belongs to the zoo"
+            ],
+            "answer": 2,
+            "explanation": "Harry recognises the snake as a fellow victim of circumstances beyond its control."
+            },
+            {
+            "type": "choice",
+            "question": "What makes Harry's interaction with the snake special?",
+            "options": [
+                "The snake gives him a gift",
+                "Harry receives genuine understanding",
+                "The snake teaches him magic",
+                "Harry becomes famous"
+            ],
+            "answer": 1,
+            "explanation": "The interaction is one of the first times Harry experiences genuine understanding from another living creature."
+            },
+            {
+            "type": "choice",
+            "question": "Who pushes Harry aside?",
+            "options": [
+                "Piers",
+                "Uncle Vernon",
+                "Dudley",
+                "The zoo keeper"
+            ],
+            "answer": 2,
+            "explanation": "Dudley pushes Harry aside because he wants a better view of the snake."
+            },
+            {
+            "type": "choice",
+            "question": "What extraordinary event happens next?",
+            "options": [
+                "The snake begins speaking",
+                "The lights go out",
+                "The glass disappears",
+                "The zoo closes"
+            ],
+            "answer": 2,
+            "explanation": "The glass front of the enclosure vanishes without warning."
+            },
+            {
+            "type": "choice",
+            "question": "What does the boa constrictor do after being freed?",
+            "options": [
+                "Attacks the visitors",
+                "Rapidly uncoils and escapes",
+                "Returns to sleep",
+                "Hides behind Harry"
+            ],
+            "answer": 1,
+            "explanation": "Freed from captivity, the boa constrictor rapidly uncoils and escapes."
+            },
+            {
+            "type": "choice",
+            "question": "How does the snake seem to react to Harry as it leaves?",
+            "options": [
+                "It ignores him",
+                "It threatens him",
+                "It appears to thank him",
+                "It follows him"
+            ],
+            "answer": 2,
+            "explanation": "As it slithers past Harry, the snake appears to thank him."
+            },
+            {
+            "type": "choice",
+            "question": "How do people react to the snake's escape?",
+            "options": [
+                "They laugh",
+                "They remain calm",
+                "They celebrate",
+                "They panic"
+            ],
+            "answer": 3,
+            "explanation": "Visitors scream, employees panic, and the Dursleys are left in shock."
+            },
+            {
+            "type": "choice",
+            "question": "What does Harry once again find himself at the centre of?",
+            "options": [
+                "A family argument",
+                "A birthday celebration",
+                "An unexplained phenomenon",
+                "A school competition"
+            ],
+            "answer": 2,
+            "explanation": "Nobody can explain the disappearance of the glass, making it another unexplained phenomenon connected to Harry."
+            }
+        ]
+    }
+}

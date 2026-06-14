@@ -1,0 +1,177 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 2",
+    "part": "Page 1",
+    "title": "Chapter 2 Page 1",
+    "level": "B2/C1/C2",
+    "text": "Nearly ten years had passed since Harry Potter had arrived at Number Four, Privet Drive, yet his life remained defined by systematic neglect, social alienation, and a persistent sense of not belonging. While the Dursleys enjoyed a comfortable and predictable existence, Harry occupied an entirely different world within the same house. Forced to sleep in a dark cupboard beneath the stairs and wear oversized clothes inherited from Dudley, he had become accustomed to a hostile environment in which affection, understanding, and even basic fairness were in short supply.\n\nThe chapter opens on the morning of Dudley Dursley's birthday. As usual, Harry is awakened by Aunt Petunia's shrill voice, which serves as his daily reminder of his inferior status within the household. Rather than being allowed to enjoy a peaceful morning, he is immediately expected to prepare breakfast and assist with the birthday celebrations. Harry has long learned to look after himself, understanding that the Dursleys will never offer him the care or support that they lavish upon Dudley.\n\nThe contrast between the two boys could not be more striking. Dudley is spoiled beyond reason, surrounded by birthday presents, expensive toys, and parents who constantly indulge his every whim. Harry, by contrast, receives nothing except criticism and suspicion. When Dudley discovers that he has received fewer gifts than the previous year, he begins to show signs of one of his infamous tantrums. Recognising the danger, Aunt Petunia and Uncle Vernon immediately promise additional presents. Their willingness to reward selfishness highlights the distorted family dynamics that dominate the household and help explain Dudley's increasingly unpleasant personality.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/02",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+        "B2": { 
+            "quizlet": [ 
+                ["look after oneself", "заботиться о себе", "look after himself"], 
+                ["birthday presents", "подарки на день рождения", "birthday presents"], 
+                ["prepare breakfast", "готовить завтрак", "prepare breakfast"], 
+                ["comfortable existence", "комфортное существование", "comfortable and predictable existence"], 
+                ["peaceful morning", "спокойное утро", "peaceful morning"], 
+                ["care and support", "забота и поддержка", "care or support"], 
+                ["spoiled beyond reason", "избалованный до крайности", "spoiled beyond reason"], 
+                ["expensive toys", "дорогие игрушки", "expensive toys"], 
+                ["every whim", "любая прихоть", "every whim"], 
+                ["additional presents", "дополнительные подарки", "additional presents"] 
+            ] 
+        }, 
+        "C1": {
+            "quizlet": [ 
+                ["systematic neglect", "систематическое пренебрежение", "systematic neglect"], 
+                ["social alienation", "социальное отчуждение", "social alienation"], 
+                ["persistent sense of not belonging", "постоянное чувство отчуждения", "persistent sense of not belonging"], 
+                ["hostile environment", "враждебная среда", "hostile environment"],
+                ["shrill voice", "пронзительный голос", "shrill voice"],
+                ["inferior status", "низкое положение", "inferior status"],
+                ["birthday celebrations", "празднование дня рождения", "birthday celebrations"], 
+                ["could not be more striking", "контраст не мог быть сильнее", "could not be more striking"], 
+                ["criticism and suspicion", "критика и подозрения", "criticism and suspicion"], 
+                ["show signs of", "проявлять признаки", "show signs of"] 
+            ] 
+        }, 
+        "C2": { 
+            "quizlet": [ 
+                ["occupied an entirely different world", "существовал в совершенно ином мире", "occupied an entirely different world"], 
+                ["became accustomed to", "привык к", "become accustomed to"], 
+                ["lavish upon", "щедро одаривать", "lavish upon Dudley"], 
+                ["indulge every whim", "потакать каждой прихоти", "indulge his every whim"], 
+                ["recognising the danger", "осознавая опасность", "Recognising the danger"], 
+                ["reward selfishness", "поощрять эгоизм", "reward selfishness"], 
+                ["distorted family dynamics", "искажённые семейные отношения", "distorted family dynamics"], 
+                ["dominate the household", "доминировать в семье", "dominate the household"], 
+                ["increasingly unpleasant personality", "всё более неприятный характер", "increasingly unpleasant personality"], 
+                ["in short supply", "в дефиците", "in short supply"] 
+            ] 
+        } 
+    },
+    "questions": [
+        {
+            "type": "choice",
+            "question": "How would Harry's life at Privet Drive best be described?",
+            "options": [
+            "Comfortable and exciting",
+            "Strict but loving",
+            "Defined by neglect and isolation",
+            "Full of adventure"
+            ],
+            "answer": 2,
+            "explanation": "The text states that Harry's life was marked by systematic neglect, social alienation, and a sense of not belonging."
+        },
+        {
+            "type": "choice",
+            "question": "Where did Harry sleep?",
+            "options": [
+            "In Dudley's bedroom",
+            "In the attic",
+            "In a cupboard under the stairs",
+            "In the garage"
+            ],
+            "answer": 2,
+            "explanation": "Harry was forced to sleep in a dark cupboard beneath the stairs."
+        },
+        {
+            "type": "choice",
+            "question": "What special occasion was taking place?",
+            "options": [
+            "Harry's birthday",
+            "Christmas",
+            "Dudley's birthday",
+            "A school celebration"
+            ],
+            "answer": 2,
+            "explanation": "The chapter opens on the morning of Dudley Dursley's birthday."
+        },
+        {
+            "type": "choice",
+            "question": "What wakes Harry up in the morning?",
+            "options": [
+            "An alarm clock",
+            "Dudley shouting",
+            "Aunt Petunia's shrill voice",
+            "A telephone ringing"
+            ],
+            "answer": 2,
+            "explanation": "Harry is awakened by Aunt Petunia's shrill voice."
+        },
+        {
+            "type": "choice",
+            "question": "What is Harry expected to do immediately after waking up?",
+            "options": [
+            "Clean Dudley's room",
+            "Prepare breakfast",
+            "Walk to the shops",
+            "Wash the car"
+            ],
+            "answer": 1,
+            "explanation": "Rather than relaxing, Harry is expected to prepare breakfast and help with the celebrations."
+        },
+        {
+            "type": "choice",
+            "question": "How do the Dursleys treat Dudley?",
+            "options": [
+            "With strict discipline",
+            "With indifference",
+            "With excessive attention and indulgence",
+            "With suspicion"
+            ],
+            "answer": 2,
+            "explanation": "Dudley is spoiled and his parents constantly indulge his every whim."
+        },
+        {
+            "type": "choice",
+            "question": "What does Harry usually receive from the Dursleys?",
+            "options": [
+            "Presents and praise",
+            "Love and support",
+            "Criticism and suspicion",
+            "Freedom and respect"
+            ],
+            "answer": 2,
+            "explanation": "Unlike Dudley, Harry receives little except criticism and suspicion."
+        },
+        {
+            "type": "choice",
+            "question": "Why does Dudley become upset?",
+            "options": [
+            "His party is cancelled",
+            "Harry gets more presents",
+            "He receives fewer gifts than the previous year",
+            "His friends cannot visit"
+            ],
+            "answer": 2,
+            "explanation": "Dudley notices that he has received fewer presents than he did the year before."
+        },
+        {
+            "type": "choice",
+            "question": "How do Aunt Petunia and Uncle Vernon react to Dudley's anger?",
+            "options": [
+            "They ignore him",
+            "They punish him",
+            "They promise him more presents",
+            "They send him to his room"
+            ],
+            "answer": 2,
+            "explanation": "To prevent a tantrum, they immediately promise to buy him additional presents."
+        },
+        {
+            "type": "choice",
+            "question": "What do the Dursleys' actions reveal about their family relationships?",
+            "options": [
+            "They value fairness",
+            "They encourage independence",
+            "They have distorted family dynamics",
+            "They treat both boys equally"
+            ],
+            "answer": 2,
+            "explanation": "The Dursleys reward selfish behaviour and treat Dudley and Harry very differently, showing unhealthy family dynamics."
+        }
+    ]
+}

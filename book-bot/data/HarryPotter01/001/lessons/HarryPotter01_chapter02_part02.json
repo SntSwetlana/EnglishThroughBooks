@@ -1,0 +1,177 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 2",
+    "part": "Page 2",
+    "title": "Chapter 2 Page 2",
+    "level": "B2/C1/C2",
+    "text": "An unexpected problem soon disrupts the family's plans. Mrs Figg, the elderly neighbour who usually looks after Harry during Dudley's special outings, has broken her leg and can no longer babysit him. Although Harry secretly celebrates the news because he dislikes spending time in Mrs Figg's cabbage-smelling house, the Dursleys react with frustration. They discuss possible alternatives as though Harry were not a person but an inconvenience. Their attitude reveals the depth of their prejudice and reinforces Harry's feeling of alienation.\n\nEventually, having failed to find another solution, the Dursleys reluctantly decide to take him along on Dudley's birthday trip to the zoo. For Harry, this represents a rare opportunity to escape the oppressive atmosphere of Privet Drive. Even though he must spend the day with Dudley and his unpleasant friend Piers Polkiss, the excursion offers a welcome change from school, his cupboard, and Mrs Figg's house.\n\nDuring the journey, Uncle Vernon once again demonstrates his fear of anything unusual. When Harry casually mentions a dream involving a flying motorbike, Uncle Vernon reacts with disproportionate anger. The incident reflects a recurring pattern throughout Harry's childhood. The Dursleys seem terrified not merely of strange events but of the possibility that Harry himself might be connected to them. This fear has grown stronger over the years because of numerous unexplained phenomena that have occurred around him.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/02",
+        "title": "🎧 Listen to audio"
+      },
+      "levels": {
+        "B2": {
+            "quizlet": [
+                ["look after", "присматривать за", "looks after Harry"],
+                ["broken her leg", "сломала ногу", "broken her leg"],
+                ["special outings", "особые прогулки", "special outings"],
+                ["take along", "взять с собой", "take him along"],
+                ["birthday trip", "поездка на день рождения", "birthday trip"],
+                ["welcome change", "приятная перемена", "welcome change"],
+                ["spend the day", "провести день", "spend the day"],
+                ["flying motorbike", "летающий мотоцикл", "flying motorbike"],
+                ["strange events", "странные события", "strange events"],
+                ["over the years", "на протяжении многих лет", "over the years"]
+            ]
+        },
+        "C1": {
+           "quizlet": [
+                ["unexpected problem", "неожиданная проблема", "unexpected problem"],
+                ["possible alternatives", "возможные альтернативы", "possible alternatives"],
+                ["depth of prejudice", "глубина предубеждения", "depth of their prejudice"],
+                ["feeling of alienation", "чувство отчуждения", "feeling of alienation"],
+                ["rare opportunity", "редкая возможность", "rare opportunity"],
+                ["oppressive atmosphere", "гнетущая атмосфера", "oppressive atmosphere"],
+                ["unpleasant friend", "неприятный друг", "unpleasant friend"],
+                ["disproportionate anger", "чрезмерный гнев", "disproportionate anger"],
+                ["recurring pattern", "повторяющаяся модель", "recurring pattern"],
+                ["unexplained phenomena", "необъяснимые явления", "unexplained phenomena"]
+            ]
+        },
+        "C2": {
+           "quizlet": [
+                ["secretly celebrates the news", "втайне радуется новости", "secretly celebrates the news"],
+                ["react with frustration", "реагировать с раздражением", "react with frustration"],
+                ["as though Harry were not a person", "словно Гарри не был человеком", "as though Harry were not a person"],
+                ["failed to find another solution", "не сумели найти другое решение", "failed to find another solution"],
+                ["reluctantly decide", "неохотно решают", "reluctantly decide"],
+                ["escape the oppressive atmosphere", "сбежать от гнетущей атмосферы", "escape the oppressive atmosphere"],
+                ["demonstrates his fear", "демонстрирует свой страх", "demonstrates his fear"],
+                ["possibility that Harry might be connected", "возможность того, что Гарри связан с этим", "possibility that Harry himself might be connected"],
+                ["terrified not merely of strange events", "боятся не только странных событий", "terrified not merely of strange events"],
+                ["occurred around him", "происходили вокруг него", "occurred around him"]
+            ]
+        }
+    },
+    "questions": [
+        {
+        "type": "choice",
+        "question": "Why can't Mrs Figg look after Harry?",
+        "options": [
+            "She is on holiday",
+            "She has moved away",
+            "She has broken her leg",
+            "She is visiting relatives"
+        ],
+        "answer": 2,
+        "explanation": "Mrs Figg can no longer babysit Harry because she has broken her leg."
+        },
+        {
+        "type": "choice",
+        "question": "Why is Harry secretly pleased by Mrs Figg's accident?",
+        "options": [
+            "He dislikes Mrs Figg's house",
+            "He wants to stay alone",
+            "He dislikes Dudley",
+            "He wants new presents"
+        ],
+        "answer": 0,
+        "explanation": "Harry dislikes spending time in Mrs Figg's cabbage-smelling house, so he secretly celebrates the news."
+        },
+        {
+        "type": "choice",
+        "question": "How do the Dursleys discuss Harry when looking for a solution?",
+        "options": [
+            "As a family member",
+            "As a guest",
+            "As an inconvenience",
+            "As a friend"
+        ],
+        "answer": 2,
+        "explanation": "The text says they discuss alternatives as though Harry were not a person but an inconvenience."
+        },
+        {
+        "type": "choice",
+        "question": "Where do the Dursleys eventually decide to take Harry?",
+        "options": [
+            "To school",
+            "To the zoo",
+            "To Mrs Figg's sister",
+            "To a neighbour"
+        ],
+        "answer": 1,
+        "explanation": "Unable to find another solution, they reluctantly decide to take Harry to the zoo."
+        },
+        {
+        "type": "choice",
+        "question": "What does the zoo trip represent for Harry?",
+        "options": [
+            "A punishment",
+            "A family tradition",
+            "A rare opportunity to escape",
+            "A chance to buy presents"
+        ],
+        "answer": 2,
+        "explanation": "For Harry, the trip is a rare opportunity to escape the oppressive atmosphere of Privet Drive."
+        },
+        {
+        "type": "choice",
+        "question": "Who accompanies Dudley on the trip?",
+        "options": [
+            "Ron Weasley",
+            "Piers Polkiss",
+            "Dean Thomas",
+            "Neville Longbottom"
+        ],
+        "answer": 1,
+        "explanation": "Harry must spend the day with Dudley and his unpleasant friend Piers Polkiss."
+        },
+        {
+        "type": "choice",
+        "question": "What unusual thing does Harry mention during the journey?",
+        "options": [
+            "A talking snake",
+            "A disappearing cat",
+            "A flying motorbike",
+            "A ghost"
+        ],
+        "answer": 2,
+        "explanation": "Harry casually mentions a dream involving a flying motorbike."
+        },
+        {
+        "type": "choice",
+        "question": "How does Uncle Vernon react to Harry's dream?",
+        "options": [
+            "With curiosity",
+            "With amusement",
+            "With disproportionate anger",
+            "With excitement"
+        ],
+        "answer": 2,
+        "explanation": "Uncle Vernon reacts far more angrily than the situation seems to warrant."
+        },
+        {
+        "type": "choice",
+        "question": "What are the Dursleys truly afraid of?",
+        "options": [
+            "Animals",
+            "Harry's school",
+            "Harry being connected to strange events",
+            "Losing money"
+        ],
+        "answer": 2,
+        "explanation": "They fear not only unusual events but also the possibility that Harry himself is connected to them."
+        },
+        {
+        "type": "choice",
+        "question": "Why has the Dursleys' fear grown stronger over the years?",
+        "options": [
+            "Because Harry tells strange stories",
+            "Because of unexplained phenomena around Harry",
+            "Because Harry breaks rules",
+            "Because Mrs Figg warns them"
+        ],
+        "answer": 1,
+        "explanation": "The text explains that numerous unexplained phenomena have occurred around Harry over the years."
+        }
+    ]
+}
