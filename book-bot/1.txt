@@ -1,0 +1,133 @@
+ Volume in drive E is New Volume
+ Volume Serial Number is 1424-7EDC
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot
+
+06/14/2026  04:32 PM    <DIR>          .
+06/10/2026  05:58 AM    <DIR>          ..
+06/14/2026  04:32 PM                 0 1.txt
+06/14/2026  04:24 PM    <DIR>          api
+06/14/2026  03:15 PM    <DIR>          data
+05/02/2026  03:00 PM               131 package.json
+               2 File(s)            131 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\api
+
+06/14/2026  04:24 PM    <DIR>          .
+06/14/2026  04:32 PM    <DIR>          ..
+06/14/2026  04:25 PM            11,950 bot.js
+06/01/2026  11:12 PM            10,094 __old_bot.js
+               2 File(s)         22,044 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data
+
+06/14/2026  03:15 PM    <DIR>          .
+06/14/2026  04:32 PM    <DIR>          ..
+06/14/2026  03:15 PM    <DIR>          HarryPotter01
+06/01/2026  10:35 PM    <DIR>          theHG
+               0 File(s)              0 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data\HarryPotter01
+
+06/14/2026  03:15 PM    <DIR>          .
+06/14/2026  03:15 PM    <DIR>          ..
+06/14/2026  03:24 PM    <DIR>          001
+               0 File(s)              0 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data\HarryPotter01\001
+
+06/14/2026  03:24 PM    <DIR>          .
+06/14/2026  03:15 PM    <DIR>          ..
+06/14/2026  04:23 PM    <DIR>          lessons
+               0 File(s)              0 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data\HarryPotter01\001\lessons
+
+06/14/2026  04:23 PM    <DIR>          .
+06/14/2026  03:24 PM    <DIR>          ..
+06/14/2026  03:51 PM             9,264 HarryPotter01_chapter01_part01.json
+06/14/2026  03:57 PM             8,472 HarryPotter01_chapter01_part02.json
+06/14/2026  04:00 PM             8,270 HarryPotter01_chapter01_part03.json
+06/14/2026  04:12 PM             8,841 HarryPotter01_chapter01_part04.json
+06/14/2026  04:17 PM             8,747 HarryPotter01_chapter01_part05.json
+06/14/2026  04:23 PM             1,008 index.json
+               6 File(s)         44,602 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data\theHG
+
+06/01/2026  10:35 PM    <DIR>          .
+06/14/2026  03:15 PM    <DIR>          ..
+06/01/2026  10:35 PM    <DIR>          1
+               0 File(s)              0 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data\theHG\1
+
+06/01/2026  10:35 PM    <DIR>          .
+06/01/2026  10:35 PM    <DIR>          ..
+06/02/2026  09:45 AM    <DIR>          lessons
+               0 File(s)              0 bytes
+
+ Directory of e:\___work___\_programming_\EnglishThroughBooks\book-bot\data\theHG\1\lessons
+
+06/02/2026  09:45 AM    <DIR>          .
+06/01/2026  10:35 PM    <DIR>          ..
+06/01/2026  10:48 PM             9,506 hunger_games_01_scene01_part06.json
+06/01/2026  10:45 PM             6,054 hunger_games_01_scene01_part1.json
+06/01/2026  10:50 PM            10,185 hunger_games_01_scene01_part10.json
+06/01/2026  10:51 PM            10,444 hunger_games_01_scene01_part11.json
+06/01/2026  10:51 PM            11,421 hunger_games_01_scene01_part12.json
+06/01/2026  10:46 PM             7,305 hunger_games_01_scene01_part2.json
+06/01/2026  10:46 PM            15,945 hunger_games_01_scene01_part3.json
+06/01/2026  10:47 PM             8,685 hunger_games_01_scene01_part5.json
+06/01/2026  10:48 PM             8,462 hunger_games_01_scene01_part7.json
+06/01/2026  10:49 PM             9,924 hunger_games_01_scene01_part8.json
+06/01/2026  10:49 PM             9,951 hunger_games_01_scene01_part9.json
+06/01/2026  10:52 PM            10,564 hunger_games_02_scene01_part01.json
+06/01/2026  10:52 PM            10,755 hunger_games_02_scene01_part02.json
+06/01/2026  10:53 PM            11,857 hunger_games_02_scene01_part03.json
+06/01/2026  10:53 PM            11,510 hunger_games_02_scene01_part04.json
+06/01/2026  10:54 PM            10,911 hunger_games_02_scene01_part05.json
+06/01/2026  10:54 PM             9,415 hunger_games_03_scene01_part01.json
+06/01/2026  10:55 PM             9,550 hunger_games_03_scene01_part02.json
+06/01/2026  10:55 PM             9,125 hunger_games_03_scene01_part03.json
+06/01/2026  10:55 PM             9,585 hunger_games_03_scene01_part04.json
+06/01/2026  10:56 PM            10,329 hunger_games_03_scene01_part05.json
+06/01/2026  10:56 PM            10,075 hunger_games_03_scene01_part06.json
+06/01/2026  11:46 PM             9,747 hunger_games_04_scene01_part01.json
+06/01/2026  11:47 PM            10,030 hunger_games_04_scene01_part02.json
+06/01/2026  11:49 PM            10,021 hunger_games_04_scene01_part03.json
+06/01/2026  11:51 PM            10,284 hunger_games_04_scene01_part04.json
+06/01/2026  11:53 PM             9,881 hunger_games_04_scene01_part05.json
+06/01/2026  11:55 PM             8,457 hunger_games_04_scene01_part06.json
+06/02/2026  12:14 AM             9,889 hunger_games_05_scene01_part01.json
+06/02/2026  12:34 AM             9,752 hunger_games_05_scene01_part02.json
+06/02/2026  12:35 AM             9,492 hunger_games_05_scene01_part03.json
+06/02/2026  12:36 AM             9,824 hunger_games_05_scene01_part04.json
+06/02/2026  12:37 AM             8,797 hunger_games_05_scene01_part05.json
+06/02/2026  12:39 AM            10,180 hunger_games_05_scene01_part06.json
+06/02/2026  12:58 AM            10,509 hunger_games_06_scene01_part01.json
+06/02/2026  12:59 AM             9,589 hunger_games_06_scene01_part02.json
+06/02/2026  01:01 AM            10,079 hunger_games_06_scene01_part03.json
+06/02/2026  08:44 AM             9,479 hunger_games_06_scene01_part04.json
+06/02/2026  08:45 AM            10,532 hunger_games_06_scene01_part05.json
+06/02/2026  08:46 AM             7,964 hunger_games_06_scene01_part06.json
+06/02/2026  09:33 AM            10,227 hunger_games_07_scene01_part01.json
+06/02/2026  09:35 AM            10,720 hunger_games_07_scene01_part02.json
+06/02/2026  09:37 AM             9,758 hunger_games_07_scene01_part03.json
+06/02/2026  09:37 AM             9,671 hunger_games_07_scene01_part04.json
+06/02/2026  09:28 AM             9,725 hunger_games_07_scene01_part05.json
+06/02/2026  09:30 AM             9,916 hunger_games_07_scene01_part06.json
+06/02/2026  09:30 AM             9,028 hunger_games_07_scene01_part07.json
+06/02/2026  09:31 AM             8,256 hunger_games_07_scene01_part08.json
+06/02/2026  09:55 AM             9,455 hunger_games_08_scene01_part01.json
+06/02/2026  09:56 AM             9,241 hunger_games_08_scene01_part02.json
+06/02/2026  09:58 AM             8,151 hunger_games_08_scene01_part03.json
+06/02/2026  09:59 AM             8,698 hunger_games_08_scene01_part04.json
+06/02/2026  10:00 AM             9,265 hunger_games_08_scene01_part05.json
+06/02/2026  10:01 AM             9,002 hunger_games_08_scene01_part06.json
+06/02/2026  10:01 AM             9,260 index.json
+              55 File(s)        536,437 bytes
+
+     Total Files Listed:
+              65 File(s)        603,214 bytes
+              26 Dir(s)  599,263,641,600 bytes free

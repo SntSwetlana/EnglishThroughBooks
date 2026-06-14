@@ -101,15 +101,15 @@ async function getChapters(bookId = DEFAULT_BOOK_ID) {
 
 async function chapterMenu(bookId = DEFAULT_BOOK_ID) {
   const chapters = await getChapters(bookId);
+  const chapterTitles = Object.keys(chapters);
 
   return Markup.inlineKeyboard([
-    ...Object.keys(chapters).map((chapterTitle) => [
-      Markup.button.callback(`📖 ${chapterTitle}`, `chapter:${bookId}:${chapterTitle}`)
+    ...chapterTitles.map((chapterTitle, index) => [
+      Markup.button.callback(`📖 ${chapterTitle}`, `chapter:${bookId}:${index}`)
     ]),
     [Markup.button.callback("⬅️ Books", "books")]
   ]);
 }
-
 async function chapterPartsMenu(bookId = DEFAULT_BOOK_ID, chapterTitle) {
   const chapters = await getChapters(bookId);
   const parts = chapters[chapterTitle] || [];
@@ -139,7 +139,7 @@ function lessonKeyboard(bookId, lessonId, lesson) {
       Markup.button.callback("🟥 C2 Quizlet", `quizlet:${bookId}:${lessonId}:C2`)
     ],
     [Markup.button.callback("✅ Practice", `q:${bookId}:${lessonId}:0`)],
-    [Markup.button.callback("⬅️ Parts", `chapter:${bookId}:${chapterTitle}`)]
+    [Markup.button.callback("⬅️ Chapters", `book:${bookId}`)]
   ]);
 }
 
@@ -221,16 +221,28 @@ bot.action("chapters", async (ctx) => {
   });
 });
 
-bot.action(/^chapter:([^:]+):(.+)$/, async (ctx) => {
+bot.action(/^chapter:([^:]+):(\d+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
-  const chapterTitle = ctx.match[2];
+  const chapterIndex = Number(ctx.match[2]);
 
-  await ctx.editMessageText(`📖 ${escapeHtml(chapterTitle)}\n\nChoose a part:`, {
-    parse_mode: "HTML",
-    reply_markup: (await chapterPartsMenu(bookId, chapterTitle)).reply_markup
-  });
+  try {
+    const chapters = await getChapters(bookId);
+    const chapterTitle = Object.keys(chapters)[chapterIndex];
+
+    if (!chapterTitle) {
+      return ctx.editMessageText("Chapter not found.");
+    }
+
+    await ctx.editMessageText(`📖 ${escapeHtml(chapterTitle)}\n\nChoose a part:`, {
+      parse_mode: "HTML",
+      reply_markup: (await chapterPartsMenu(bookId, chapterTitle)).reply_markup
+    });
+  } catch (error) {
+    console.error(error);
+    await ctx.editMessageText("Chapter not found.");
+  }
 });
 
 bot.action(/^lesson:([^:]+):(.+)$/, async (ctx) => {
