@@ -1,0 +1,178 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 1",
+    "part": "Page 4",
+    "title": "Chapter 1 Page 4",
+    "level": "B2/C1/C2",
+    "text": "Professor McGonagall explained that rumours were spreading everywhere. According to the stories, Voldemort had murdered Lily and James Potter but had failed to kill their infant son. The boy's survival was so extraordinary that it was bound to become the most famous story in wizarding history.\n\nSuddenly, a roar echoed through the sky. Both professors sprang to their feet as a giant motorbike descended from the darkness. Hagrid arrived carrying Harry Potter wrapped in blankets.\n\nIn his vast muscular arms, the sleeping child looked tiny. Hagrid explained that Muggles had already begun to swarm around the destroyed house, but he had managed to rescue Harry before they arrived.\n\nWhen Dumbledore examined the child, he saw the famous lightning-shaped scar on his forehead. Although such a mark might one day contribute to Harry's legendary reputation, Dumbledore chose not to remove it.\n\nProfessor McGonagall worried that Harry would grow up among people who could never understand him. She argued that every child in the wizarding world would know his name and that fame could easily turn his head. Dumbledore disagreed. He believed Harry would be far better off growing up away from attention until he was old enough to understand the truth.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/01",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+      "B2": {
+        "quizlet": [
+          ["spread everywhere", "распространяться повсюду", "rumours were spreading everywhere"],
+          ["infant son", "маленький сын, младенец", "their infant son"],
+          ["spring to one's feet", "вскочить на ноги", "sprang to their feet"],
+          ["wrapped in blankets", "завёрнутый в одеяла", "wrapped in blankets"],
+          ["vast muscular arms", "огромные мускулистые руки", "vast muscular arms"],
+          ["rescue someone", "спасти кого-либо", "rescue Harry"],
+          ["lightning-shaped scar", "шрам в форме молнии", "lightning-shaped scar"],
+          ["grow up", "вырасти", "would grow up"],
+          ["better off", "в лучшем положении", "better off growing up away from attention"],
+          ["the truth", "правда", "understand the truth"]
+        ]
+      },
+      "C1": {
+        "quizlet": [
+          ["according to the stories", "согласно рассказам", "According to the stories"],
+          ["fail to do something", "не суметь сделать что-либо", "failed to kill"],
+          ["bound to become", "неизбежно станет", "bound to become"],
+          ["wizarding history", "история волшебного мира", "wizarding history"],
+          ["echo through the sky", "разнестись эхом по небу", "a roar echoed through the sky"],
+          ["descend from the darkness", "спуститься из темноты", "descended from the darkness"],
+          ["swarm around", "толпиться вокруг", "swarm around the destroyed house"],
+          ["legendary reputation", "легендарная репутация", "legendary reputation"],
+          ["turn someone's head", "вскружить кому-либо голову", "turn his head"],
+          ["old enough to", "достаточно взрослый, чтобы", "old enough to understand"]
+        ]
+      },
+      "C2": {
+        "quizlet": [
+          ["the boy's survival", "выживание мальчика", "the boy's survival"],
+          ["extraordinary", "поразительный, невероятный", "so extraordinary"],
+          ["the most famous story", "самая известная история", "the most famous story in wizarding history"],
+          ["spring to their feet", "мгновенно вскочить на ноги", "sprang to their feet"],
+          ["carry someone in one's arms", "нести кого-либо на руках", "carrying Harry Potter"],
+          ["manage to rescue", "суметь спасти", "managed to rescue Harry"],
+          ["contribute to", "способствовать чему-либо", "contribute to Harry's reputation"],
+          ["legendary reputation", "легендарная слава", "legendary reputation"],
+          ["growing up away from attention", "расти вдали от внимания", "growing up away from attention"],
+          ["understand the truth", "понять правду", "understand the truth"]
+        ]
+      }
+    },
+
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What were the rumours about?",
+        "options": [
+          "The Dursleys moving away",
+          "Voldemort attacking the Potters",
+          "A new Hogwarts teacher",
+          "A magical creature"
+        ],
+        "answer": 1,
+        "explanation": "The rumours claimed that Voldemort had murdered Lily and James Potter."
+      },
+      {
+        "type": "choice",
+        "question": "What had Voldemort failed to do?",
+        "options": [
+          "Destroy Hogwarts",
+          "Escape",
+          "Kill Harry Potter",
+          "Find the Potters"
+        ],
+        "answer": 2,
+        "explanation": "According to the stories, Voldemort failed to kill Harry."
+      },
+      {
+        "type": "choice",
+        "question": "Why was Harry's survival important?",
+        "options": [
+          "He was a prince",
+          "It was expected",
+          "It was an extraordinary event",
+          "He was the oldest wizard"
+        ],
+        "answer": 2,
+        "explanation": "His survival was so extraordinary that it was bound to become famous."
+      },
+      {
+        "type": "choice",
+        "question": "Who arrived on the giant motorbike?",
+        "options": [
+          "Sirius Black",
+          "Professor McGonagall",
+          "Hagrid",
+          "Voldemort"
+        ],
+        "answer": 2,
+        "explanation": "Hagrid arrived carrying Harry Potter."
+      },
+      {
+        "type": "choice",
+        "question": "How was Harry being carried?",
+        "options": [
+          "In a basket",
+          "Wrapped in blankets",
+          "In a suitcase",
+          "On a broomstick"
+        ],
+        "answer": 1,
+        "explanation": "Harry was wrapped in blankets when Hagrid arrived."
+      },
+      {
+        "type": "choice",
+        "question": "Why did Hagrid rescue Harry quickly?",
+        "options": [
+          "The Ministry ordered him to",
+          "The house was on fire",
+          "Muggles were beginning to gather",
+          "Harry was awake"
+        ],
+        "answer": 2,
+        "explanation": "Muggles had already begun to swarm around the destroyed house."
+      },
+      {
+        "type": "choice",
+        "question": "What unusual mark did Harry have?",
+        "options": [
+          "A star-shaped scar",
+          "A lightning-shaped scar",
+          "A burn mark",
+          "A birthmark"
+        ],
+        "answer": 1,
+        "explanation": "Dumbledore noticed the famous lightning-shaped scar."
+      },
+      {
+        "type": "choice",
+        "question": "Why did Dumbledore leave the scar?",
+        "options": [
+          "He could not remove it",
+          "He did not notice it",
+          "He believed it was important",
+          "Harry wanted to keep it"
+        ],
+        "answer": 2,
+        "explanation": "The scar might contribute to Harry's future legendary reputation."
+      },
+      {
+        "type": "choice",
+        "question": "What worried Professor McGonagall?",
+        "options": [
+          "Harry would never attend Hogwarts",
+          "Harry would grow up among people who would not understand him",
+          "Harry would become a teacher",
+          "Harry would leave Britain"
+        ],
+        "answer": 1,
+        "explanation": "She worried that Harry would grow up with people who could never understand him."
+      },
+      {
+        "type": "choice",
+        "question": "Why did Dumbledore think Harry would be better off with the Dursleys?",
+        "options": [
+          "They were wealthy",
+          "They were magical",
+          "He could grow up away from fame and attention",
+          "They lived near Hogwarts"
+        ],
+        "answer": 2,
+        "explanation": "Dumbledore believed Harry should grow up away from attention until he was ready to understand the truth."
+      }
+    ]
+  }

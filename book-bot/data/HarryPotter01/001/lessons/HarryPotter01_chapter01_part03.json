@@ -1,0 +1,181 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 1",
+    "part": "Page 3",
+    "title": "Chapter 1 Page 3",
+    "level": "B2/C1/C2",
+    "text": "While the Dursleys slept, the cat remained motionless. Shortly before midnight, a silver-haired wizard appeared so suddenly that he seemed to have risen from the ground itself. His crooked nose, half-moon spectacles, and purple cloak made him look completely out of place in such a normal neighbourhood.\n\nThis was Albus Dumbledore.\n\nDumbledore took out a magical device and began to click out the streetlights one by one until the entire street disappeared into darkness. Then he sat beside the cat and greeted Professor McGonagall, who immediately transformed from her feline form.\n\nThe two professors discussed the secret celebrations taking place throughout the magical community. For eleven years, people had lived in fear of Voldemort and had had precious little to celebrate. Now, however, the dark wizard seemed to be gone.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/01",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+      "B2": {
+        "quizlet": [
+          ["silver-haired wizard", "седовласый волшебник", "a silver-haired wizard"],
+          ["crooked nose", "кривой нос", "his crooked nose"],
+          ["purple cloak", "фиолетовая мантия", "a purple cloak"],
+          ["magical device", "магическое устройство", "a magical device"],
+          ["streetlights", "уличные фонари", "click out the streetlights"],
+          ["disappear into darkness", "исчезнуть во тьме", "the street disappeared into darkness"],
+          ["secret celebrations", "тайные празднования", "secret celebrations"],
+          ["magical community", "магическое сообщество", "the magical community"],
+          ["live in fear", "жить в страхе", "people had lived in fear"],
+          ["dark wizard", "тёмный волшебник", "the dark wizard"]
+        ]
+      },
+
+      "C1": {
+        "quizlet": [
+          ["remain motionless", "оставаться неподвижным", "the cat remained motionless"],
+          ["shortly before midnight", "незадолго до полуночи", "shortly before midnight"],
+          ["rise from the ground", "появиться словно из-под земли", "risen from the ground itself"],
+          ["half-moon spectacles", "очки-половинки", "half-moon spectacles"],
+          ["out of place", "не к месту", "look completely out of place"],
+          ["one by one", "один за другим", "one by one"],
+          ["greet someone", "поприветствовать кого-либо", "greeted Professor McGonagall"],
+          ["feline form", "кошачья форма", "from her feline form"],
+          ["take place", "происходить", "celebrations taking place"],
+          ["seem to be gone", "казаться исчезнувшим", "seemed to be gone"]
+        ]
+      },
+
+      "C2": {
+        "quizlet": [
+          ["appear so suddenly", "появиться столь внезапно", "appeared so suddenly"],
+          ["completely out of place", "совершенно неуместный", "completely out of place"],
+          ["click out", "выключить щелчком", "click out the streetlights"],
+          ["transform from", "превратиться из", "transformed from her feline form"],
+          ["secret celebrations", "тайные торжества", "secret celebrations"],
+          ["precious little to celebrate", "крайне мало поводов для праздника", "precious little to celebrate"],
+          ["live in fear of", "жить в страхе перед", "lived in fear of Voldemort"],
+          ["throughout the magical community", "по всему магическому сообществу", "throughout the magical community"],
+          ["the dark wizard", "тёмный волшебник", "the dark wizard"],
+          ["seemed to be gone", "по-видимому исчез", "seemed to be gone"]
+        ]
+      }
+    },
+
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What was the cat doing while the Dursleys slept?",
+        "options": [
+          "Hunting mice",
+          "Sleeping",
+          "Remaining motionless",
+          "Walking around the garden"
+        ],
+        "answer": 2,
+        "explanation": "The cat remained completely motionless while waiting outside."
+      },
+      {
+        "type": "choice",
+        "question": "Who appeared shortly before midnight?",
+        "options": [
+          "Hagrid",
+          "Voldemort",
+          "Albus Dumbledore",
+          "Harry Potter"
+        ],
+        "answer": 2,
+        "explanation": "A silver-haired wizard appeared, and this was Albus Dumbledore."
+      },
+      {
+        "type": "choice",
+        "question": "Which feature of Dumbledore is mentioned in the text?",
+        "options": [
+          "A scar",
+          "Half-moon spectacles",
+          "Red hair",
+          "Green eyes"
+        ],
+        "answer": 1,
+        "explanation": "Dumbledore is described as wearing half-moon spectacles."
+      },
+      {
+        "type": "choice",
+        "question": "Why did Dumbledore look out of place?",
+        "options": [
+          "He was carrying a broomstick",
+          "He was dressed unusually for the neighbourhood",
+          "He was shouting loudly",
+          "He was invisible"
+        ],
+        "answer": 1,
+        "explanation": "His appearance and clothing made him look completely out of place in a normal neighbourhood."
+      },
+      {
+        "type": "choice",
+        "question": "What did Dumbledore use the magical device for?",
+        "options": [
+          "To open a door",
+          "To transform the cat",
+          "To switch off the streetlights",
+          "To summon Hagrid"
+        ],
+        "answer": 2,
+        "explanation": "He clicked out the streetlights one by one."
+      },
+      {
+        "type": "choice",
+        "question": "Who was the cat revealed to be?",
+        "options": [
+          "A magical creature",
+          "Professor McGonagall",
+          "Mrs Dursley",
+          "An unknown witch"
+        ],
+        "answer": 1,
+        "explanation": "Professor McGonagall transformed from her feline form."
+      },
+      {
+        "type": "choice",
+        "question": "What were Dumbledore and McGonagall discussing?",
+        "options": [
+          "A Quidditch match",
+          "Harry Potter's school",
+          "Secret celebrations",
+          "The Ministry of Magic"
+        ],
+        "answer": 2,
+        "explanation": "They discussed the secret celebrations taking place throughout the magical community."
+      },
+      {
+        "type": "choice",
+        "question": "How long had people lived in fear of Voldemort?",
+        "options": [
+          "Five years",
+          "Ten years",
+          "Eleven years",
+          "Twenty years"
+        ],
+        "answer": 2,
+        "explanation": "The text states that people had lived in fear of Voldemort for eleven years."
+      },
+      {
+        "type": "choice",
+        "question": "Why were people celebrating?",
+        "options": [
+          "A holiday had begun",
+          "Harry had been born",
+          "Voldemort seemed to be gone",
+          "The Dursleys moved away"
+        ],
+        "answer": 2,
+        "explanation": "The dark wizard appeared to have disappeared."
+      },
+      {
+        "type": "choice",
+        "question": "What does 'precious little to celebrate' mean?",
+        "options": [
+          "Many reasons to celebrate",
+          "A small party",
+          "Very few reasons to celebrate",
+          "A secret celebration"
+        ],
+        "answer": 2,
+        "explanation": "The phrase means that people had almost no reasons to celebrate during Voldemort's reign."
+      }
+    ]
+
+  }

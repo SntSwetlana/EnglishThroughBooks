@@ -1,0 +1,180 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 1",
+    "part": "Page 1",
+    "title": "Chapter 1 Page 1",
+    "level": "B2/C1/C2",
+    "text": "Mr and Mrs Dursley of Privet Drive were proud to be perfectly normal people. They certainly did not hold with nonsense and wanted nothing to do with anything strange and mysterious. They had everything they wanted, but they also had a secret. Their greatest fear was that someone might find out about the Potters and that they could somehow become mixed up in their strange world. On a dull Tuesday morning, Mr Dursley woke up in a good mood and left for work. However, unusual events began almost immediately. On the corner of the street, he thought he saw a tabby cat reading a map. When he looked again, the cat seemed perfectly ordinary and simply stared back at him. Convinced it was a trick of the light, he tried to put it out of his mind. As he sat in the morning traffic jam, he noticed many people in cloaks and funny clothes. They stood together and whispered excitedly. One particularly elderly wizard was wearing an emerald cloak. Mr Dursley thought, \"The nerve of him!\" Surely people should know better than to dress like that in public.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/01",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+        "B2": {
+        "quizlet": [
+            ["perfectly normal", "совершенно нормальный", "perfectly normal people"],
+            ["strange and mysterious", "странный и загадочный", "strange and mysterious"],
+            ["find out", "узнать, выяснить", "find out about the Potters"],
+            ["a good mood", "хорошее настроение", "in a good mood"],
+            ["tabby cat", "полосатая кошка", "a tabby cat"],
+            ["stare back", "смотреть в ответ", "stared back at him"],
+            ["a trick of the light", "обман зрения", "a trick of the light"],
+            ["put out of one's mind", "выбросить из головы", "put it out of his mind"],
+            ["morning traffic jam", "утренняя пробка", "morning traffic jam"],
+            ["funny clothes", "странная одежда", "funny clothes"]
+        ]
+        },
+        "C1": {
+        "quizlet": [
+            ["hold with nonsense", "одобрять подобные глупости", "did not hold with nonsense"],
+            ["mixed up in", "замешанный в чем-либо", "mixed up in their strange world"],
+            ["nothing to do with", "не иметь ничего общего с", "nothing to do with anything strange"],
+            ["unusual events", "необычные события", "unusual events began"],
+            ["perfectly ordinary", "совершенно обычный", "seemed perfectly ordinary"],
+            ["whisper excitedly", "взволнованно шептаться", "whispered excitedly"],
+            ["particularly elderly", "особенно пожилой", "particularly elderly wizard"],
+            ["emerald cloak", "изумрудная мантия", "an emerald cloak"],
+            ["know for a fact", "знать наверняка", "know it for a fact"],
+            ["someone's greatest fear", "самый большой страх", "their greatest fear"]
+        ]
+        },
+
+        "C2": {
+        "quizlet": [
+            ["hold with", "придерживаться взглядов, поддерживать", "hold with nonsense"],
+            ["become mixed up in", "оказаться втянутым во что-либо", "become mixed up in their strange world"],
+            ["convinced that", "убежденный, что", "convinced it was a trick of the light"],
+            ["peculiar behaviour", "странное поведение", "unusual events began almost immediately"],
+            ["stare back unblinkingly", "немигающе смотреть в ответ", "stared back at him"],
+            ["dismiss something as", "считать что-либо", "a trick of the light"],
+            ["put something out of one's mind", "сознательно выбросить из головы", "put it out of his mind"],
+            ["overhear a conversation", "случайно подслушать разговор", "overheard a conversation"],
+            ["his heart sank", "у него упало сердце", "his heart sank immediately"],
+            ["the nerve of him", "какая наглость", "The nerve of him!"]
+        ]
+        }
+    },
+
+    "questions": [
+        {
+            "type": "choice",
+            "question": "How did the Dursleys feel about unusual things?",
+            "options": [
+                "They were fascinated by them",
+                "They wanted to study them",
+                "They wanted nothing to do with them",
+                "They secretly enjoyed them"
+            ],
+            "answer": 2,
+            "explanation": "The Dursleys wanted nothing to do with anything strange and mysterious."
+        },
+        {
+            "type": "choice",
+            "question": "What was the Dursleys' greatest fear?",
+            "options": [
+                "Losing their jobs",
+                "Someone finding out about the Potters",
+                "Moving house",
+                "Meeting strange neighbours"
+            ],
+            "answer": 1,
+            "explanation": "Their greatest fear was that someone might find out about the Potters."
+        },
+        {
+            "type": "choice",
+            "question": "What unusual thing did Mr Dursley think he saw?",
+            "options": [
+                "A dog reading a newspaper",
+                "An owl carrying a letter",
+                "A cat reading a map",
+                "A wizard flying"
+            ],
+            "answer": 2,
+            "explanation": "He thought he saw a tabby cat reading a map."
+        },
+        {
+            "type": "choice",
+            "question": "How did Mr Dursley explain the strange sight?",
+            "options": [
+                "Magic",
+                "A dream",
+                "A trick of the light",
+                "A practical joke"
+            ],
+            "answer": 2,
+            "explanation": "He convinced himself it was a trick of the light."
+        },
+        {
+            "type": "choice",
+            "question": "What did Mr Dursley notice during the morning traffic jam?",
+            "options": [
+                "People wearing cloaks and funny clothes",
+                "A broken traffic light",
+                "A flying car",
+                "An escaped animal"
+            ],
+            "answer": 0,
+            "explanation": "He noticed many strangely dressed people wearing cloaks."
+        },
+        {
+            "type": "choice",
+            "question": "Why did Mr Dursley think 'The nerve of him!'?",
+            "options": [
+                "A wizard insulted him",
+                "An elderly man was wearing an emerald cloak",
+                "Someone blocked the road",
+                "A cat followed him"
+            ],
+            "answer": 1,
+            "explanation": "He was shocked that an older man was dressed in such unusual clothing."
+        },
+        {
+            "type": "choice",
+            "question": "Which name did Mr Dursley overhear?",
+            "options": [
+                "Dudley",
+                "James",
+                "Harry",
+                "Albus"
+            ],
+            "answer": 2,
+            "explanation": "He overheard a conversation mentioning a boy called Harry."
+        },
+        {
+            "type": "choice",
+            "question": "What was Mr Dursley's reaction after hearing Harry's name?",
+            "options": [
+                "He laughed",
+                "His heart sank",
+                "He became excited",
+                "He ignored it"
+            ],
+            "answer": 1,
+            "explanation": "The text states that his heart sank immediately."
+        },
+        {
+            "type": "choice",
+            "question": "What nearly made Mr Dursley return to his office?",
+            "options": [
+                "He forgot his briefcase",
+                "He wanted another doughnut",
+                "He wanted to telephone home",
+                "He saw the cat again"
+            ],
+            "answer": 2,
+            "explanation": "He almost dashed back to his office to telephone home."
+        },
+        {
+            "type": "choice",
+            "question": "Why did Mr Dursley decide not to worry too much about Harry?",
+            "options": [
+                "He knew Harry personally",
+                "He thought Harry lived abroad",
+                "He had no proof that it was his nephew",
+                "He disliked the Potters"
+            ],
+            "answer": 2,
+            "explanation": "He realised he had never seen the boy and did not know it for a fact."
+        }
+    ]
+
+}

@@ -1,0 +1,179 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 1",
+    "part": "Page 2",
+    "title": "Chapter 1 Page 2",
+    "level": "B2/C1/C2",
+    "text": "Later, while buying a doughnut, he overheard a conversation mentioning the Potters and a boy called Harry. His heart sank immediately. Alarmed, he almost dashed back to his office to telephone home. However, after thinking carefully, he decided there was no proof that the Harry being discussed was his nephew. He had never seen the boy and certainly didn't know it for a fact.\n\nThe rest of the day brought even more peculiar signs. Owls flew in broad daylight, mysterious people celebrated in the streets, and reports of shooting stars appeared across Britain. Mr Dursley could not stop turning everything over in his mind.\n\nThat evening he cautiously asked Mrs Dursley about her sister. She was not in the least pleased. Although she answered sharply, Mr Dursley sensed she was worried too. Before going to bed, he went to the window and peered down into the front garden. The cat was still there, sitting with an unblinkingly fixed gaze down Privet Drive as though waiting for something.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/01",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+      "B2": {
+      "quizlet": [
+      ["his heart sank", "у него упало сердце", "His heart sank immediately"],
+      ["dash back", "поспешно вернуться", "almost dashed back to his office"],
+      ["know for a fact", "знать наверняка", "know it for a fact"],
+      ["peculiar signs", "странные признаки", "even more peculiar signs"],
+      ["broad daylight", "средь бела дня", "Owls flew in broad daylight"],
+      ["shooting stars", "падающие звёзды", "reports of shooting stars"],
+      ["turn something over in one's mind", "обдумывать что-либо", "turning everything over in his mind"],
+      ["not in the least", "ничуть, совсем нет", "not in the least pleased"],
+      ["peer down", "всматриваться вниз", "peered down into the front garden"],
+      ["fixed gaze", "пристальный взгляд", "fixed gaze down Privet Drive"]
+      ]
+      },
+
+      "C1": {
+      "quizlet": [
+      ["overhear a conversation", "случайно подслушать разговор", "overheard a conversation"],
+      ["the boy being discussed", "мальчик, о котором говорили", "the Harry being discussed"],
+      ["no proof", "никаких доказательств", "there was no proof"],
+      ["peculiar occurrence", "странное происшествие", "peculiar signs"],
+      ["celebrate in the streets", "праздновать на улицах", "celebrated in the streets"],
+      ["reports appeared", "появились сообщения", "reports of shooting stars appeared"],
+      ["cautiously ask", "осторожно спросить", "cautiously asked Mrs Dursley"],
+      ["answer sharply", "резко ответить", "answered sharply"],
+      ["sense that", "чувствовать, что", "sensed she was worried"],
+      ["waiting for something", "ожидая чего-то", "waiting for something"]
+      ]
+      },
+
+      "C2": {
+      "quizlet": [
+      ["alarmed", "встревоженный", "Alarmed, he almost dashed back"],
+      ["know something for a fact", "знать что-либо наверняка", "didn't know it for a fact"],
+      ["turn everything over in one's mind", "снова и снова прокручивать в голове", "turning everything over in his mind"],
+      ["not in the least pleased", "совсем не довольный", "not in the least pleased"],
+      ["peer down into", "внимательно смотреть вниз", "peered down into the front garden"],
+      ["unblinkingly fixed gaze", "немигающий пристальный взгляд", "an unblinkingly fixed gaze"],
+      ["peculiar signs", "зловещие признаки", "peculiar signs"],
+      ["broad daylight", "открытый день, средь бела дня", "broad daylight"],
+      ["reports of shooting stars", "сообщения о падающих звёздах", "reports of shooting stars"],
+      ["could not stop", "не мог перестать", "could not stop turning everything over"]
+      ]
+      }
+    },
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why did Mr Dursley's heart sink?",
+        "options": [
+          "He lost his wallet",
+          "He overheard Harry's name",
+          "He missed his train",
+          "The cat disappeared"
+        ],
+        "answer": 1,
+        "explanation": "He overheard a conversation mentioning the Potters and a boy called Harry."
+      },
+      {
+        "type": "choice",
+        "question": "What did Mr Dursley almost do after hearing the conversation?",
+        "options": [
+          "Go home immediately",
+          "Call the police",
+          "Dash back to his office",
+          "Speak to the strangers"
+        ],
+        "answer": 2,
+        "explanation": "He almost dashed back to his office to telephone home."
+      },
+      {
+        "type": "choice",
+        "question": "Why did Mr Dursley decide not to panic?",
+        "options": [
+          "He knew Harry personally",
+          "He had proof it was another Harry",
+          "He didn't know it for a fact",
+          "He trusted the strangers"
+        ],
+        "answer": 2,
+        "explanation": "He realised he had no proof that the boy being discussed was his nephew."
+      },
+      {
+        "type": "choice",
+        "question": "Which peculiar sign was reported across Britain?",
+        "options": [
+          "Flying cars",
+          "Talking cats",
+          "Shooting stars",
+          "Purple clouds"
+        ],
+        "answer": 2,
+        "explanation": "Reports of shooting stars appeared across Britain."
+      },
+      {
+        "type": "choice",
+        "question": "When were owls seen flying?",
+        "options": [
+          "At midnight",
+          "At dawn",
+          "In broad daylight",
+          "During a storm"
+        ],
+        "answer": 2,
+        "explanation": "The text says that owls flew in broad daylight."
+      },
+      {
+        "type": "choice",
+        "question": "What could Mr Dursley not stop doing?",
+        "options": [
+          "Watching the cat",
+          "Thinking about the strange events",
+          "Reading reports",
+          "Calling home"
+        ],
+        "answer": 1,
+        "explanation": "He could not stop turning everything over in his mind."
+      },
+      {
+        "type": "choice",
+        "question": "How did Mrs Dursley react when asked about her sister?",
+        "options": [
+          "She laughed",
+          "She became excited",
+          "She was not in the least pleased",
+          "She ignored the question"
+        ],
+        "answer": 2,
+        "explanation": "The text directly states that she was not in the least pleased."
+      },
+      {
+        "type": "choice",
+        "question": "Where did Mr Dursley look before going to bed?",
+        "options": [
+          "At the street",
+          "Into the front garden",
+          "At the neighbours' house",
+          "At the sky"
+        ],
+        "answer": 1,
+        "explanation": "He peered down into the front garden."
+      },
+      {
+        "type": "choice",
+        "question": "What was the cat doing in the garden?",
+        "options": [
+          "Sleeping",
+          "Watching birds",
+          "Sitting with a fixed gaze",
+          "Running away"
+        ],
+        "answer": 2,
+        "explanation": "The cat sat with an unblinkingly fixed gaze down Privet Drive."
+      },
+      {
+        "type": "choice",
+        "question": "What impression does the cat create at the end of the passage?",
+        "options": [
+          "It seems playful",
+          "It appears frightened",
+          "It seems to be waiting for something important",
+          "It looks hungry"
+        ],
+        "answer": 2,
+        "explanation": "The cat was watching the street as though waiting for something."
+      }
+    ]
+  }

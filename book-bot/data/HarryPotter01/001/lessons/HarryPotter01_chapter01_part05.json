@@ -1,0 +1,179 @@
+{
+    "chapter": "Harry Potter and the Philosopher's Stone  — Chapter 1",
+    "part": "Page 5",
+    "title": "Chapter 1 Page 5",
+    "level": "B2/C1/C2",
+    "text": "Before leaving, Hagrid nearly broke down. Unable to control his emotions, he struggled to accept the deaths of Lily and James Potter. Eventually, Dumbledore gently laid Harry on the doorstep, tucked a letter into his blankets, and then slipped back into the shadows.\n\nFor a moment, all three stood silently. The usual brightness in Dumbledore's eyes had faded. Then Hagrid climbed onto his motorbike and set off into the night, while Professor McGonagall quietly walked off in the opposite direction.\n\nAfter restoring the lights, Dumbledore whispered, \"Good luck, Harry,\" and disappeared.\n\nMeanwhile, Harry slept peacefully. He knew nothing about the astonishing circumstances surrounding him. He did not know that witches and wizards all over Britain were gathering for secret celebrations, raising their glasses in hushed voices, and speaking of the little boy who had defeated the darkest wizard of all time.\n\nAs Harry finally drifted into sleep beneath the stars, a future unlike any other awaited him. He did not yet know that he would become the most famous wizard of his age — the boy who lived.",
+    "audio": {
+        "url": "https://t.me/LearnByHarryPotter/01",
+        "title": "🎧 Listen to audio"
+      },
+    "levels": {
+      "B2": {
+      "quizlet": [
+          ["break down", "не выдержать эмоционально", "Hagrid nearly broke down"],
+          ["control one's emotions", "контролировать свои эмоции", "Unable to control his emotions"],
+          ["lay someone on the doorstep", "положить кого-либо на порог", "laid Harry on the doorstep"],
+          ["tuck a letter into", "подложить письмо", "tucked a letter into his blankets"],
+          ["set off", "отправиться", "set off into the night"],
+          ["walk off", "уйти", "walked off in the opposite direction"],
+          ["sleep peacefully", "спать спокойно", "Harry slept peacefully"],
+          ["secret celebrations", "тайные празднования", "secret celebrations"],
+          ["drift into sleep", "погрузиться в сон", "drifted into sleep"],
+          ["the boy who lived", "мальчик, который выжил", "the boy who lived"]
+        ]
+      },
+      "C1": {
+      "quizlet": [
+          ["struggle to accept", "с трудом принимать", "struggled to accept the deaths"],
+          ["slip back into the shadows", "скрыться в тени", "slipped back into the shadows"],
+          ["stand silently", "стоять молча", "all three stood silently"],
+          ["the usual brightness", "обычный блеск", "the usual brightness in Dumbledore's eyes"],
+          ["restore the lights", "вернуть освещение", "restoring the lights"],
+          ["astonishing circumstances", "поразительные обстоятельства", "astonishing circumstances"],
+          ["gather all over Britain", "собираться по всей Британии", "all over Britain were gathering"],
+          ["in hushed voices", "приглушёнными голосами", "in hushed voices"],
+          ["defeat the darkest wizard", "победить самого тёмного волшебника", "defeated the darkest wizard"],
+          ["a future unlike any other", "будущее, не похожее ни на какое другое", "a future unlike any other"]
+        ]
+      },
+
+      "C2": {
+      "quizlet": [
+          ["nearly break down", "почти сломаться эмоционально", "nearly broke down"],
+          ["unable to control his emotions", "не в силах сдержать эмоции", "unable to control his emotions"],
+          ["slip back into the shadows", "незаметно исчезнуть в тени", "slipped back into the shadows"],
+          ["the brightness had faded", "блеск исчез", "the usual brightness had faded"],
+          ["raise their glasses", "поднимать бокалы", "raising their glasses"],
+          ["in hushed voices", "в приглушённых голосах", "in hushed voices"],
+          ["astonishing circumstances", "исключительные обстоятельства", "astonishing circumstances"],
+          ["the most famous wizard of his age", "самый знаменитый волшебник своего поколения", "the most famous wizard of his age"],
+          ["a future awaited him", "его ожидало будущее", "a future unlike any other awaited him"],
+          ["the boy who lived", "легендарный мальчик, который выжил", "the boy who lived"]
+        ]
+      }
+    },
+
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why did Hagrid nearly break down?",
+        "options": [
+          "He was injured",
+          "He was exhausted",
+          "He could not accept Lily and James Potter's deaths",
+          "His motorbike was damaged"
+        ],
+        "answer": 2,
+        "explanation": "Hagrid struggled to accept the deaths of Lily and James Potter."
+      },
+      {
+        "type": "choice",
+        "question": "Where did Dumbledore place Harry?",
+        "options": [
+          "In Hagrid's arms",
+          "At Hogwarts",
+          "On the doorstep",
+          "In a cradle"
+        ],
+        "answer": 2,
+        "explanation": "Dumbledore gently laid Harry on the doorstep."
+      },
+      {
+        "type": "choice",
+        "question": "What did Dumbledore leave with Harry?",
+        "options": [
+          "A wand",
+          "A photograph",
+          "A letter",
+          "A toy"
+        ],
+        "answer": 2,
+        "explanation": "He tucked a letter into Harry's blankets."
+      },
+      {
+        "type": "choice",
+        "question": "What happened after Dumbledore left Harry?",
+        "options": [
+          "He immediately left",
+          "The three stood silently for a moment",
+          "McGonagall picked Harry up",
+          "Hagrid started celebrating"
+        ],
+        "answer": 1,
+        "explanation": "All three stood silently before saying goodbye."
+      },
+      {
+        "type": "choice",
+        "question": "Who set off into the night on a motorbike?",
+        "options": [
+          "Dumbledore",
+          "Harry",
+          "Hagrid",
+          "McGonagall"
+        ],
+        "answer": 2,
+        "explanation": "Hagrid climbed onto his motorbike and set off."
+      },
+      {
+        "type": "choice",
+        "question": "What did Dumbledore say before disappearing?",
+        "options": [
+          "Goodbye, Harry",
+          "Stay safe",
+          "Good luck, Harry",
+          "See you soon"
+        ],
+        "answer": 2,
+        "explanation": "Dumbledore whispered, 'Good luck, Harry.'"
+      },
+      {
+        "type": "choice",
+        "question": "What did Harry know about the events around him?",
+        "options": [
+          "Everything",
+          "Only a little",
+          "Nothing",
+          "Only about Voldemort"
+        ],
+        "answer": 2,
+        "explanation": "Harry knew nothing about the astonishing circumstances surrounding him."
+      },
+      {
+        "type": "choice",
+        "question": "What were witches and wizards doing across Britain?",
+        "options": [
+          "Hiding",
+          "Looking for Harry",
+          "Gathering for secret celebrations",
+          "Travelling to Hogwarts"
+        ],
+        "answer": 2,
+        "explanation": "They were gathering for secret celebrations and raising their glasses."
+      },
+      {
+        "type": "choice",
+        "question": "Who had Harry unknowingly defeated?",
+        "options": [
+          "A giant",
+          "The Minister of Magic",
+          "The darkest wizard of all time",
+          "A dragon"
+        ],
+        "answer": 2,
+        "explanation": "People were speaking about the little boy who had defeated the darkest wizard."
+      },
+      {
+        "type": "choice",
+        "question": "How is Harry described at the end of the chapter?",
+        "options": [
+          "The chosen wizard",
+          "The magical child",
+          "The boy who lived",
+          "The last Potter"
+        ],
+        "answer": 2,
+        "explanation": "The chapter ends by calling Harry 'the boy who lived.'"
+      }
+    ]
+  }

@@ -4,22 +4,35 @@ const path = require("path");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
-const LESSONS_DIR = path.join(__dirname, "..", "data", "theHG", "1", "lessons");
-const INDEX_PATH = path.join(LESSONS_DIR, "index.json");
+const BOOKS = {
+  theHG: {
+    title: "The Hunger Games",
+    lessonsDir: path.join(__dirname, "..", "data", "theHG", "1", "lessons")
+  },
+  HP1: {
+    title: "Harry Potter and the Philosopher's Stone",
+    lessonsDir: path.join(__dirname, "..", "data", "HarryPotter01", "001", "lessons")
+  }
+};
 
+const DEFAULT_BOOK_ID = "theHG";
 const LEVELS = ["B2", "C1", "C2"];
+
+function getLessonsDir(bookId = DEFAULT_BOOK_ID) {
+  return BOOKS[bookId]?.lessonsDir || BOOKS[DEFAULT_BOOK_ID].lessonsDir;
+}
 
 async function readJson(filePath) {
   const data = await fs.readFile(filePath, "utf8");
   return JSON.parse(data);
 }
 
-async function getLessonsIndex() {
-  return readJson(INDEX_PATH);
+async function getLessonsIndex(bookId = DEFAULT_BOOK_ID) {
+  return readJson(path.join(getLessonsDir(bookId), "index.json"));
 }
 
-async function getLesson(id) {
-  return readJson(path.join(LESSONS_DIR, `${id}.json`));
+async function getLesson(bookId = DEFAULT_BOOK_ID, id) {
+  return readJson(path.join(getLessonsDir(bookId), `${id}.json`));
 }
 
 function escapeHtml(text = "") {
@@ -61,8 +74,16 @@ function getChapterTitle(lesson) {
   return lesson.chapter || "Unknown chapter";
 }
 
-async function getChapters() {
-  const lessonsIndex = await getLessonsIndex();
+function booksMenu() {
+  return Markup.inlineKeyboard(
+    Object.entries(BOOKS).map(([bookId, book]) => [
+      Markup.button.callback(`📚 ${book.title}`, `book:${bookId}`)
+    ])
+  );
+}
+
+async function getChapters(bookId = DEFAULT_BOOK_ID) {
+  const lessonsIndex = await getLessonsIndex(bookId);
   const chapters = {};
 
   for (const [lessonId, lessonMeta] of Object.entries(lessonsIndex)) {
@@ -78,52 +99,54 @@ async function getChapters() {
   return chapters;
 }
 
-async function chapterMenu() {
-  const chapters = await getChapters();
+async function chapterMenu(bookId = DEFAULT_BOOK_ID) {
+  const chapters = await getChapters(bookId);
 
-  return Markup.inlineKeyboard(
-    Object.keys(chapters).map((chapterTitle) => [
-      Markup.button.callback(`📖 ${chapterTitle}`, `chapter:${chapterTitle}`)
-    ])
-  );
+  return Markup.inlineKeyboard([
+    ...Object.keys(chapters).map((chapterTitle) => [
+      Markup.button.callback(`📖 ${chapterTitle}`, `chapter:${bookId}:${chapterTitle}`)
+    ]),
+    [Markup.button.callback("⬅️ Books", "books")]
+  ]);
 }
 
-async function chapterPartsMenu(chapterTitle) {
-  const chapters = await getChapters();
+async function chapterPartsMenu(bookId = DEFAULT_BOOK_ID, chapterTitle) {
+  const chapters = await getChapters(bookId);
   const parts = chapters[chapterTitle] || [];
 
   return Markup.inlineKeyboard([
     ...parts.map(([lessonId, lessonMeta]) => [
-      Markup.button.callback(`📄 ${lessonMeta.part}`, `lesson:${lessonId}`)
+      Markup.button.callback(`📄 ${lessonMeta.part}`, `lesson:${bookId}:${lessonId}`)
     ]),
-    [Markup.button.callback("⬅️ Back to chapters", "chapters")]
+    [Markup.button.callback("⬅️ Back to chapters", `book:${bookId}`)],
+    [Markup.button.callback("⬅️ Books", "books")]
   ]);
 }
 
-function lessonKeyboard(lessonId, lesson) {
+function lessonKeyboard(bookId, lessonId, lesson) {
   const chapterTitle = getChapterTitle(lesson);
 
   return Markup.inlineKeyboard([
     [
-      Markup.button.callback("📖 Text B2", `text:${lessonId}:B2`),
-      Markup.button.callback("📖 Text C1", `text:${lessonId}:C1`),
-      Markup.button.callback("📖 Text C2", `text:${lessonId}:C2`)
+      Markup.button.callback("📖 Text B2", `text:${bookId}:${lessonId}:B2`),
+      Markup.button.callback("📖 Text C1", `text:${bookId}:${lessonId}:C1`),
+      Markup.button.callback("📖 Text C2", `text:${bookId}:${lessonId}:C2`)
     ],
-    [Markup.button.callback("🎧 Audio", `audio:${lessonId}`)],
+    [Markup.button.callback("🎧 Audio", `audio:${bookId}:${lessonId}`)],
     [
-      Markup.button.callback("🟦 B2 Quizlet", `quizlet:${lessonId}:B2`),
-      Markup.button.callback("🟪 C1 Quizlet", `quizlet:${lessonId}:C1`),
-      Markup.button.callback("🟥 C2 Quizlet", `quizlet:${lessonId}:C2`)
+      Markup.button.callback("🟦 B2 Quizlet", `quizlet:${bookId}:${lessonId}:B2`),
+      Markup.button.callback("🟪 C1 Quizlet", `quizlet:${bookId}:${lessonId}:C1`),
+      Markup.button.callback("🟥 C2 Quizlet", `quizlet:${bookId}:${lessonId}:C2`)
     ],
-    [Markup.button.callback("✅ Practice", `q:${lessonId}:0`)],
-    [Markup.button.callback("⬅️ Parts", `chapter:${chapterTitle}`)]
+    [Markup.button.callback("✅ Practice", `q:${bookId}:${lessonId}:0`)],
+    [Markup.button.callback("⬅️ Parts", `chapter:${bookId}:${chapterTitle}`)]
   ]);
 }
 
-function questionKeyboard(lessonId, qIndex, question) {
+function questionKeyboard(bookId, lessonId, qIndex, question) {
   return Markup.inlineKeyboard(
     question.options.map((option, optionIndex) => [
-      Markup.button.callback(option, `a:${lessonId}:${qIndex}:${optionIndex}`)
+      Markup.button.callback(option, `a:${bookId}:${lessonId}:${qIndex}:${optionIndex}`)
     ])
   );
 }
@@ -141,50 +164,87 @@ bot.start(async (ctx) => {
 
   if (payload) {
     try {
-      const lesson = await getLesson(payload);
+      let bookId = DEFAULT_BOOK_ID;
+      let lessonId = payload;
+
+      if (payload.includes(":")) {
+        const parts = payload.split(":");
+        bookId = parts[0] || DEFAULT_BOOK_ID;
+        lessonId = parts[1];
+      }
+
+      const lesson = await getLesson(bookId, lessonId);
 
       return ctx.reply(lessonHeader(lesson), {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(payload, lesson).reply_markup
+        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
       });
     } catch {
-      // если payload битый — просто показываем меню глав
+      // если payload битый — просто показываем меню книг
     }
   }
 
-  await ctx.reply("📚 Choose a chapter:", await chapterMenu());
+  await ctx.reply("📚 Choose a book:", booksMenu());
+});
+
+bot.action("books", async (ctx) => {
+  await ctx.answerCbQuery();
+
+  await ctx.editMessageText("📚 Choose a book:", {
+    reply_markup: booksMenu().reply_markup
+  });
+});
+
+bot.action(/^book:([^:]+)$/, async (ctx) => {
+  await ctx.answerCbQuery();
+
+  const bookId = ctx.match[1];
+  const book = BOOKS[bookId];
+
+  if (!book) {
+    return ctx.editMessageText("Book not found.", {
+      reply_markup: booksMenu().reply_markup
+    });
+  }
+
+  await ctx.editMessageText(`📚 ${escapeHtml(book.title)}\n\nChoose a chapter:`, {
+    parse_mode: "HTML",
+    reply_markup: (await chapterMenu(bookId)).reply_markup
+  });
 });
 
 bot.action("chapters", async (ctx) => {
   await ctx.answerCbQuery();
 
   await ctx.editMessageText("📚 Choose a chapter:", {
-    reply_markup: (await chapterMenu()).reply_markup
+    reply_markup: (await chapterMenu(DEFAULT_BOOK_ID)).reply_markup
   });
 });
 
-bot.action(/^chapter:(.+)$/, async (ctx) => {
+bot.action(/^chapter:([^:]+):(.+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const chapterTitle = ctx.match[1];
+  const bookId = ctx.match[1];
+  const chapterTitle = ctx.match[2];
 
   await ctx.editMessageText(`📖 ${escapeHtml(chapterTitle)}\n\nChoose a part:`, {
     parse_mode: "HTML",
-    reply_markup: (await chapterPartsMenu(chapterTitle)).reply_markup
+    reply_markup: (await chapterPartsMenu(bookId, chapterTitle)).reply_markup
   });
 });
 
-bot.action(/^lesson:(.+)$/, async (ctx) => {
+bot.action(/^lesson:([^:]+):(.+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const lessonId = ctx.match[1];
+  const bookId = ctx.match[1];
+  const lessonId = ctx.match[2];
 
   try {
-    const lesson = await getLesson(lessonId);
+    const lesson = await getLesson(bookId, lessonId);
 
     await ctx.editMessageText(lessonHeader(lesson), {
       parse_mode: "HTML",
-      reply_markup: lessonKeyboard(lessonId, lesson).reply_markup
+      reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
     });
   } catch (error) {
     console.error(error);
@@ -192,14 +252,15 @@ bot.action(/^lesson:(.+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^text:([^:]+):(B2|C1|C2)$/, async (ctx) => {
+bot.action(/^text:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const lessonId = ctx.match[1];
-  const level = ctx.match[2];
+  const bookId = ctx.match[1];
+  const lessonId = ctx.match[2];
+  const level = ctx.match[3];
 
   try {
-    const lesson = await getLesson(lessonId);
+    const lesson = await getLesson(bookId, lessonId);
     const quizlet = getLevelQuizlet(lesson, level);
     const markedText = boldQuizletPhrases(lesson.text, quizlet);
 
@@ -207,7 +268,7 @@ bot.action(/^text:([^:]+):(B2|C1|C2)$/, async (ctx) => {
       `📖 <b>${escapeHtml(level)} text focus</b>\n\n${markedText}`,
       {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(lessonId, lesson).reply_markup
+        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
       }
     );
   } catch (error) {
@@ -216,13 +277,14 @@ bot.action(/^text:([^:]+):(B2|C1|C2)$/, async (ctx) => {
   }
 });
 
-bot.action(/^audio:([^:]+)$/, async (ctx) => {
+bot.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const lessonId = ctx.match[1];
+  const bookId = ctx.match[1];
+  const lessonId = ctx.match[2];
 
   try {
-    const lesson = await getLesson(lessonId);
+    const lesson = await getLesson(bookId, lessonId);
 
     if (!lesson.audio?.url) {
       return ctx.reply("Audio not found.");
@@ -243,20 +305,21 @@ bot.action(/^audio:([^:]+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^quizlet:([^:]+):(B2|C1|C2)$/, async (ctx) => {
+bot.action(/^quizlet:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const lessonId = ctx.match[1];
-  const level = ctx.match[2];
+  const bookId = ctx.match[1];
+  const lessonId = ctx.match[2];
+  const level = ctx.match[3];
 
   try {
-    const lesson = await getLesson(lessonId);
+    const lesson = await getLesson(bookId, lessonId);
     const quizlet = getLevelQuizlet(lesson, level);
 
     if (!quizlet.length) {
       return ctx.editMessageText(`🧩 No ${level} Quizlet yet.`, {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(lessonId, lesson).reply_markup
+        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
       });
     }
 
@@ -271,7 +334,7 @@ bot.action(/^quizlet:([^:]+):(B2|C1|C2)$/, async (ctx) => {
 
     await ctx.editMessageText(text, {
       parse_mode: "HTML",
-      reply_markup: lessonKeyboard(lessonId, lesson).reply_markup
+      reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
     });
   } catch (error) {
     console.error(error);
@@ -279,21 +342,22 @@ bot.action(/^quizlet:([^:]+):(B2|C1|C2)$/, async (ctx) => {
   }
 });
 
-bot.action(/^q:([^:]+):(\d+)$/, async (ctx) => {
+bot.action(/^q:([^:]+):([^:]+):(\d+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const lessonId = ctx.match[1];
-  const qIndex = Number(ctx.match[2]);
+  const bookId = ctx.match[1];
+  const lessonId = ctx.match[2];
+  const qIndex = Number(ctx.match[3]);
 
   try {
-    const lesson = await getLesson(lessonId);
+    const lesson = await getLesson(bookId, lessonId);
     const questions = lesson.questions || [];
     const question = questions[qIndex];
 
     if (!question) {
       return ctx.editMessageText("🏁 <b>Practice finished!</b>\n\nGreat work.", {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(lessonId, lesson).reply_markup
+        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
       });
     }
 
@@ -303,7 +367,7 @@ bot.action(/^q:([^:]+):(\d+)$/, async (ctx) => {
       )}`,
       {
         parse_mode: "HTML",
-        reply_markup: questionKeyboard(lessonId, qIndex, question).reply_markup
+        reply_markup: questionKeyboard(bookId, lessonId, qIndex, question).reply_markup
       }
     );
   } catch (error) {
@@ -312,15 +376,16 @@ bot.action(/^q:([^:]+):(\d+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^a:([^:]+):(\d+):(\d+)$/, async (ctx) => {
+bot.action(/^a:([^:]+):([^:]+):(\d+):(\d+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
-  const lessonId = ctx.match[1];
-  const qIndex = Number(ctx.match[2]);
-  const optionIndex = Number(ctx.match[3]);
+  const bookId = ctx.match[1];
+  const lessonId = ctx.match[2];
+  const qIndex = Number(ctx.match[3]);
+  const optionIndex = Number(ctx.match[4]);
 
   try {
-    const lesson = await getLesson(lessonId);
+    const lesson = await getLesson(bookId, lessonId);
     const question = lesson.questions?.[qIndex];
 
     if (!question) {
@@ -338,8 +403,8 @@ bot.action(/^a:([^:]+):(\d+):(\d+)$/, async (ctx) => {
     await ctx.editMessageText(resultText, {
       parse_mode: "HTML",
       reply_markup: Markup.inlineKeyboard([
-        [Markup.button.callback("➡️ Next", `q:${lessonId}:${qIndex + 1}`)],
-        [Markup.button.callback("⬅️ Lesson", `lesson:${lessonId}`)]
+        [Markup.button.callback("➡️ Next", `q:${bookId}:${lessonId}:${qIndex + 1}`)],
+        [Markup.button.callback("⬅️ Lesson", `lesson:${bookId}:${lessonId}`)]
       ]).reply_markup
     });
   } catch (error) {
