@@ -1,12 +1,17 @@
 const { createHash } = require("node:crypto");
-const { get, put, BlobPreconditionFailedError } = require("@vercel/blob");
+const { get, list, put, BlobPreconditionFailedError } = require("@vercel/blob");
+const { HOMEWORK_URL, makeBookAssignment } = require("./book-access");
 
 const DOWNLOAD_TYPE = "text/plain;charset=UTF-8";
 const ID_PATTERN = /^[a-f0-9]{64}$/;
 const DELIVERY_LIMIT = 30_000;
 
+function chapterPrefix(bookId, chapterId) {
+  return "homework-submissions/" + bookId + "/" + chapterId + "/";
+}
+
 function objectPath({ bookId, chapterId, userId }, id) {
-  return "homework-submissions/" + bookId + "/" + chapterId + "/" + userId + "/" + id + ".json";
+  return chapterPrefix(bookId, chapterId) + userId + "/" + id + ".json";
 }
 
 function storageOptions() {
@@ -59,7 +64,7 @@ function homeworkText(record) {
   return lines.join("\n");
 }
 
-async function sendToTeacher(record) {
+async function sendToTeacher(record, { bookId }) {
   const teacher = process.env.LESSON_LINK_ADMIN_ID?.trim();
   const token = process.env.BOT_TOKEN;
   if (!/^[1-9]\d{0,15}$/.test(teacher || "") || !token) return null;
@@ -80,6 +85,17 @@ async function sendToTeacher(record) {
   const body = new FormData();
   body.set("chat_id", teacher);
   body.set("caption", caption);
+  const review = new URL(HOMEWORK_URL);
+  review.search = new URLSearchParams({
+    assignment: makeBookAssignment(teacher, bookId),
+    chapter: record.chapterId,
+    tab: "teacher",
+    student: String(record.student.id),
+    work: record.id
+  }).toString();
+  body.set("reply_markup", JSON.stringify({
+    inline_keyboard: [[{ text: "Open teacher report", web_app: { url: review.href } }]]
+  }));
   body.set("document", new Blob([homeworkText(record)], { type: DOWNLOAD_TYPE }),
     "homework-" + record.chapterId + "-" + record.id.slice(0, 12) + ".txt");
   const response = await fetch("https://api.telegram.org/bot" + token + "/sendDocument", {
@@ -102,7 +118,7 @@ function receipt(record) {
   };
 }
 
-async function deliver(path, existing) {
+async function deliver(path, existing, scope) {
   const { record, etag } = existing;
   if (record.delivery.state === "delivered" ||
       (record.delivery.state === "sending" && record.delivery.until > Date.now())) return receipt(record);
@@ -118,7 +134,7 @@ async function deliver(path, existing) {
   }
 
   try {
-    const messageId = await sendToTeacher(record);
+    const messageId = await sendToTeacher(record, scope);
     const finished = { ...record, delivery: messageId === null
       ? { state: "pending" } : { state: "delivered", messageId } };
     await write(path, finished, claim.etag);
@@ -145,14 +161,39 @@ async function submitHomework(scope, work) {
       if (!existing) throw error;
     }
   }
-  return deliver(path, existing);
+  return deliver(path, existing, scope);
 }
 
 async function retryHomework(scope, id) {
   if (typeof id !== "string" || !ID_PATTERN.test(id)) return null;
   const path = objectPath(scope, id);
   const existing = await read(path);
-  return existing ? deliver(path, existing) : null;
+  return existing ? deliver(path, existing, scope) : null;
 }
 
-module.exports = { submitHomework, retryHomework };
+async function listChapterHomework(bookId, chapterId, cursor) {
+  const prefix = chapterPrefix(bookId, chapterId);
+  const { token } = storageOptions();
+  const page = await list({ token, prefix, limit: 20, ...(cursor ? { cursor } : {}) });
+  const records = await Promise.all(page.blobs
+    .filter(({ pathname }) => pathname.startsWith(prefix) && /^[1-9]\d{0,15}\/[a-f0-9]{64}\.json$/.test(pathname.slice(prefix.length)))
+    .map(({ pathname }) => read(pathname)));
+  const submissions = records.filter(Boolean).map(({ record }) => ({
+    ...receipt(record),
+    student: record.student
+  })).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  return { submissions, cursor: page.hasMore ? page.cursor : null };
+}
+
+async function getChapterHomework(bookId, chapterId, userId, id) {
+  if (!Number.isSafeInteger(userId) || userId <= 0 || typeof id !== "string" || !ID_PATTERN.test(id)) return null;
+  const saved = await read(objectPath({ bookId, chapterId, userId }, id));
+  if (!saved) return null;
+  const { record } = saved;
+  return {
+    ...receipt(record), bookTitle: record.bookTitle, chapterTitle: record.chapterTitle,
+    student: record.student, parts: record.parts
+  };
+}
+
+module.exports = { submitHomework, retryHomework, listChapterHomework, getChapterHomework };

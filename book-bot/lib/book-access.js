@@ -1,6 +1,7 @@
 const { createHmac, timingSafeEqual } = require("node:crypto");
 const { getPrivateBook } = require("./library");
 
+const HOMEWORK_URL = "https://english-through-books.vercel.app/homework/";
 const BOOK_LINK_PREFIX = "b_";
 const BOOK_LINK_PATTERN = /^b_([A-Za-z0-9]{1,44})_([A-Za-z0-9_-]{16})$/;
 const MAX_AUTH_AGE = 24 * 60 * 60;
@@ -70,6 +71,6 @@ function telegramUserId(initData) {
 }
 
 module.exports = {
-  BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment,
+  HOMEWORK_URL, BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment,
   assignedBook, isLinkAdmin, telegramUser, telegramUserId
 };
