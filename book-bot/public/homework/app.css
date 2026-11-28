@@ -101,7 +101,7 @@ input[type="radio"] { accent-color: var(--forest); flex: none; }
 button:disabled { cursor: wait; opacity: .65; }
 .status { font-size: .92rem; color: var(--muted); }
 .copy-fallback { margin-top: .5rem; }
-.sort-zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.sort-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: .65rem; }
 .sort-zone { border: 1px solid #b8cdbb; border-radius: 12px; padding: .65rem; background: #f5f8f2; min-width: 0; }
 .sort-zone.is-over { outline: 2px dashed var(--forest); }
 .sort-bank { margin-block: .65rem; }
@@ -124,3 +124,13 @@ button:disabled { cursor: wait; opacity: .65; }
   .sidebar-nav { grid-template-columns: repeat(auto-fit, minmax(8.8rem, 1fr)); }
   .sort-zones { grid-template-columns: 1fr; }
 }
+
+.chapter-tabs { display: flex; gap: .55rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.chapter-tab { border: 1px solid #b8cdbb; border-radius: 8px; background: var(--paper); color: var(--forest); padding: .5rem .85rem; font-weight: 750; min-height: 2.75rem; }
+.chapter-tab[aria-current="page"] { background: var(--forest); color: white; border-color: var(--forest); }
+.exercise .task:first-of-type { padding-top: .55rem; }
+.word-example { display: block; font-size: .9rem; color: var(--muted); }
+.deck-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-block: .75rem; }
+.deck-controls label { display: grid; gap: .2rem; font-weight: 700; flex: 0 1 17rem; }
+.deck-count { padding-block: .5rem; }
+.game-frame { width: 100%; height: 45rem; border: 1px solid var(--line); border-radius: 12px; background: #f5f6f8; }

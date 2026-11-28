@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#121526"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Lexi Orbit · Vocabulary playground</title><script>if (parent !== window && new URLSearchParams(location.search).get("embedded") === "1") {
+  document.documentElement.classList.add("lexi-embedded", "lexi-awaiting-deck");
+}</script><style>
+:root{--bg:#f5f6f8;--ink:#1d2334;--muted:#828794;--lime:#d5f574;--purple:#8271db;--line:#e9ebef}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Manrope',system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;transition:background .18s,transform .18s}button:hover{filter:brightness(.96)}button:active{transform:translateY(1px)}button:disabled{cursor:default;opacity:.55}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #8e7ddd;outline-offset:4px}header{height:90px;display:flex;align-items:center;gap:24px;padding:0 6%;border-bottom:1px solid var(--line);background:#fff}.brand{text-decoration:none;color:var(--ink);font-size:34px;display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-1.5px}.brand>span{font-size:23px}.light{font-weight:500}.brand sup{font-size:9px;letter-spacing:1px;margin-left:6px;vertical-align:top;line-height:26px;color:#8c78cc}.header-note{margin:auto;font-size:12px;color:var(--muted)}.small,.icon{background:white;border:1px solid #dde0e7;border-radius:9px;padding:11px 16px;font-weight:600}.icon{padding:9px 13px;font-size:12px}main{max-width:1130px;margin:auto;padding:0 30px}.intro{display:flex;align-items:center;justify-content:space-between;padding:47px 7px 38px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#7c7492}h1{font-size:45px;line-height:1.18;letter-spacing:-1.8px;margin:15px 0}h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--lime) 60%);padding-right:5px}.intro p{color:#888b95;font-size:13px}.orbit{width:290px;height:200px;position:relative;margin-right:25px}.ring{position:absolute;width:250px;height:145px;border:1px solid #dedce8;border-radius:50%;transform:rotate(-25deg);top:20px;left:15px}.ring:after{content:'';position:absolute;inset:-20px 18px;border:1px dashed #e0ddea;border-radius:50%;transform:rotate(65deg)}.planet{position:absolute;left:90px;top:35px;background:#e7e1fb;border-radius:26px;transform:rotate(-12deg);height:110px;width:110px;display:grid;place-content:center;font-size:49px;font-weight:700;color:#7968bf;box-shadow:7px 10px 0 #d8cfee}.planet span{position:absolute;font-size:24px;right:5px;top:-15px;color:#b2ce5a}.tag{position:absolute;font-size:11px;background:white;border:1px solid #e8e7ee;padding:8px 12px;border-radius:8px;box-shadow:0 5px 15px #1d233409}.one{top:10px;left:0;transform:rotate(-8deg)}.two{right:-5px;bottom:25px;transform:rotate(8deg)}.spark{position:absolute;right:0;top:25px;font-size:35px;color:#9990ba}.workspace{background:#fff;border:1px solid #e6e8ed;border-radius:18px;padding:26px 30px;box-shadow:0 10px 40px #20243803}.deckbar{display:flex;gap:12px;align-items:center;padding-bottom:24px}.deckbar label{display:block;font-size:9px;letter-spacing:1.8px;color:#969ba6;font-weight:800;margin-bottom:7px}select{font-weight:800;font-size:17px;border:0;background:transparent;color:var(--ink);max-width:350px;cursor:pointer}.deck-meta{display:flex;gap:10px;align-items:center;margin-left:auto;color:#989da8;font-size:11px}.dot{color:#d5d8df}.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.modes button{border:1px solid var(--line);background:#fff;border-radius:11px;text-align:left;padding:16px;display:grid;grid-template-columns:27px 1fr;column-gap:7px;row-gap:5px}.modes button>span{grid-row:span 2;font-size:24px;line-height:30px;color:#8d929e}.modes b{font-size:13px}.modes small{font-size:10px;color:#9398a4}.modes .active{background:#202538;border-color:#202538;color:white}.modes .active>span{color:var(--lime)}.modes .active small{color:#b5bbce}.playhead{display:flex;justify-content:space-between;align-items:center;margin:29px 0 19px}#modebadge{font-size:9px;letter-spacing:1.6px;color:#a2a6af;font-weight:700}h2{font-size:18px;margin:7px 0}.textbutton{border:0;background:none;color:#9096a2;font-size:11px}#stage{min-height:300px}.flash{width:100%;min-height:243px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#f4f2fb;border:1px solid #e9e5f5;border-radius:14px;color:var(--ink);padding:25px}.flash.back{background:#f0f6df;border-color:#e2edc8}.flash .lang{font-size:9px;letter-spacing:2px;color:#aaa3bd}.flash .word{font-size:38px;font-weight:700;letter-spacing:-.6px;margin:30px 0 23px;text-align:center;overflow-wrap:anywhere}.hint{color:#a5a0b2;font-size:10px}.cardcontrols{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 3px}.round{background:white;border:1px solid #e5e7ec;border-radius:50%;width:35px;height:35px}.counter{font-size:12px;color:#9197a4}.cardbottom{display:flex;justify-content:space-between;align-items:center}.cardbottom .textbutton{font-size:10px}.primary{border:0;border-radius:9px;padding:12px 20px;background:var(--lime);color:#30391d;font-weight:800}.secondary{border:1px solid var(--line);border-radius:9px;background:white;padding:12px 20px}.question{background:#f6f5fa;padding:26px;border-radius:12px;text-align:center}.question small{color:#9396a4}.question h3{font-size:29px;margin:17px 0;overflow-wrap:anywhere}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.answer{padding:17px;background:white;border:1px solid #e0e3ea;border-radius:9px;text-align:left}.answer.correct{border-color:#8aaa43;background:#eff8da}.answer.wrong{background:#fce5e5;border-color:#db8a8a}.feedback{min-height:28px;margin:12px 0;color:#737a87}.progress{height:5px;background:#f0f1f5;border-radius:4px;margin-bottom:20px}.progress>i{display:block;height:100%;background:#b6d86b;border-radius:4px}.stats{display:flex;gap:20px;align-items:center;color:#8a91a0;font-size:12px;margin-bottom:17px}.stats strong{color:#303648}.stats .push{margin-left:auto}.matchgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tile{border:1px solid #e2e4ed;background:#f8f7fc;border-radius:11px;min-height:85px;padding:12px;overflow-wrap:anywhere}.tile.selected{border-color:#8b75d1;background:#eee8ff}.tile.done{visibility:hidden}.tile.error{background:#ffe4e4}.result{text-align:center;padding:35px 10px;background:#f6f7f0;border-radius:14px}.result .big{font-size:55px}.result p{color:#868d97}.arena{position:relative;height:240px;background:#202538;border-radius:13px;overflow:hidden;background-image:radial-gradient(#68708c 1px,transparent 1px);background-size:35px 35px}.arena:after{content:'';position:absolute;bottom:10px;left:15px;right:15px;border-bottom:1px dashed #747b9a}.asteroid{position:absolute;left:50%;transform:translateX(-50%);max-width:90%;padding:16px 30px;background:#dfd7ff;color:#37304d;border-radius:16px;font-size:21px;font-weight:800;text-align:center;box-shadow:0 0 35px #bda2ff33;overflow-wrap:anywhere}.blast-start{height:240px;border-radius:13px;background:#202538;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}.blast-start h3{font-size:25px;margin:0}.blast-start p{font-size:12px;color:#b6bdd4;margin:13px 0 22px}footer{display:flex;justify-content:space-between;padding:23px 4px 35px;font-size:10px;color:#a3a8b2}footer span:last-child{font-size:8px;letter-spacing:1.6px}dialog{width:580px;max-width:94vw;border:0;border-radius:18px;padding:30px;color:var(--ink);box-shadow:0 20px 100px #0003}dialog::backdrop{background:#171a335e;backdrop-filter:blur(4px)}.close{float:right;border:0;background:none;font-size:25px;color:#9296a1}dialog p{font-size:12px;line-height:1.8;color:#8a8f9b}dialog label{display:block;margin:18px 0 7px;font-weight:700;font-size:12px}input,textarea{width:100%;border:1px solid #dde0e7;border-radius:8px;padding:12px;background:#fafafd;color:var(--ink)}textarea{resize:vertical}.editor-actions{display:flex;gap:8px;flex-wrap:wrap}.danger{color:#bd6565}.note{font-size:10px!important}#importError{color:#b95353}.keyboard{font-size:10px;color:#a4a8b0;text-align:center;margin:15px 0 0}@media(max-width:750px){header{height:72px;padding:0 20px}.header-note,.orbit,.deck-meta{display:none}main{padding:0 16px}.intro{padding:30px 3px}h1{font-size:35px}.workspace{padding:18px 15px}.deckbar{flex-wrap:wrap;gap:8px}.deckbar>div:first-child{width:100%;margin-bottom:5px}select{max-width:100%;font-size:16px}.modes{gap:6px}.modes button{display:flex;align-items:center;flex-direction:column;padding:10px 4px;gap:7px}.modes small{display:none}.modes b{font-size:10px}.modes button>span{font-size:22px}.flash .word{font-size:30px}.matchgrid{grid-template-columns:repeat(3,1fr)}.tile{min-height:85px;font-size:11px}.answers{gap:8px}.answer{padding:14px;font-size:12px}.playhead h2{font-size:16px}.cardbottom{flex-wrap:wrap;gap:10px;justify-content:center}footer span:last-child{display:none}.stats{gap:10px}.editor-actions button{font-size:11px}}
+/* Immersive Blast */
+.blast-active{overflow:hidden}.new-blast-start{height:310px;background:radial-gradient(ellipse at 50% 120%,#32236f,transparent 70%),#0d0c30}.new-blast-start .mini-rocket{font-size:36px;color:#b7a6ff;margin-bottom:10px}.new-blast-start small{font-size:10px;margin-top:16px;color:#9c98c1}.blast-stage{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#0b0929;color:white;min-height:0!important;overflow:hidden}.blast-top{height:68px;flex-shrink:0;background:white;display:flex;justify-content:space-between;align-items:center;padding:0 28px;color:#28324c;gap:20px}.blast-top>strong{text-align:center;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.blast-top button{border:0;background:none;color:#5b6685;font-size:24px;padding:7px 12px}.blast-top button b{font-size:17px;vertical-align:middle}.blast-top>button{font-size:22px;white-space:nowrap}.blast-top>div{display:flex;gap:3px}.blast-prompt{height:108px;flex-shrink:0;position:relative;background:#251e86;display:flex;justify-content:center;align-items:center;padding:12px 25px 18px}.blast-prompt>span{font-size:28px;font-weight:800;text-align:center;max-height:90px;overflow:auto;overflow-wrap:anywhere}.blast-timebar{position:absolute;left:0;right:0;bottom:0;height:7px;background:#5a607b}.blast-timebar i{display:block;background:#b4b2ff;height:100%;width:100%;transition:width .1s linear}.cosmos{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 60% 120%,#17134d,transparent 75%),linear-gradient(#090821,#101039)}.space-stars{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 10% 20%,#4b45ca 0 2px,transparent 3px),radial-gradient(circle at 30% 42%,#6860ff 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 15%,#3d3798 0 2px,transparent 3px),radial-gradient(circle at 84% 65%,#6860ff 0 1.5px,transparent 2px),radial-gradient(circle at 40% 75%,#4c479c 0 1.5px,transparent 2px);background-size:379px 271px,283px 347px,497px 311px,233px 251px,443px 383px;opacity:.8}.space-path{position:absolute;z-index:-1;pointer-events:none;border:80px solid #443d7926;outline:2px dashed #3e38632a;border-radius:45%;width:850px;height:950px;transform:rotate(-25deg)}.path-a{left:-280px;bottom:-700px}.path-b{right:-160px;top:-460px;border-width:72px;width:540px;height:1400px;transform:rotate(10deg)}.blast-time{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:25px;font-weight:800;color:#8580c1;opacity:.65}.space-rock{position:absolute;width:clamp(140px,15vw,220px);aspect-ratio:1;background:transparent;border:0;padding:0;color:white;filter:drop-shadow(0 0 12px #6961dc24);display:flex;align-items:center;justify-content:center;animation:rockFloat 5s ease-in-out infinite;will-change:translate;cursor:crosshair;transition:filter .2s;line-height:1.15}.space-rock:hover{filter:drop-shadow(0 0 17px #a6a0ff88)}.space-rock:focus-visible{outline:3px solid #c2b6ff;outline-offset:8px;border-radius:50%}.space-rock:disabled{opacity:.4}.rock-art{position:absolute;inset:0;pointer-events:none}.rock-art svg{width:100%;height:100%;overflow:visible}.rock-label{position:relative;z-index:1;width:80%;padding:10px 3px;font-size:clamp(15px,1.7vw,25px);font-weight:600;overflow-wrap:anywhere;text-wrap:balance;max-height:85%;overflow:hidden}.space-rock>small{position:absolute;bottom:11%;font-size:10px;color:#b3a5f5;opacity:.7}.rock-0{left:12%;top:12%;animation-delay:-1s}.rock-1{right:8%;top:10%;animation-delay:-3s}.rock-2{left:29%;top:48%;animation-delay:-2s}.rock-3{right:18%;top:53%;animation-delay:-4s}.ship{position:absolute;width:clamp(125px,15vw,195px);bottom:-28px;left:50%;transform:translateX(-50%);transform-origin:50% 55%;transition:transform .16s ease-out;pointer-events:none;z-index:3;filter:drop-shadow(0 0 25px #36d9aa24)}.ship svg{display:block;width:100%}.laser{position:absolute;width:4px;background:#adffe6;box-shadow:0 0 12px 4px #71ffd9;border-radius:10px;transform-origin:50% 100%;translate:0 -100%;z-index:4;pointer-events:none;animation:laserFlash .22s ease-out}.blast-hud{position:absolute;bottom:20px;left:25px;right:25px;display:flex;justify-content:space-between;pointer-events:none}.blast-hud>div{width:190px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;color:#e9fa81}.hud-track{width:100%;height:13px;border-radius:10px;background:#414154;padding:3px}.hud-track i{display:block;height:100%;width:0;border-radius:10px;background:#e8f88a;transition:width .25s}.blast-hud small{font-size:10px;color:#8c88b6}.blast-hud .streak-hud{color:#e7a3ff;justify-content:flex-end}.streak-hud .hud-track{background:#713687}.streak-hud .hud-track i{background:repeating-linear-gradient(to right,#dfa0f8 0 14px,#9c52b8 14px 18px)}#blastMessage{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);color:#dfff9b;font-size:21px;font-weight:800;text-shadow:0 0 20px #0c092a;background:#0c092abb;border-radius:10px;padding:8px 15px;pointer-events:none;z-index:5}#blastMessage:empty{display:none}.space-overlay{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#0a0826bd;backdrop-filter:blur(8px);padding:20px;text-align:center}.space-overlay>div{max-width:450px;width:100%;padding:35px 25px;border:1px solid #675eb566;border-radius:25px;background:linear-gradient(135deg,#302564,#171234);box-shadow:0 20px 80px #0005}.space-overlay>div>span{font-size:60px;color:#c9b6ff}.space-overlay h2{font-size:32px}.space-overlay p{color:#b9afd8;line-height:1.9;margin-bottom:25px}.space-overlay .eyebrow{color:#b9a2ef;margin-top:15px}.space-secondary{background:transparent;color:#d6caef;border:1px solid #655782;border-radius:9px;padding:12px 20px;margin-left:8px}.space-rock.destroyed{animation:rockExplosion .4s ease-out forwards}.space-rock.miss{animation:rockMiss .3s linear;filter:drop-shadow(0 0 20px #ff607e)}.paused .space-rock{animation-play-state:paused}@keyframes rockFloat{0%,100%{translate:0 -7px;rotate:-2deg}50%{translate:6px 8px;rotate:2deg}}@keyframes rockExplosion{0%{scale:1;opacity:1;filter:brightness(2)}40%{scale:1.2;filter:brightness(3);opacity:.7}100%{scale:1.6;opacity:0}}@keyframes rockMiss{0%,100%{translate:0}30%{translate:-10px}70%{translate:10px}}@keyframes laserFlash{0%{opacity:0}30%{opacity:1}100%{opacity:.2}}
+@media(max-width:750px){.blast-top{height:58px;padding:0 7px;gap:4px}.blast-top>strong{font-size:11px;max-width:45%}.blast-top button{font-size:20px;padding:6px}.blast-top>button{font-size:16px}.blast-top button b{font-size:13px}.blast-prompt{height:85px}.blast-prompt>span{font-size:23px}.space-rock{width:clamp(118px,30vw,180px)}.rock-label{font-size:clamp(12px,3.4vw,20px)}.rock-0{left:5%;top:10%}.rock-1{right:5%;top:13%}.rock-2{left:8%;top:45%}.rock-3{right:6%;top:47%}.ship{width:125px;bottom:-15px}.blast-hud{left:12px;right:12px;bottom:15px}.blast-hud>div{width:110px;font-size:11px}.blast-hud small{font-size:8px}.blast-time{font-size:20px;top:5px}.space-path{border-width:40px}.space-overlay h2{font-size:26px}.space-secondary{margin:10px 0 0 5px}.blast-hud .hud-track{height:10px;padding:2px}.blast-hud .streak-hud small{max-width:85px;text-align:right}}
+@media(max-height:550px) and (min-width:751px){.blast-top{height:45px}.blast-prompt{height:65px}.space-rock{width:125px}.rock-label{font-size:16px}.ship{width:120px}.rock-0,.rock-1{top:8%}.rock-2,.rock-3{top:40%}}
+@media(prefers-reduced-motion:reduce){.space-rock{animation:none}.space-rock.destroyed{animation:rockExplosion .15s forwards}.ship{transition:none}}
+.blast-top button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.blast-top #blastSound[aria-pressed="false"]{opacity:.4}.rock-label{font-size:clamp(14px,1.45vw,22px);width:85%;padding:4px 0;overflow-wrap:normal;hyphens:auto}.space-rock>small{bottom:10%}@media(max-width:750px){.rock-label{font-size:clamp(12px,3.3vw,19px)}.blast-top button svg{width:17px;height:17px}.blast-top>strong{max-width:37%}.blast-top button{padding:5px}}
+/* Moving targets and score levels */
+.new-blast-start{height:auto;min-height:420px;padding:28px 18px}.blast-settings{display:flex;align-items:stretch;justify-content:center;gap:18px;margin:0 0 23px;width:min(100%,670px);text-align:left}.blast-settings fieldset{border:0;padding:0;margin:0;display:flex;gap:10px;flex:1}.blast-settings legend,.level-setting{font-size:11px;color:#c9c1e9;margin-bottom:8px}.blast-settings fieldset label{border:1px solid #68579a;border-radius:10px;display:flex;align-items:center;gap:8px;padding:12px;flex:1;cursor:pointer}.blast-settings fieldset label:has(input:checked){background:#594299;border-color:#c6b6ff}.blast-settings input{width:15px;accent-color:#d5f574;margin:0;padding:0}.blast-settings label span{font-size:12px;font-weight:700}.blast-settings label small{display:block;font-size:9px;color:#bdb2da;margin:5px 0 0}.level-setting{display:flex;flex-direction:column;gap:5px;justify-content:flex-end;margin:0;min-width:140px}.level-setting select{margin:0;background:#2a2050;color:white;font-size:13px;border:1px solid #68579a;border-radius:10px;padding:13px 8px;max-width:100%}.space-rock{width:var(--planet-size);height:var(--planet-size);animation:none;translate:none;rotate:none;transition:filter .2s;z-index:2}.space-rock .rock-art{animation:planetSpin 35s linear infinite}.space-rock:nth-child(even) .rock-art{animation-direction:reverse;animation-duration:43s}.space-rock.destroyed{animation:rockExplosion .4s ease-out forwards}.space-rock.miss{animation:rockMiss .3s linear}.paused .space-rock .rock-art{animation-play-state:paused}.rock-0,.rock-1,.rock-2,.rock-3{right:auto;bottom:auto}.rock-label{font-size:calc(var(--planet-size)*.12)}.level-symbol{position:absolute;left:50%;top:57px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:1;color:#f0c4ff;text-shadow:0 0 24px #b979ff88}.level-symbol[hidden]{display:none}.level-symbol>span{font-size:53px;line-height:1}.level-symbol>b{font-size:10px;letter-spacing:2px}.level-symbol.level-arrival{animation:levelArrival 1s ease-out}#blastLevelNotice{position:absolute;top:135px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;color:#e6f99a;background:#252043d9;border:1px solid #8a74bd;border-radius:12px;padding:14px 24px;font-size:22px;font-weight:800;white-space:nowrap}#blastLevelNotice.notice-show{animation:levelNotice 2.2s ease-out forwards}.paused #blastLevelNotice{animation-play-state:paused}.level-hud{min-width:210px}.blast-hud #blastXP{font-size:11px;align-self:center}@keyframes planetSpin{to{transform:rotate(360deg)}}@keyframes levelArrival{0%{scale:.4;filter:brightness(3)}45%{scale:1.4}100%{scale:1}}@keyframes levelNotice{0%{opacity:0;translate:0 15px}15%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -15px}}@media(max-width:750px){.blast-settings{flex-direction:column;gap:12px}.blast-settings fieldset label{padding:10px 7px}.level-setting{align-items:center;flex-direction:row;justify-content:space-between}.level-setting select{width:150px}.new-blast-start h3{font-size:21px}.new-blast-start>small{max-width:290px;line-height:1.8}.blast-settings label span{font-size:11px}.level-hud{min-width:135px}.blast-hud #blastXP{font-size:9px}.level-symbol{top:38px}.level-symbol>span{font-size:36px}.level-symbol>b{font-size:8px}#blastLevelNotice{font-size:18px;top:110px;padding:12px 17px}}@media(prefers-reduced-motion:reduce){.space-rock .rock-art{animation:none}.level-symbol.level-arrival,#blastLevelNotice.notice-show{animation-duration:.2s}}
+.planet-bonus{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;font-weight:800;color:#e9ffa3;z-index:5;text-shadow:0 0 24px #ccff66}.bonus-collected{pointer-events:none;animation:bonusPlanet 1.4s ease-out forwards!important}.bonus-collected .rock-label,.bonus-collected>small{opacity:0}.bonus-collected .rock-art{filter:brightness(1.7)}@keyframes bonusPlanet{0%,50%{opacity:1;scale:1}100%{opacity:0;scale:.55;translate:0 -30px}}
+
+header{gap:10px}.config-status{color:#827a98;padding:0 7px 16px;font-size:12px}.config-error{color:#b13b49}header .header-note{margin-left:auto;margin-right:auto;font-size:9px;letter-spacing:1px}header button{white-space:nowrap}#iniFile[hidden]{display:none}@media(max-width:900px){header{height:auto;min-height:80px;flex-wrap:wrap;padding:15px 18px;justify-content:center}.header-note{display:none}.brand{margin-right:auto}.small{padding:9px;font-size:11px}}
+
+
+.cosmos::after{content:"";position:absolute;inset:8px;border:1px solid #7770b524;border-radius:10px;pointer-events:none;z-index:0}.cosmos .ship{z-index:1}.blast-hud{z-index:6}
+
+.lexi-embedded header, .lexi-embedded .intro, .lexi-embedded footer,
+.lexi-embedded #configStatus, .lexi-embedded .deckbar > div:first-child,
+.lexi-awaiting-deck main { display:none; }
+.lexi-embedded main { padding:0; }
+.lexi-embedded .workspace { padding:clamp(.65rem,3vw,1.25rem); border:0; border-radius:0; }
+.lexi-embedded .deckbar { padding-bottom:1rem; }
+@media (max-width:480px) {
+  .lexi-embedded .modes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .lexi-embedded .matchgrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .lexi-embedded .tile { min-width:0; min-height:4.3rem; font-size:.75rem; padding:.4rem; }
+}
+</style></head><body>
+<header><a class="brand" href="#" aria-label="Home">✳ <span>lexi<span class="light">orbit</span><sup>PLAY</sup></span></a><span class="header-note">OFFLINE EDITION</span><button id="loadIni" class="small">↑ Load INI</button><button id="downloadIni" class="small">↓ Download INI</button><input id="iniFile" type="file" accept=".ini,text/plain" hidden><button id="edit" class="small">＋ My decks</button></header>
+<main><div class="intro"><div><div class="eyebrow">YOUR VOCABULARY PLAYGROUND</div><h1>Words that<br><em>stay with you.</em></h1><p>Discover, remember and play. One word at a time.</p></div><div class="orbit" aria-hidden="true"><div class="ring"></div><span class="planet">Aa<span>✦</span></span><span class="tag one">curiosity ↗</span><span class="tag two">curiosity</span><span class="spark">✧</span></div></div>
+<div class="config-status" id="configStatus" role="status"></div><section class="workspace"><div class="deckbar"><div><label for="deck">YOUR DECK</label><select id="deck"></select></div><div class="deck-meta"><span id="wordcount"></span><span class="dot">•</span><span id="mastered"></span></div><button class="icon" id="reverse" title="Reverse word and definition">Word → definition</button><button class="icon" id="sound" title="Read words aloud">♫ Sound</button></div>
+<nav class="modes" aria-label="Study modes"><button data-mode="cards" class="active"><span>▱</span><b>Flashcards</b><small>Get to know the words</small></button><button data-mode="learn"><span>✧</span><b>Learn</b><small>Practise active recall</small></button><button data-mode="match"><span>⊞</span><b>Match</b><small>Find the matching definition</small></button><button data-mode="blast"><span>↗</span><b>Blast</b><small>Vocabulary in motion</small></button></nav>
+<div class="playhead"><div><span id="modebadge">01 / DISCOVER</span><h2 id="modetitle">Explore the words</h2></div><button id="restart" class="textbutton">↻ Restart</button></div><section id="stage" aria-live="polite"></section>
+</section><footer><span>✦ A little practice goes a long way.</span><span>MADE FOR CURIOUS MINDS</span></footer></main>
+<dialog id="editor"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div class="eyebrow">MAKE IT YOURS</div><h2>Your vocabulary collection</h2><p>Paste one word and definition per line, separated by a tab, a semicolon or an em dash.</p><label for="deckname">Deck name</label><input id="deckname" maxlength="80" placeholder="Example: Chapter 1"><label for="pairs">Words and definitions</label><textarea id="pairs" rows="10" placeholder="curiosity — curiosity&#10;remarkable — worth noticing"></textarea><p id="importError" role="alert"></p><div class="editor-actions"><button id="save" class="primary">Save deck</button><button id="export" class="small">↓ Export</button><button id="delete" class="small danger">Delete deck</button></div><p class="note">Decks and progress are saved in this browser. Export the deck to move it to another device.</p></dialog>
+<script>/* PLANET_MOTION_START */
+/*
+ */
+(function (root) {
+  'use strict';
+
+  class PlanetWorld {
+    constructor({ random = Math.random, wanderStrength = 0.65,
+                  restitution = 1, collisionPasses = 6 } = {}) {
+      this.random = random;
+      this.wanderStrength = wanderStrength; 
+      this.restitution = restitution;       
+      this.collisionPasses = collisionPasses;
+      this.bodies = [];
+      this.bounds = { left: 0, top: 0, right: 1, bottom: 1 };
+      this.radius = 1;
+      this.speed = 0;
+    }
+
+    resize(width, height, radius, padding = 8) {
+      const old = this.bounds;
+      const oldWidth = old.right - old.left;
+      const oldHeight = old.bottom - old.top;
+      const inset = Math.min(padding, width * 0.02, height * 0.02);
+      this.bounds = { left: inset, top: inset,
+                      right: width - inset, bottom: height - inset };
+      this.radius = Math.max(0.1, Math.min(radius,
+        (width - inset * 2) / 2, (height - inset * 2) / 2));
+      for (const b of this.bodies) {
+        b.x = inset + (b.x - old.left) / oldWidth * (width - inset * 2);
+        b.y = inset + (b.y - old.top) / oldHeight * (height - inset * 2);
+        b.r = this.radius;
+        this.bounceWalls(b);
+      }
+      this.resolveCollisions(false);
+    }
+
+    setCount(count) {
+      this.bodies.length = Math.min(this.bodies.length, count);
+      while (this.bodies.length < count) {
+        const r = this.radius;
+        let best = null, bestClearance = -Infinity;
+        for (let trial = 0; trial < 250; trial++) {
+          const x = this.bounds.left + r + this.random() *
+            Math.max(0, this.bounds.right - this.bounds.left - 2 * r);
+          const y = this.bounds.top + r + this.random() *
+            Math.max(0, this.bounds.bottom - this.bounds.top - 2 * r);
+          const clearance = this.bodies.reduce((min, b) =>
+            Math.min(min, Math.hypot(x - b.x, y - b.y) - r - b.r), Infinity);
+          if (clearance > bestClearance) { best = { x, y }; bestClearance = clearance; }
+          if (clearance >= 4) break;
+        }
+        const angle = this.random() * Math.PI * 2;
+        this.bodies.push({ ...best, r, vx: Math.cos(angle), vy: Math.sin(angle),
+          active: true, turn: 0, targetTurn: 0, untilTurn: 0 });
+      }
+      this.bodies.forEach(b => { b.active = true; });
+      this.resolveCollisions(false);
+    }
+
+    setSpeed(pixelsPerSecond) {
+      this.speed = Math.max(0, pixelsPerSecond);
+      this.bodies.forEach(b => this.normalizeSpeed(b));
+    }
+
+    normalizeSpeed(b) {
+      const length = Math.hypot(b.vx, b.vy);
+      if (length < 1e-8) {
+        const angle = this.random() * Math.PI * 2;
+        b.vx = Math.cos(angle) * this.speed;
+        b.vy = Math.sin(angle) * this.speed;
+      } else {
+        b.vx = b.vx / length * this.speed;
+        b.vy = b.vy / length * this.speed;
+      }
+    }
+
+    bounceWalls(b) {
+      const minX = this.bounds.left + b.r, maxX = this.bounds.right - b.r;
+      const minY = this.bounds.top + b.r, maxY = this.bounds.bottom - b.r;
+      if (b.x <= minX) { b.x = minX; if (b.vx < 0) b.vx = -b.vx; }
+      if (b.x >= maxX) { b.x = maxX; if (b.vx > 0) b.vx = -b.vx; }
+      if (b.y <= minY) { b.y = minY; if (b.vy < 0) b.vy = -b.vy; }
+      if (b.y >= maxY) { b.y = maxY; if (b.vy > 0) b.vy = -b.vy; }
+    }
+
+    resolveCollisions(applyImpulse = true) {
+      for (let pass = 0; pass < this.collisionPasses; pass++) {
+        let overlapFound = false;
+        for (let i = 0; i < this.bodies.length; i++) {
+          for (let j = i + 1; j < this.bodies.length; j++) {
+            const a = this.bodies[i], b = this.bodies[j];
+            if (!a.active || !b.active) continue;
+            let dx = b.x - a.x, dy = b.y - a.y;
+            let distance = Math.hypot(dx, dy);
+            const minDistance = a.r + b.r + 2;
+            if (distance >= minDistance) continue;
+            overlapFound = true;
+            if (distance < 1e-8) {
+              const angle = this.random() * Math.PI * 2;
+              dx = Math.cos(angle); dy = Math.sin(angle); distance = 1;
+            }
+            const nx = dx / distance, ny = dy / distance;
+            const correction = (minDistance - Math.hypot(b.x - a.x, b.y - a.y)) / 2 + 0.001;
+            a.x -= nx * correction; a.y -= ny * correction;
+            b.x += nx * correction; b.y += ny * correction;
+            const relativeNormalSpeed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (applyImpulse && relativeNormalSpeed < 0) {
+              const impulse = -(1 + this.restitution) * relativeNormalSpeed / 2;
+              a.vx -= impulse * nx; a.vy -= impulse * ny;
+              b.vx += impulse * nx; b.vy += impulse * ny;
+            }
+          }
+        }
+        this.bodies.forEach(b => { if (b.active) this.bounceWalls(b); });
+        if (!overlapFound) break;
+      }
+    }
+
+    step(deltaSeconds) {
+      const dt = Math.max(0, Math.min(deltaSeconds, 0.1));
+      if (!dt || this.speed === 0) return;
+      const maxStep = Math.min(1 / 120, this.radius / Math.max(this.speed, 1) * 0.3);
+      const steps = Math.max(1, Math.ceil(dt / maxStep));
+      const h = dt / steps;
+      for (let n = 0; n < steps; n++) {
+        for (const b of this.bodies) {
+          if (!b.active) continue;
+          b.untilTurn -= h;
+          if (b.untilTurn <= 0) {
+            b.targetTurn = (this.random() * 2 - 1) * this.wanderStrength;
+            b.untilTurn = 0.7 + this.random() * 1.6;
+          }
+          b.turn += (b.targetTurn - b.turn) * Math.min(1, h * 2);
+          const angle = b.turn * h, cos = Math.cos(angle), sin = Math.sin(angle);
+          const vx = b.vx * cos - b.vy * sin;
+          b.vy = b.vx * sin + b.vy * cos;
+          b.vx = vx;
+          this.normalizeSpeed(b);
+          b.x += b.vx * h; b.y += b.vy * h;
+          this.bounceWalls(b);
+        }
+        this.resolveCollisions(true);
+      }
+    }
+  }
+
+  if (typeof module === 'object' && module.exports) module.exports = { PlanetWorld };
+  else root.PlanetWorld = PlanetWorld;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* PLANET_MOTION_END */
+'use strict';
+const defaultGameConfig={duration_seconds:60,correct_score:5,wrong_penalty:2,remaining_planet_bonus:7,points_per_level:50,target_language:'translation',planet_area_percent:3.8,planet_speed:1,symbols:['✦','✧','✺','✹','✷','✶']};
+function parseGameIni(text){
+ const sections=Object.create(null);let section='',wordPairs=[];const names=new Set();
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();if(!line||/^[;#]/.test(line))continue;
+  const match=line.match(/^\[([^\]]+)\]$/);
+  if(match){section=match[1].trim().toLowerCase();if(!['game','deck','words'].includes(section))throw Error('Line '+(i+1)+': unknown section ['+section+'].');continue}
+  const eq=line.indexOf('=');if(eq<1||!section)throw Error('Line '+(i+1)+': use a key=value entry inside a section.');
+  let key=line.slice(0,eq).trim(),value=line.slice(eq+1).trim();if(!value)throw Error('Line '+(i+1)+': empty value.');
+  if(section==='words'){if(names.has(key))throw Error('Duplicate word: '+key);names.add(key);wordPairs.push([key,value]);continue}
+  key=key.toLowerCase();const values=sections[section]||(sections[section]=Object.create(null));if(Object.hasOwn(values,key))throw Error('Duplicate setting '+key);values[key]=value;
+ }
+ const settings={...defaultGameConfig,symbols:[...defaultGameConfig.symbols]},g=sections.game||{};
+ const ranges={duration_seconds:[10,3600],correct_score:[1,1000],wrong_penalty:[0,1000],remaining_planet_bonus:[0,1000],points_per_level:[5,100000],planet_area_percent:[1,7],planet_speed:[0,5]};
+ for(const [key,value] of Object.entries(g)){
+  if(key==='target_language'){if(!['english','translation'].includes(value))throw Error('target_language: use english or translation.');settings[key]=value}
+  else if(key==='symbols'){const symbols=value.split(',').map(v=>v.trim());if(symbols.some(v=>!v||[...v].length>8||/[<>]/.test(v))||symbols.length>20)throw Error('symbols: list 1 to 20 short symbols separated by commas.');settings.symbols=symbols}
+  else if(Object.hasOwn(ranges,key)){const n=Number(value),[min,max]=ranges[key];if(!Number.isFinite(n)||n<min||n>max||(!['planet_area_percent','planet_speed'].includes(key)&&!Number.isInteger(n)))throw Error(key+': use a number from '+min+' to '+max+'.');settings[key]=n}
+  else throw Error('Unknown setting: '+key);
+ }
+ if(wordPairs.length<2||wordPairs.length>500)throw Error('The [words] section needs 2 to 500 pairs.');
+ const d=sections.deck||{};for(const k of Object.keys(d))if(k!=='name')throw Error('Unknown [deck] setting: '+k);
+ return {settings,name:d.name||'My deck',pairs:wordPairs};
+}
+
+const builtInIni="; Lexi Orbit\n[game]\nduration_seconds=60\ncorrect_score=5\nwrong_penalty=2\nremaining_planet_bonus=7\npoints_per_level=50\ntarget_language=translation\nplanet_area_percent=3.8\nplanet_speed=1\nsymbols=✦, ✧, ✺, ✹, ✷, ✶\n\n[deck]\nname=Sample deck\n\n[words]\ncuriosity=the desire to find out more\nremarkable=unusual enough to notice\nwander=walk without a fixed direction\nglimpse=a brief look\n";
+let startup=parseGameIni(builtInIni);
+try{const previous=localStorage.getItem('lexi-offline-ini-v1');if(previous)startup=parseGameIni(previous)}catch(e){}
+let cfg=startup.settings;
+
+'use strict';
+const $=s=>document.querySelector(s), stage=$('#stage');
+const embedded = document.documentElement.classList.contains('lexi-embedded');
+let lessonRevision;
+let matchHiddenAt = 0;
+const defaults=[{id:'ini:'+startup.name,name:startup.name,pairs:startup.pairs}];
+let decks=defaults, progress={}, current=defaults[0].id,mode='cards',rev=cfg.target_language==='english',sound=false,order=[],index=0,flipped=false,timer=null,delay=null,session=0;
+try{const saved=JSON.parse(localStorage.getItem('lexi-orbit-offline-v1'));if(saved&&Array.isArray(saved.decks)&&saved.decks.length&&saved.decks.every(d=>d.id&&typeof d.name==='string'&&Array.isArray(d.pairs)&&d.pairs.length>=2&&d.pairs.every(p=>p.length===2&&p.every(v=>typeof v==='string'&&v.trim())))){decks=saved.decks;progress=saved.progress||{};current=decks.some(d=>d.id===saved.current)?saved.current:decks[0].id}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const deck=()=>decks.find(d=>d.id===current), pairs=()=>deck().pairs, front=p=>p[rev?1:0], back=p=>p[rev?0:1];
+function persist(){try{localStorage.setItem('lexi-orbit-offline-v1',JSON.stringify({decks,progress,current}));return true}catch(e){return false}}
+function known(){return progress[current]||[]}
+function mark(id){if(known().includes(id))return;progress[current]=[...known(),id];persist();meta();notifyLesson("lexi-known",{index:id})}
+function meta(){$('#wordcount').textContent=pairs().length+' words';$('#mastered').textContent=known().length+' known';$('#reverse').textContent=rev?'Definition → word':'Word → definition';$('#sound').textContent=sound?'♫ Sound on':'♫ Sound off'}
+function selectors(){$('#deck').innerHTML=decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');$('#deck').value=current;meta()}
+function speak(p){if(sound&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(p[0]);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}}
+function clean(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();stage.classList.remove('blast-stage','paused');document.body.classList.remove('blast-active');if(typeof blastRunning!=='undefined')blastRunning=false;session++;if('speechSynthesis' in window)speechSynthesis.cancel()}
+function setMode(m){clean();matchHiddenAt=0;mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));const labels={cards:['01 / DISCOVER','Explore the words'],learn:['02 / REMEMBER','Learn the meanings'],match:['03 / CONNECT','Find the pairs'],blast:['04 / REACT','Play Blast']};$('#modebadge').textContent=labels[m][0];$('#modetitle').textContent=labels[m][1];({cards:initCards,learn:initLearn,match:initMatch,blast:initBlast})[m]()}
+function initCards(){order=pairs().map((_,i)=>i);index=0;flipped=false;card()}
+function card(){const id=order[index],p=pairs()[id];stage.innerHTML=`<button class="flash ${flipped?'back':''}" id="flip"><span class="lang">${flipped?'DEFINITION':'WORD'} · ${rev?'Definition → word':'Word → definition'}</span><span class="word">${esc(flipped?back(p):front(p))}</span><span class="hint">↻ Tap to flip</span></button><div class="cardcontrols"><button class="round" id="prev" aria-label="Previous card">←</button><span class="counter">${index+1} <span style="color:#c4c8cf">/ ${order.length}</span></span><button class="round" id="next" aria-label="Next card">→</button></div><div class="cardbottom"><button class="textbutton" id="shuffle">⤨ Shuffle</button><button class="textbutton" id="know">${known().includes(id)?'✓ Already known':'✓ I know this word'}</button><button class="textbutton" id="listen">♫ Listen</button></div><p class="keyboard">Space to flip · Arrow keys to browse</p>`;
+$('#flip').onclick=()=>{flipped=!flipped;card();if(!flipped)speak(p)};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#shuffle').onclick=()=>{order=shuffle(order);index=0;flipped=false;card()};$('#know').onclick=()=>{mark(id);move(1)};$('#listen').onclick=()=>{const previous=sound;sound=true;speak(p);sound=previous}}
+function move(n){index=(index+n+order.length)%order.length;flipped=false;card();speak(pairs()[order[index]])}
+let queue=[],learned=0,attempts=0,wrong=0;
+function options(id){const correct=back(pairs()[id]);return shuffle([correct,...shuffle([...new Set(pairs().map(back))].filter(v=>v!==correct)).slice(0,3)])}
+function initLearn(){queue=shuffle(pairs().map((_,i)=>i));learned=0;attempts=0;wrong=0;learnQuestion()}
+function learnQuestion(){if(!queue.length){result('✦','You finished the deck!',`${learned} words learned · ${attempts} answers · ${wrong} mistakes to revisit`);return}const id=queue[0];stage.innerHTML=`<div class="stats"><span><strong>${learned}</strong> / ${pairs().length} learned</span><span class="push">${queue.length} left</span></div><div class="progress"><i style="width:${100*learned/pairs().length}%"></i></div><div class="question"><small>Choose the matching answer</small><h3>${esc(front(pairs()[id]))}</h3></div><div class="answers">${options(id).map(v=>`<button class="answer">${esc(v)}</button>`).join('')}</div><div class="feedback" id="feedback"></div>`;speak(pairs()[id]);document.querySelectorAll('.answer').forEach(b=>b.onclick=()=>{attempts++;const ok=b.textContent===back(pairs()[id]);document.querySelectorAll('.answer').forEach(a=>{a.disabled=true;if(a.textContent===back(pairs()[id]))a.classList.add('correct')});queue.shift();if(ok){learned++;mark(id);b.classList.add('correct')}else{wrong++;queue.push(id);b.classList.add('wrong')}$('#feedback').innerHTML=(ok?'✓ Correct!':'You’ll see this again. The correct answer is '+esc(back(pairs()[id])))+' <button class="textbutton" id="continue">Continue</button>';$('#continue').onclick=learnQuestion})}
+let matchQueue = [], matchStart = 0;
+
+function initMatch() {
+  const ids = shuffle(pairs().map((_, index) => index));
+  matchQueue = embedded ? ids : ids.slice(0, 6);
+  drawMatchBoard();
+}
+
+function drawMatchBoard() {
+  const ids = matchQueue.splice(0, 6);
+  const tiles = shuffle(ids.flatMap(id => [
+    { id, side: 0, text: front(pairs()[id]) },
+    { id, side: 1, text: back(pairs()[id]) }
+  ]));
+  const buttons = tiles.map((tile, index) =>
+    '<button class="tile" data-tile="' + index + '">' + esc(tile.text) + '</button>').join('');
+  stage.innerHTML = '<div class="stats"><span>⏱ <strong id="clock">0.0</strong> seconds</span>'
+    + '<span class="push" id="matchcount">0 / ' + ids.length + ' pairs</span></div>'
+    + '<div class="matchgrid">' + buttons + '</div>'
+    + '<p class="keyboard">Pair each word with its definition. A mistake adds three seconds.</p>';
+
+  let first = null, matched = 0, penalty = 0, busy = false;
+  matchStart = Date.now();
+  const elapsed = () => ((Date.now() - matchStart) / 1000 + penalty).toFixed(1);
+  const clock = $('#clock');
+  timer = setInterval(() => { if (!matchHiddenAt) clock.textContent = elapsed(); }, 100);
+
+  stage.querySelectorAll('.tile').forEach(button => button.onclick = () => {
+    if (busy || button.classList.contains('done') || first === button) return;
+    button.classList.add('selected');
+    if (!first) {
+      first = button;
+      return;
+    }
+    const other = first;
+    first = null;
+    const a = tiles[Number(other.dataset.tile)], b = tiles[Number(button.dataset.tile)];
+    if (a.id === b.id && a.side !== b.side) {
+      other.classList.add('done');
+      button.classList.add('done');
+      mark(a.id);
+      matched++;
+      $('#matchcount').textContent = matched + ' / ' + ids.length + ' pairs';
+      if (matched === ids.length) {
+        clearInterval(timer);
+        const time = elapsed() + ' seconds including penalties';
+        if (matchQueue.length) {
+          result('✧', 'All pairs in this round found!', time, () => {
+            drawMatchBoard();
+            stage.querySelector('.tile').focus();
+          }, 'Next round');
+        } else {
+          result('✧', 'All pairs found!', time);
+        }
+      }
+      return;
+    }
+    penalty += 3;
+    busy = true;
+    other.classList.add('error');
+    button.classList.add('error');
+    delay = setTimeout(() => {
+      [other, button].forEach(tile => tile.classList.remove('selected', 'error'));
+      busy = false;
+    }, 650);
+  });
+}
+let score=0,blastRunning=false,blastStreak=0,blastHits=0,blastErrors=0,blastDeadline=0,blastRemaining=cfg.duration_seconds*1000,blastPaused=false,blastLocked=false,blastRound=0,blastPool=[],blastLast=-1,blastRecord=0;
+try{blastRecord=Number(localStorage.getItem('lexi-blast-offline-record-v2'))||0}catch(e){}
+let blastRAF=0,blastResize=null,blastRocks=[],blastMotionTime=0,blastLevel=1,blastLevelStep=cfg.points_per_level,blastLevelProgress=0,blastBonus=0,blastTarget='translation',blastLayout={w:0,h:0,d:0};
+const levelSymbols=[...cfg.symbols];
+let blastMotionWorld=null;
+function stopBlastMotion(){cancelAnimationFrame(blastRAF);blastRAF=0;blastResize?.disconnect();blastResize=null;blastRocks=[];blastMotionWorld=null;blastMotionTime=0}
+function fitPlanetLabels(){for(const r of blastRocks){const label=r.el.querySelector('.rock-label');let size=Math.max(11,Math.min(27,blastLayout.d*.12));label.style.fontSize=size+'px';while(size>10&&(label.scrollWidth>label.clientWidth||label.scrollHeight>blastLayout.d*.63)){size-=.5;label.style.fontSize=size+'px'}}}
+function renderPlanets(){for(const rock of blastRocks){rock.el.style.left=(rock.body.x-rock.body.r)+'px';rock.el.style.top=(rock.body.y-rock.body.r)+'px'}}
+function layoutPlanets(){const cosmos=$('#cosmos');if(!cosmos||!blastMotionWorld)return;const w=cosmos.clientWidth,h=cosmos.clientHeight;if(!w||!h)return;const d=Math.min(Math.sqrt(w*h*(cfg.planet_area_percent/100)*4/Math.PI),w*.32,h*.37);blastLayout={w,h,d,usable:h};cosmos.style.setProperty('--planet-size',d+'px');blastMotionWorld.resize(w,h,d/2,8);renderPlanets();fitPlanetLabels()}
+function bindMovingPlanets(elements){
+  if(!blastMotionWorld)blastMotionWorld=new PlanetWorld({wanderStrength:0.65,restitution:1,collisionPasses:8});
+  const cosmos=$('#cosmos'),w=cosmos.clientWidth,h=cosmos.clientHeight;
+  const d=Math.min(Math.sqrt(w*h*(cfg.planet_area_percent/100)*4/Math.PI),w*.32,h*.37);
+  blastMotionWorld.resize(w,h,d/2,8);
+  blastMotionWorld.setCount(elements.length);
+  blastRocks=elements.map((el,i)=>({el,body:blastMotionWorld.bodies[i]}));
+  layoutPlanets();
+}
+function movePlanets(now){
+  if(!blastRunning)return;
+  const dt=blastMotionTime?Math.max(0,(now-blastMotionTime)/1000):0;
+  blastMotionTime=now;
+  if(!blastPaused&&blastMotionWorld){
+    const speed=Math.min(blastLayout.w,blastLayout.h)*(.10+Math.min(blastLevel-1,8)*.012)*cfg.planet_speed;
+    blastMotionWorld.setSpeed(speed);
+    for(const rock of blastRocks)rock.body.active=!rock.el.classList.contains('destroyed')&&!rock.el.classList.contains('bonus-collected');
+    blastMotionWorld.step(dt);
+    renderPlanets();
+  }
+  blastRAF=requestAnimationFrame(movePlanets);
+}
+function currentBlastLevel(){return blastLevel}
+function updateLevelSymbol(announce=false){const el=$('#blastLevelSymbol');if(!el)return;const level=currentBlastLevel();el.hidden=level<2;el.innerHTML=`<span aria-hidden="true">${esc(levelSymbols[(level-2+levelSymbols.length)%levelSymbols.length])}</span><b>LVL ${level}</b>`;el.setAttribute('aria-label','Level symbol '+level);if(announce){el.classList.remove('level-arrival');void el.offsetWidth;el.classList.add('level-arrival');$('#blastLevelNotice').textContent='LEVEL '+level+' · '+levelSymbols[(level-2)%levelSymbols.length];$('#blastLevelNotice').classList.remove('notice-show');void $('#blastLevelNotice').offsetWidth;$('#blastLevelNotice').classList.add('notice-show')}}
+const rockSVG=`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="rock"><stop stop-color="#4943b5"/><stop offset="1" stop-color="#302d8c"/></radialGradient></defs><path d="M97 5 Q111 0 125 12 Q145 8 156 27 Q178 30 180 51 Q198 64 190 84 Q204 105 190 121 Q193 145 173 153 Q170 175 148 178 Q132 197 112 190 Q90 204 73 190 Q49 194 41 176 Q20 174 20 152 Q0 140 9 119 Q-2 97 10 81 Q4 58 24 47 Q29 24 50 24 Q65 6 84 13Z" fill="url(#rock)" stroke="#8074ef" stroke-width="2.5"/><g fill="#27247d" stroke="#6058c5" stroke-width="2" opacity=".65"><ellipse cx="61" cy="35" rx="19" ry="9" transform="rotate(-25 61 35)"/><ellipse cx="118" cy="29" rx="21" ry="11" transform="rotate(18 118 29)"/><ellipse cx="164" cy="58" rx="10" ry="20" transform="rotate(-24 164 58)"/><ellipse cx="27" cy="87" rx="7" ry="15"/><ellipse cx="55" cy="161" rx="17" ry="9" transform="rotate(30 55 161)"/><ellipse cx="125" cy="170" rx="21" ry="9" transform="rotate(-15 125 170)"/><ellipse cx="172" cy="131" rx="7" ry="15"/><ellipse cx="87" cy="135" rx="13" ry="18" transform="rotate(-30 87 135)"/></g></svg>`;
+const shipSVG=`<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="95" r="70" fill="#26d9ae" stroke="#178f8e" stroke-width="5"/><circle cx="90" cy="95" r="53" fill="#18b6a4" stroke="#56f0b6" stroke-width="9"/><path d="M70 30L73 10h34l3 20" fill="#8c95b6"/><path d="M78 11V0h23v11" fill="#b3bbd1"/><rect x="35" y="69" width="14" height="74" rx="7" fill="#acefc9" transform="rotate(14 42 100)"/><rect x="130" y="69" width="14" height="74" rx="7" fill="#acefc9" transform="rotate(-14 137 100)"/><circle cx="90" cy="94" r="31" fill="#ffdc8c" stroke="#ffc4ed" stroke-width="8"/><path d="M72 106V88q0-19 17-16q19 3 15 22l-13 13" fill="#506ee2"/><circle cx="83" cy="84" r="5" fill="white"/><circle cx="84" cy="84" r="2" fill="#172052"/><path d="M94 88l22 8-22 6" fill="#ffaf33"/><path d="M75 108l-7 9m20-10-3 12" stroke="#fff" stroke-width="5"/><path d="M53 150l-9 22m82-22 9 22" stroke="#7cf8d5" stroke-width="7"/></svg>`;
+function initBlast(){blastRunning=false;stage.classList.remove('blast-stage');document.body.classList.remove('blast-active');stage.innerHTML=`<div class="blast-start new-blast-start"><div class="mini-rocket">✦</div><h3>Blast: vocabulary in orbit</h3><p>Choose the right target as the planets move.<br>+${cfg.correct_score} for a correct answer · −${cfg.wrong_penalty} for an incorrect answer · +${cfg.remaining_planet_bonus} for each planet left at the end of the level</p><div class="blast-settings"><fieldset><legend>Choose what to match</legend><label><input type="radio" name="blastTarget" value="translation" ${!rev?'checked':''}><span>Aim at definitions<small>The word appears above</small></span></label><label><input type="radio" name="blastTarget" value="english" ${rev?'checked':''}><span>Aim at words<small>The definition appears above</small></span></label></fieldset><label class="level-setting" for="blastStep">Points to advance<select id="blastStep">${[...new Set([cfg.points_per_level,50,100,200])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===cfg.points_per_level?'selected':''}>${n} points</option>`).join('')}</select></label></div><button id="launch" class="primary">Start Blast</button><small>Level symbols from level 2 · Keys 1–4 to fire · Esc to pause</small></div>`;$('#launch').onclick=()=>{blastTarget=document.querySelector('input[name="blastTarget"]:checked').value;rev=blastTarget==='english';blastLevelStep=Number($('#blastStep').value);meta();startBlast()}}
+function startBlast(){clean();score=0;blastStreak=0;blastHits=0;blastErrors=0;blastRound=0;blastLevel=1;blastLevelProgress=0;blastBonus=0;blastPool=[];blastLast=-1;blastPaused=false;blastLocked=false;blastRunning=true;blastRemaining=cfg.duration_seconds*1000;blastDeadline=performance.now()+blastRemaining;stage.classList.add('blast-stage');document.body.classList.add('blast-active');stage.innerHTML=`<div class="blast-top"><button id="blastExit" aria-label="Exit Blast"><svg viewBox="0 0 24 24"><path d="m14 5 5-2-2 5-6 6-4-4ZM7 10l-4 1 3 3m5 0-1 5-3-3m-1 0-3 5 5-3"/></svg> <b>Blast</b> ⌄</button><strong>${esc(deck().name)}</strong><div><button id="blastPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="blastRecord" aria-label="High score"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 14v7m-4 0h8"/></svg></button><button id="blastSound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM16 8q5 4 0 8m3-11q8 7 0 14"/></svg></button><button id="blastClose" aria-label="Close Blast">×</button></div></div><div class="blast-prompt"><span id="blastWord"></span><div class="blast-timebar"><i id="blastTimebar"></i></div></div><div class="cosmos" id="cosmos"><div class="space-path path-a"></div><div class="space-path path-b"></div><div class="space-stars" aria-hidden="true"></div><div class="blast-time" id="blastTime">${cfg.duration_seconds}</div><div id="blastLevelSymbol" class="level-symbol" hidden></div><div id="blastLevelNotice" role="status"></div><div id="rocks"></div><div class="ship" id="ship">${shipSVG}</div><div id="blastMessage" role="status"></div><div class="blast-hud"><div class="level-hud"><b id="blastLevel">Lvl 1</b><b id="blastXP">0/50</b><div class="hud-track"><i id="blastXPbar"></i></div><small id="blastScore">0 points</small></div><div class="streak-hud"><b id="blastStreak">Streak: 0</b><div class="hud-track"><i id="blastStreakbar"></i></div><small>Keys 1–4 to fire · Esc to pause</small></div></div><div id="blastModal"></div></div>`;$('#blastExit').onclick=$('#blastClose').onclick=()=>setMode('cards');$('#blastPause').onclick=()=>toggleBlastPause();$('#blastRecord').onclick=()=>toggleBlastPause(true);$('#blastSound').onclick=()=>{sound=!sound;meta();$('#blastSound').setAttribute('aria-pressed',String(sound))};$('#blastSound').setAttribute('aria-pressed',String(sound));blastHUD();blastQuestion();blastResize=new ResizeObserver(layoutPlanets);blastResize.observe($('#cosmos'));blastMotionTime=0;blastRAF=requestAnimationFrame(movePlanets);timer=setInterval(()=>{if(blastPaused)return;blastRemaining=Math.max(0,blastDeadline-performance.now());$('#blastTime').textContent=Math.ceil(blastRemaining/1000);$('#blastTimebar').style.width=blastRemaining/(cfg.duration_seconds*10)+'%';if(!blastRemaining)endBlast()},50)}
+function blastQuestion(){if(!blastRunning)return;blastLocked=false;if(!blastPool.length)blastPool=shuffle(pairs().map((_,i)=>i));if(blastPool.length>1&&blastPool[0]===blastLast)[blastPool[0],blastPool[1]]=[blastPool[1],blastPool[0]];const id=blastPool.shift();blastLast=id;$('#blastWord').textContent=front(pairs()[id]);const answers=options(id);$('#rocks').innerHTML=answers.map((v,i)=>`<button class="space-rock rock-${i}" data-answer="${esc(v)}" aria-label="${i+1}. ${esc(v)}"><span class="rock-art">${rockSVG.replaceAll('id="rock"','id="rock-'+i+'"').replaceAll('url(#rock)','url(#rock-'+i+')')}</span><span class="rock-label">${esc(v)}</span><small>${i+1}</small></button>`).join('');const elements=[...document.querySelectorAll('.space-rock')];elements.forEach(el=>el.onclick=()=>shootRock(el,id));bindMovingPlanets(elements);speak(pairs()[id])}
+function shootRock(b,id){if(blastLocked||blastPaused||!blastRunning||b.disabled)return;blastLocked=true;const round=++blastRound;const field=$('#cosmos').getBoundingClientRect(),target=b.getBoundingClientRect(),ship=$('#ship'),x=field.width/2,y=field.height-60,tx=target.left-field.left+target.width/2,ty=target.top-field.top+target.height/2,angle=Math.atan2(tx-x,y-ty)*180/Math.PI;ship.style.transform=`translateX(-50%) rotate(${angle}deg)`;const laser=document.createElement('i');laser.className='laser';laser.style.cssText=`left:${x}px;top:${y}px;height:${Math.hypot(tx-x,ty-y)}px;transform:translateX(-50%) rotate(${angle}deg)`;$('#cosmos').appendChild(laser);const ok=b.dataset.answer===back(pairs()[id]);delay=setTimeout(()=>{laser.remove();if(!blastRunning||round!==blastRound)return;if(ok){blastStreak++;blastHits++;score+=cfg.correct_score;blastLevelProgress+=cfg.correct_score;mark(id);b.classList.add('destroyed');let advanced=false;if(blastLevelProgress>=blastLevelStep){const remaining=[...document.querySelectorAll('.space-rock')].filter(el=>el!==b&&!el.classList.contains('destroyed')),bonus=remaining.length*cfg.remaining_planet_bonus;score+=bonus;blastBonus+=bonus;blastLevelProgress=0;blastLevel++;advanced=true;remaining.forEach(el=>{el.classList.add('bonus-collected');const label=document.createElement('span');label.className='planet-bonus';label.textContent='+'+cfg.remaining_planet_bonus;el.appendChild(label)});$('#blastMessage').textContent=`+${cfg.correct_score} · Bonus +${bonus} (${remaining.length} × ${cfg.remaining_planet_bonus})`}else $('#blastMessage').textContent='+'+cfg.correct_score+' ✦';blastHUD(advanced);if(!blastPaused)tone(true);delay=setTimeout(()=>{if(!blastRunning)return;$('#blastMessage').textContent='';blastQuestion()},advanced?1450:430)}else{blastErrors++;blastStreak=0;score-=cfg.wrong_penalty;blastLevelProgress-=cfg.wrong_penalty;b.classList.add('miss');b.disabled=true;$('#blastMessage').textContent='−'+cfg.wrong_penalty+' · Try a different target';blastHUD();if(!blastPaused)tone(false);delay=setTimeout(()=>{blastLocked=false;b.classList.remove('miss');if($('#blastMessage'))$('#blastMessage').textContent=''},400)}},170)}
+function blastHUD(advanced=false){$('#blastLevel').textContent='Lvl '+blastLevel;$('#blastXP').textContent=blastLevelProgress+' / '+blastLevelStep;$('#blastXP').title='Points in this level';$('#blastXPbar').style.width=Math.max(0,blastLevelProgress)/blastLevelStep*100+'%';$('#blastScore').textContent=score+' points';$('#blastStreak').textContent='Streak: '+blastStreak;$('#blastStreakbar').style.width=Math.min(blastStreak*10,100)+'%';updateLevelSymbol(advanced)}
+function toggleBlastPause(record=false){if(!blastRunning)return;if(!blastPaused){blastRemaining=Math.max(0,blastDeadline-performance.now());blastPaused=true;stage.classList.add('paused');$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✦</span><h2>${record?'Your best: '+blastRecord+' points':'Flight paused'}</h2><p>The timer is paused. Ready to continue?</p><button class="primary" id="resumeBlast">Resume</button><button class="space-secondary" id="leaveBlast">Exit</button></div></div>`;$('#resumeBlast').onclick=()=>toggleBlastPause();$('#leaveBlast').onclick=()=>setMode('cards')}else{blastPaused=false;blastDeadline=performance.now()+blastRemaining;stage.classList.remove('paused');$('#blastModal').innerHTML=''}}
+function endBlast(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();blastRunning=false;blastRound++;if(score>blastRecord){blastRecord=score;try{localStorage.setItem('lexi-blast-offline-record-v2',String(score))}catch(e){}notifyLesson('lexi-record',{score})}$('#blastTime').textContent='0';$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✧</span><div class="eyebrow">MISSION COMPLETE</div><h2>${score} points</h2><p>${blastHits} hits · ${blastErrors} mistakes<br>Planet bonus: +${blastBonus}<br>Best: ${blastRecord} · Level ${currentBlastLevel()}</p><button class="primary" id="againBlast">Play again</button><button class="space-secondary" id="exitBlast">Back to flashcards</button></div></div>`;$('#againBlast').onclick=startBlast;$('#exitBlast').onclick=()=>setMode('cards')}
+let blastAudio=null;function tone(ok){if(!sound)return;try{blastAudio=blastAudio||new (window.AudioContext||window.webkitAudioContext)();if(blastAudio.state==='suspended')blastAudio.resume();const o=blastAudio.createOscillator(),g=blastAudio.createGain(),t=blastAudio.currentTime;o.type=ok?'sine':'triangle';o.frequency.setValueAtTime(ok?650:150,t);o.frequency.exponentialRampToValueAtTime(ok?1250:65,t+.12);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(blastAudio.destination);o.start(t);o.stop(t+.2)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='blast'&&blastRunning&&!blastPaused)toggleBlastPause()});
+function result(icon,title,text,again=()=>setMode(mode),label='Play another round'){stage.innerHTML=`<div class="result"><div class="big">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="primary" id="again">${esc(label)}</button></div>`;$('#again').onclick=again}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#restart').onclick=()=>setMode(mode);$('#deck').onchange=e=>{current=e.target.value;persist();meta();setMode(mode)};$('#reverse').onclick=()=>{rev=!rev;meta();setMode(mode)};$('#sound').onclick=()=>{sound=!sound;meta();if(sound&&mode==='cards')speak(pairs()[order[index]])};
+$('#edit').onclick=()=>{clean();$('#deckname').value=deck().name;$('#pairs').value=pairs().map(p=>p.join('\t')).join('\n');$('#importError').textContent='';$('#editor').showModal()};$('#editor').addEventListener('close',()=>setMode(mode));
+$('#save').onclick=()=>{const lines=$('#pairs').value.split(/\r?\n/).filter(s=>s.trim()),out=[],invalid=[];lines.forEach((line,i)=>{const split=line.split(/\t|\s+[—–]\s+|;/);if(split.length<2||!split[0].trim()||!split.slice(1).join(' ').trim())invalid.push(i+1);else out.push([split[0].trim(),split.slice(1).join(' ; ').trim()])});if(invalid.length){$('#importError').textContent='Check the separator on lines: '+invalid.join(', ');return}if(out.length<2){$('#importError').textContent='Add at least two word pairs.';return}if(out.length>500){$('#importError').textContent='A deck can have up to 500 pairs.';return}const name=$('#deckname').value.trim();if(!name){$('#importError').textContent='Enter a deck name.';return}const existing=decks.find(d=>d.name===name);const id=existing?existing.id:'deck-'+Date.now();if(existing){existing.pairs=out;progress[id]=[]}else decks.push({id,name,pairs:out});current=id;if(!persist()){$('#importError').textContent='Your browser could not save the deck. Export it to keep a copy.';return}selectors();$('#editor').close()};
+$('#export').onclick=()=>{const blob=new Blob([$('#pairs').value],{type:'text/tab-separated-values;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('#deckname').value.trim()||'vocabulary').replace(/[^\p{L}\p{N} _-]/gu,'')+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};$('#delete').onclick=()=>{if(decks.length===1){$('#importError').textContent='Keep at least one deck. Create a new deck first.';return}if(confirm('Delete the current deck “'+deck().name+'»?')){decks=decks.filter(d=>d.id!==current);delete progress[current];current=decks[0].id;persist();selectors();$('#editor').close()}};
+document.addEventListener('keydown',e=>{if($('#editor').open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(mode==='cards'){if(e.code==='Space'){e.preventDefault();$('#flip')?.click()}if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}if(mode==='blast'&&blastRunning&&e.key==='Escape'){e.preventDefault();toggleBlastPause()}if(mode==='blast'&&blastRunning&&/^[1-4]$/.test(e.key))document.querySelectorAll('.space-rock')[+e.key-1]?.click()});
+if (!embedded) { selectors(); setMode('cards'); }
+
+
+function exportCurrentIni(){const values={...cfg,points_per_level:blastLevelStep,target_language:rev?'english':'translation'};return '; Lexi Orbit — UTF-8\n[game]\n'+Object.entries(values).map(([k,v])=>k+'='+(Array.isArray(v)?v.join(', '):v)).join('\n')+'\n\n[deck]\nname='+deck().name+'\n\n[words]\n'+pairs().map(p=>p.join('=')).join('\n')+'\n'}
+function downloadIni(){const blob=new Blob([exportCurrentIni()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='config.ini';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('#downloadIni').onclick=downloadIni;
+$('#loadIni').onclick=()=>$('#iniFile').click();
+$('#iniFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('The file is larger than 1 MB.');const text=await file.text(),parsed=parseGameIni(text);clean();cfg=parsed.settings;levelSymbols.splice(0,levelSymbols.length,...cfg.symbols);const id='ini:'+parsed.name,existing=decks.find(d=>d.id===id);if(existing){existing.name=parsed.name;existing.pairs=parsed.pairs}else decks.push({id,name:parsed.name,pairs:parsed.pairs});current=id;progress[id]=[];rev=cfg.target_language==='english';blastLevelStep=cfg.points_per_level;try{localStorage.setItem('lexi-offline-ini-v1',text)}catch(err){}persist();selectors();setMode(mode);$('#configStatus').textContent='✓ '+file.name+' · '+parsed.name+' · '+parsed.pairs.length+' words';$('#configStatus').classList.remove('config-error')}catch(err){$('#configStatus').textContent='Could not load INI: '+err.message;$('#configStatus').classList.add('config-error')}finally{e.target.value=''}};
+$('#configStatus').textContent='Offline edition · '+startup.name+' · Load an INI file to change decks';
+
+const lessonOrigin = location.origin;
+
+function notifyLesson(type, fields = {}) {
+  if (embedded) parent.postMessage({ type, revision: lessonRevision, ...fields }, lessonOrigin);
+}
+
+function setLessonVisibility(visible) {
+  if (!visible) {
+    if (blastRunning && !blastPaused) toggleBlastPause();
+    if (mode === 'match' && $('#clock') && !matchHiddenAt) matchHiddenAt = Date.now();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  } else if (matchHiddenAt) {
+    matchStart += Date.now() - matchHiddenAt;
+    matchHiddenAt = 0;
+  }
+}
+
+if (embedded) {
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== lessonOrigin) return;
+    const message = event.data;
+    if (message?.type === 'lexi-visibility' && typeof message.visible === 'boolean') {
+      setLessonVisibility(message.visible);
+      return;
+    }
+    if (message?.type !== 'lexi-deck' || !Number.isSafeInteger(message.revision) || typeof message.title !== 'string'
+      || !Array.isArray(message.pairs) || message.pairs.length < 1 || message.pairs.length > 500
+      || !message.pairs.every(pair => Array.isArray(pair) && pair.length === 2
+        && pair.every(word => typeof word === 'string' && word.trim()))) return;
+
+    lessonRevision = message.revision;
+    current = 'lesson';
+    decks = [{ id: current, name: message.title, pairs: message.pairs }];
+    progress = { [current]: Array.isArray(message.known)
+      ? message.known.filter(index => Number.isInteger(index) && index >= 0 && index < message.pairs.length)
+      : [] };
+    if (Number.isSafeInteger(message.record) && message.record > blastRecord) blastRecord = message.record;
+    selectors();
+    document.documentElement.classList.remove('lexi-awaiting-deck');
+    setMode(mode);
+    setLessonVisibility(message.visible);
+  });
+  notifyLesson('lexi-ready');
+}
+</script></body></html>

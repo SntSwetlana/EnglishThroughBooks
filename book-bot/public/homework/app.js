@@ -9,6 +9,7 @@
   const lessons = new Map();
   let catalog;
   let view = 0;
+  let clearGame;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -50,14 +51,15 @@
     return {
       chapter: params.get("chapter"),
       lesson: params.get("lesson"),
-      part: params.get("part")
+      part: params.get("part"),
+      tab: params.get("tab")
     };
   }
 
-  function go(chapter, lesson, part) {
+  function go(chapter, lesson, part, tab) {
     if (!catalog) return;
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ chapter, lesson, part })) {
+    for (const [key, value] of Object.entries({ chapter, lesson, part, tab })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
@@ -67,7 +69,7 @@
 
   function telegramBack() {
     const active = locationView();
-    go(active.part ? active.chapter : null);
+    go(active.part || active.tab === "game" ? active.chapter : null);
   }
 
   function tile(label, title, summary, detail, action) {
@@ -106,7 +108,7 @@
     const chapters = element("div", "tiles");
     for (const chapter of catalog.chapters) {
       const count = chapter.parts.length;
-      const suffix = count === 1 ? "section" : "sections";
+      const suffix = count === 1 ? "part" : "parts";
       chapters.append(tile(chapterLabel(chapter), chapter.title, "", count + " " + suffix, () => go(chapter.id)));
     }
     main.append(chapters);
@@ -136,16 +138,21 @@
     const minutes = chapter.parts.reduce((total, part) => total + (part.minutes || 0), 0);
     if (minutes) heading.append(element("p", "muted", "About " + (Math.round(minutes / 5) * 5) + " minutes"));
     const sections = element("div", "tiles");
-    chapter.parts.forEach((part) => {
+    chapter.parts.forEach((part, index) => {
       const progress = draft(part.lessonId, part.id).answers;
       const completed = progress.completed ? " · Complete" : "";
       const duration = part.minutes ? part.minutes + " min" : "";
       sections.append(tile(
-        "", part.title, part.summary,
+        "Part " + (index + 1), part.title, part.summary,
         duration + completed, () => go(chapter.id, part.lessonId, part.id)
       ));
     });
     main.replaceChildren(button("Lesson library", "back", () => go()), heading, sections);
+    if (chapter.gameLesson) {
+      const actions = element("div", "actions");
+      actions.append(button("Game", "primary", () => go(chapter.id, null, null, "game")));
+      main.append(actions);
+    }
   }
 
   function wordCount(value) {
@@ -153,6 +160,7 @@
   }
 
   function taskField(task, answers, onSave) {
+    if (task.kind === "radio") return radioField(task, answers, onSave);
     const row = element("div", "task");
     const label = element("label", "", task.label);
     const id = "response-" + task.id;
@@ -203,6 +211,30 @@
       feedback.textContent = "";
       onSave(task.checkable);
     });
+    return { row, feedback };
+  }
+
+  function radioField(task, answers, onSave) {
+    const row = element("div", "task");
+    const options = element("fieldset", "options");
+    const feedback = element("p", "feedback");
+    feedback.setAttribute("aria-live", "polite");
+    options.append(element("legend", "", task.label));
+    for (const choice of task.choices) {
+      const radio = element("input");
+      radio.type = "radio";
+      radio.name = task.id;
+      radio.checked = answers[task.id] === choice;
+      radio.addEventListener("change", () => {
+        answers[task.id] = choice;
+        feedback.textContent = "";
+        onSave(true);
+      });
+      const label = element("label", "option");
+      label.append(radio, element("span", "", choice));
+      options.append(label);
+    }
+    row.append(options, feedback);
     return { row, feedback };
   }
 
@@ -288,15 +320,17 @@
     };
   }
 
-  function passagePanel(part) {
-    if (!part.passage?.length && !part.glossary?.length) return null;
+  function passagePanel(part, vocabulary) {
+    const words = part.glossary || vocabulary.filter((word) => word.part === part.vocabularyPart);
+    if (!part.passage?.length && !words.length) return null;
     const panel = element("section", "panel");
-    if (part.glossary?.length) {
+    if (words.length) {
       const details = element("details");
       const glossary = element("ul", "glossary");
-      for (const { word, meaning } of part.glossary) {
+      for (const { word, meaning, example } of words) {
         const row = element("li");
         row.append(element("strong", "", word), document.createTextNode(" — " + meaning));
+        if (example) row.append(element("small", "word-example", example));
         glossary.append(row);
       }
       details.append(element("summary", "", "Words in context"), glossary);
@@ -393,22 +427,53 @@
     return details;
   }
 
-  function renderPart(chapter, part, lessonId, partIndex, allQuestions) {
+  function chapterTabs(chapter, active) {
+    const nav = element("nav", "chapter-tabs");
+    nav.setAttribute("aria-label", "Chapter tabs");
+    chapter.parts.forEach(({ id, lessonId }, index) => {
+      const tab = button("Part " + (index + 1), "chapter-tab", () => go(chapter.id, lessonId, id));
+      if (id === active) tab.setAttribute("aria-current", "page");
+      nav.append(tab);
+    });
+    const game = button("Game", "chapter-tab", () => go(chapter.id, null, null, "game"));
+    if (active === "game") game.setAttribute("aria-current", "page");
+    nav.append(game);
+    return nav;
+  }
+
+  function showGame(chapter, lesson) {
+    const title = element("header", "page-head");
+    title.append(element("p", "muted", chapterLabel(chapter) + " · " + chapter.title),
+      element("h1", "", "Vocabulary game"));
+    const work = element("div");
+    main.replaceChildren(button("Chapter overview", "back", () => go(chapter.id)), title,
+      chapterTabs(chapter, "game"), work);
+    clearGame = window.mountVocabularyGame(work, lesson.vocabulary, draft(chapter.gameLesson, "word-game"),
+      catalog.book.title + " · " + chapterLabel(chapter));
+  }
+
+  function renderPart(chapter, part, lessonId, partIndex, allQuestions, vocabulary) {
     const heading = element("header", "page-head");
     heading.append(element("p", "muted", catalog.book.author + " · " + chapterLabel(chapter) + " · " + chapter.title),
       element("h1", "", part.title));
     if (part.intro) heading.append(element("p", "intro", part.intro));
 
     const work = element("div");
-    const layout = element("div", "lesson-layout");
-    layout.append(chapterNavigation(chapter, partIndex), work);
-    main.replaceChildren(button("Chapter overview", "back", () => go(chapter.id)), heading, layout);
-    const context = passagePanel(part);
+    const top = [button("Chapter overview", "back", () => go(chapter.id)), heading];
+    if (chapter.gameLesson) {
+      main.replaceChildren(...top, chapterTabs(chapter, part.id), work);
+    } else {
+      const layout = element("div", "lesson-layout");
+      layout.append(chapterNavigation(chapter, partIndex), work);
+      main.replaceChildren(...top, layout);
+    }
+    const context = passagePanel(part, vocabulary);
     if (context) work.append(context);
 
     const model = draft(lessonId, part.id);
     const questions = part.quiz === true ? allQuestions : (part.quiz || []).map((index) => allQuestions[index]).filter(Boolean);
-    const tasks = part.tasks || [];
+    const activities = part.tasks || [];
+    const tasks = activities.flatMap((item) => item.kind === "exercise" ? item.tasks : [item]);
     const exercises = tasks.filter(({ checkable }) => checkable);
     const hasChecks = questions.length > 0 || exercises.length > 0;
     const status = element("p", "status", "Drafts are saved on this device.");
@@ -424,14 +489,23 @@
     const reading = questions.length ? readingPanel(questions, model.answers, onSave) : null;
     if (reading) work.append(reading.panel);
     const fields = new Map();
-    if (tasks.length) {
+    function attachTask(panel, task) {
+      const field = task.kind === "sort" ? sortField(task, model.answers, onSave) : taskField(task, model.answers, onSave);
+      fields.set(task.id, field);
+      panel.append(field.row);
+    }
+    if (activities.some((activity) => activity.kind === "exercise")) {
+      activities.forEach((activity, index) => {
+        const panel = element("section", "panel exercise");
+        panel.append(element("h2", "", (index + 1) + ". " + activity.label));
+        if (activity.prompt) panel.append(element("p", "task-copy", activity.prompt));
+        for (const task of activity.tasks || [activity]) attachTask(panel, task);
+        work.append(panel);
+      });
+    } else if (tasks.length) {
       const panel = element("section", "panel");
       panel.append(element("h2", "", exercises.length ? "Activities" : "Your response"));
-      for (const task of tasks) {
-        const field = task.kind === "sort" ? sortField(task, model.answers, onSave) : taskField(task, model.answers, onSave);
-        fields.set(task.id, field);
-        panel.append(field.row);
-      }
+      for (const task of tasks) attachTask(panel, task);
       work.append(panel);
     }
 
@@ -478,33 +552,40 @@
       actions.append(check);
     }
 
-    if (tasks.length) actions.append(button("Copy answers", "secondary", () => copyAnswers(chapter, part, model.answers, status)));
+    if (tasks.length) actions.append(button("Copy answers", "secondary", () => copyAnswers(chapter, { ...part, tasks }, model.answers, status)));
     const next = chapter.parts[partIndex + 1];
-    if (next) actions.append(button("Next section", "secondary", () => go(chapter.id, next.lessonId, next.id)));
+    if (next) actions.append(button(chapter.gameLesson ? "Next part" : "Next section", "secondary", () => go(chapter.id, next.lessonId, next.id)));
     work.append(actions, gradeStatus, status);
   }
 
   async function render() {
     const renderId = ++view;
+    clearGame?.();
+    clearGame = undefined;
     const active = locationView();
     const chapter = catalog.chapters.find(({ id }) => id === active.chapter);
     const partIndex = chapter?.parts.findIndex(({ id, lessonId }) => id === active.part && lessonId === active.lesson) ?? -1;
+    const playing = active.tab === "game" && chapter?.gameLesson;
     telegram.BackButton?.[chapter ? "show" : "hide"]();
     if (!chapter) {
       renderCatalog();
-    } else if (partIndex < 0) {
+    } else if (partIndex < 0 && !playing) {
       renderChapter(chapter);
     } else {
       showNotice("Loading the activity…");
       main.setAttribute("aria-busy", "true");
-      const { lessonId, id } = chapter.parts[partIndex];
+      const lessonId = playing ? chapter.gameLesson : chapter.parts[partIndex].lessonId;
       try {
         if (!lessons.has(lessonId)) lessons.set(lessonId, await request("lesson", { lessonId }));
         if (renderId !== view) return;
         const lesson = lessons.get(lessonId);
-        const section = lesson.parts.find((part) => part.id === id);
-        if (!section) throw new Error("This section is temporarily unavailable.");
-        renderPart(chapter, section, lessonId, partIndex, lesson.questions);
+        if (playing) {
+          showGame(chapter, lesson);
+        } else {
+          const section = lesson.parts.find((part) => part.id === chapter.parts[partIndex].id);
+          if (!section) throw new Error("This part is temporarily unavailable.");
+          renderPart(chapter, section, lessonId, partIndex, lesson.questions, lesson.vocabulary || []);
+        }
       } catch (error) {
         if (renderId === view) {
           showNotice(error.message);

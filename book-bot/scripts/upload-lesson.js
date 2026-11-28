@@ -106,10 +106,11 @@ async function uploadLesson() {
   });
   const entry = { id: lessonId, title: lesson.title, revision };
   if (lesson.web) {
-    const { chapterNumber, chapterTitle, parts } = lesson.web;
+    const { chapterNumber, chapterTitle, parts, vocabulary } = lesson.web;
     entry.web = {
       chapterNumber,
       chapterTitle,
+      hasVocabulary: Array.isArray(vocabulary) && vocabulary.length > 0,
       parts: parts.map(({ id, title, summary, minutes }) => ({ id, title, summary, minutes }))
     };
   }
