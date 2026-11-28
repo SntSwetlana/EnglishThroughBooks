@@ -1,6 +1,11 @@
 const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs/promises");
 const path = require("path");
+const { createHmac, timingSafeEqual } = require("node:crypto");
+const { Readable } = require("node:stream");
+const {
+  LESSON_ID_PATTERN, getPrivateBook, getHomeworkIndex, getPrivateLesson, getPrivateAudio
+} = require("../lib/library");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -16,7 +21,36 @@ const BOOKS = {
 };
 
 const DEFAULT_BOOK_ID = "theHG";
-const LEVELS = ["B2", "C1", "C2"];
+const LINK_PATTERN = /^b_([A-Za-z0-9]{1,44})_([A-Za-z0-9_-]{16})$/;
+const LINK_PREFIX = "b_";
+const CALLBACK_PREFIX = "p:";
+const TELEGRAM_WEBHOOK_HEADER = "x-telegram-bot-api-secret-token";
+const LINK_UNAVAILABLE = "This book link is unavailable for your account.";
+const HOMEWORK_PER_PAGE = 10;
+const PRIVATE_CHAT = "private";
+
+function personalSignature(userId, purpose, value) {
+  return createHmac("sha256", process.env.BOT_TOKEN)
+    .update(JSON.stringify(["book-bot", purpose, String(userId), value]))
+    .digest()
+    .subarray(0, 12)
+    .toString("base64url");
+}
+
+function signatureMatches(expected, received) {
+  const signature = Buffer.from(received);
+  const reference = Buffer.from(expected);
+  return signature.length === reference.length && timingSafeEqual(signature, reference);
+}
+
+function lessonButton(ctx, label, callbackData) {
+  if (!ctx.state.personalBookAccess) {
+    return Markup.button.callback(label, callbackData);
+  }
+
+  const signature = personalSignature(ctx.from.id, "button", callbackData);
+  return Markup.button.callback(label, `${CALLBACK_PREFIX}${callbackData}:${signature}`);
+}
 
 function getLessonsDir(bookId = DEFAULT_BOOK_ID) {
   return BOOKS[bookId]?.lessonsDir || BOOKS[DEFAULT_BOOK_ID].lessonsDir;
@@ -32,6 +66,11 @@ async function getLessonsIndex(bookId = DEFAULT_BOOK_ID) {
 }
 
 async function getLesson(bookId = DEFAULT_BOOK_ID, id) {
+  if (!LESSON_ID_PATTERN.test(id || "")) {
+    throw new Error("Invalid lesson reference");
+  }
+  if (!Object.hasOwn(BOOKS, bookId)) return getPrivateLesson(bookId, id);
+
   return readJson(path.join(getLessonsDir(bookId), `${id}.json`));
 }
 
@@ -123,30 +162,30 @@ async function chapterPartsMenu(bookId = DEFAULT_BOOK_ID, chapterTitle) {
   ]);
 }
 
-function lessonKeyboard(bookId, lessonId, lesson) {
-  const chapterTitle = getChapterTitle(lesson);
-
+function lessonKeyboard(ctx, bookId, lessonId) {
   return Markup.inlineKeyboard([
     [
-      Markup.button.callback("📖 Text B2", `text:${bookId}:${lessonId}:B2`),
-      Markup.button.callback("📖 Text C1", `text:${bookId}:${lessonId}:C1`),
-      Markup.button.callback("📖 Text C2", `text:${bookId}:${lessonId}:C2`)
+      lessonButton(ctx, "📖 Text B2", `text:${bookId}:${lessonId}:B2`),
+      lessonButton(ctx, "📖 Text C1", `text:${bookId}:${lessonId}:C1`),
+      lessonButton(ctx, "📖 Text C2", `text:${bookId}:${lessonId}:C2`)
     ],
-    [Markup.button.callback("🎧 Audio", `audio:${bookId}:${lessonId}`)],
+    [lessonButton(ctx, "🎧 Audio", `audio:${bookId}:${lessonId}`)],
     [
-      Markup.button.callback("🟦 B2 Quizlet", `quizlet:${bookId}:${lessonId}:B2`),
-      Markup.button.callback("🟪 C1 Quizlet", `quizlet:${bookId}:${lessonId}:C1`),
-      Markup.button.callback("🟥 C2 Quizlet", `quizlet:${bookId}:${lessonId}:C2`)
+      lessonButton(ctx, "🟦 B2 Quizlet", `quizlet:${bookId}:${lessonId}:B2`),
+      lessonButton(ctx, "🟪 C1 Quizlet", `quizlet:${bookId}:${lessonId}:C1`),
+      lessonButton(ctx, "🟥 C2 Quizlet", `quizlet:${bookId}:${lessonId}:C2`)
     ],
-    [Markup.button.callback("✅ Practice", `q:${bookId}:${lessonId}:0`)],
-    [Markup.button.callback("⬅️ Chapters", `book:${bookId}`)]
+    [lessonButton(ctx, "✅ Practice", `q:${bookId}:${lessonId}:0`)],
+    [ctx.state.personalBookAccess
+      ? lessonButton(ctx, "⬅️ Homework", `homework:${bookId}:0`)
+      : Markup.button.callback("⬅️ Chapters", `book:${bookId}`)]
   ]);
 }
 
-function questionKeyboard(bookId, lessonId, qIndex, question) {
+function questionKeyboard(ctx, bookId, lessonId, qIndex, question) {
   return Markup.inlineKeyboard(
     question.options.map((option, optionIndex) => [
-      Markup.button.callback(option, `a:${bookId}:${lessonId}:${qIndex}:${optionIndex}`)
+      lessonButton(ctx, option, `a:${bookId}:${lessonId}:${qIndex}:${optionIndex}`)
     ])
   );
 }
@@ -159,32 +198,143 @@ function lessonHeader(lesson) {
   );
 }
 
+function sendLesson(ctx, bookId, lessonId, lesson) {
+  return ctx.reply(lessonHeader(lesson), {
+    parse_mode: "HTML",
+    reply_markup: lessonKeyboard(ctx, bookId, lessonId).reply_markup
+  });
+}
+
+async function showHomework(ctx, bookId, requestedPage, edit = false) {
+  const book = getPrivateBook(bookId);
+  const { entries } = await getHomeworkIndex(bookId);
+  const lastPage = Math.max(0, Math.ceil(entries.length / HOMEWORK_PER_PAGE) - 1);
+  const page = Math.min(requestedPage, lastPage);
+  const offset = page * HOMEWORK_PER_PAGE;
+  const rows = entries.slice(offset, offset + HOMEWORK_PER_PAGE).map(({ id, title }) => [
+    lessonButton(ctx, `📄 ${Array.from(title).slice(0, 72).join("")}`, `lesson:${bookId}:${id}`)
+  ]);
+  const navigation = [];
+  if (page > 0) navigation.push(lessonButton(ctx, "⬅️ Previous", `homework:${bookId}:${page - 1}`));
+  if (page < lastPage) navigation.push(lessonButton(ctx, "Next ➡️", `homework:${bookId}:${page + 1}`));
+  if (navigation.length) rows.push(navigation);
+
+  const message = `📚 <b>${escapeHtml(book.title)}</b>\n${escapeHtml(book.authorName)}\n\n` +
+    (entries.length ? "Homework" : "Homework will appear here when it is published.");
+  const options = { parse_mode: "HTML", reply_markup: Markup.inlineKeyboard(rows).reply_markup };
+  return edit ? ctx.editMessageText(message, options) : ctx.reply(message, options);
+}
+
 bot.start(async (ctx) => {
   const payload = ctx.startPayload;
 
-  if (payload) {
+  if (payload?.startsWith(LINK_PREFIX)) {
+    const link = LINK_PATTERN.exec(payload);
+    if (!link || !process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat.type !== PRIVATE_CHAT) {
+      return ctx.reply(LINK_UNAVAILABLE);
+    }
+
+    const [, bookId, signature] = link;
+    const expected = personalSignature(ctx.from.id, "book", bookId);
+    if (!getPrivateBook(bookId) || !signatureMatches(expected, signature)) {
+      return ctx.reply(LINK_UNAVAILABLE);
+    }
+
+    ctx.state.personalBookAccess = true;
     try {
-      let bookId = DEFAULT_BOOK_ID;
-      let lessonId = payload;
-
-      if (payload.includes(":")) {
-        const parts = payload.split(":");
-        bookId = parts[0] || DEFAULT_BOOK_ID;
-        lessonId = parts[1];
-      }
-
-      const lesson = await getLesson(bookId, lessonId);
-
-      return ctx.reply(lessonHeader(lesson), {
-        parse_mode: "HTML",
-        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
-      });
+      return await showHomework(ctx, bookId, 0);
     } catch {
-      // если payload битый — просто показываем меню книг
+      return ctx.reply("Homework is temporarily unavailable.");
     }
   }
 
-  await ctx.reply("📚 Choose a book:", booksMenu());
+  if (payload) {
+    const separator = payload.indexOf(":");
+    const bookId = separator === -1 ? DEFAULT_BOOK_ID : payload.slice(0, separator) || DEFAULT_BOOK_ID;
+    const lessonId = separator === -1 ? payload : payload.slice(separator + 1);
+
+    if (Object.hasOwn(BOOKS, bookId)) {
+      try {
+        const lesson = await getLesson(bookId, lessonId);
+        return sendLesson(ctx, bookId, lessonId, lesson);
+      } catch {
+        // Older lesson links fall back to the book menu.
+      }
+    }
+  }
+
+  return ctx.reply("📚 Choose a book:", booksMenu());
+});
+
+bot.command("myid", (ctx) => {
+  if (ctx.chat.type === PRIVATE_CHAT) {
+    return ctx.reply(`Telegram ID: ${ctx.from.id}`);
+  }
+});
+
+bot.command("booklink", (ctx) => {
+  const adminId = process.env.LESSON_LINK_ADMIN_ID?.trim();
+  if (ctx.chat.type !== PRIVATE_CHAT || String(ctx.from.id) !== adminId) return;
+
+  if (!process.env.TELEGRAM_WEBHOOK_SECRET) {
+    return ctx.reply("Personal book links require a verified Telegram webhook.");
+  }
+
+  const [studentId, bookId, extra] = ctx.payload.trim().split(/\s+/);
+  if (extra || !/^[1-9]\d{0,15}$/.test(studentId) || !/^[A-Za-z0-9]{1,44}$/.test(bookId || "")) {
+    return ctx.reply("Usage: /booklink <Telegram ID> <book ID>");
+  }
+  if (!getPrivateBook(bookId)) return ctx.reply("Book not found in the private library.");
+
+  const signature = personalSignature(studentId, "book", bookId);
+  const payload = `${LINK_PREFIX}${bookId}_${signature}`;
+  return ctx.reply(`https://t.me/${ctx.botInfo.username}?start=${payload}`, {
+    disable_web_page_preview: true
+  });
+});
+
+bot.on("callback_query", async (ctx, next) => {
+  const callback = ctx.callbackQuery;
+  const data = callback.data;
+  if (!data) return next();
+
+  if (data.startsWith(CALLBACK_PREFIX)) {
+    const end = data.lastIndexOf(":");
+    const action = data.slice(CALLBACK_PREFIX.length, end);
+    const signature = data.slice(end + 1);
+    const expected = personalSignature(ctx.from.id, "button", action);
+
+    if (!process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat?.type !== PRIVATE_CHAT ||
+        end < CALLBACK_PREFIX.length ||
+        !signatureMatches(expected, signature)) {
+      return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
+    }
+
+    ctx.state.personalBookAccess = true;
+    callback.data = action;
+    return next();
+  }
+
+  const [, bookId] = data.split(":", 2);
+  if (bookId && !Object.hasOwn(BOOKS, bookId)) {
+    return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
+  }
+
+  return next();
+});
+
+bot.action(/^homework:([^:]+):(\d+)$/, async (ctx) => {
+  const [, bookId, page] = ctx.match;
+  if (!ctx.state.personalBookAccess || !getPrivateBook(bookId)) {
+    return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
+  }
+
+  await ctx.answerCbQuery();
+  try {
+    return await showHomework(ctx, bookId, Number(page), true);
+  } catch {
+    return ctx.reply("Homework is temporarily unavailable.");
+  }
 });
 
 bot.action("books", async (ctx) => {
@@ -256,7 +406,7 @@ bot.action(/^lesson:([^:]+):(.+)$/, async (ctx) => {
 
     await ctx.editMessageText(lessonHeader(lesson), {
       parse_mode: "HTML",
-      reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
+      reply_markup: lessonKeyboard(ctx, bookId, lessonId).reply_markup
     });
   } catch (error) {
     console.error(error);
@@ -280,7 +430,7 @@ bot.action(/^text:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
       `📖 <b>${escapeHtml(level)} text focus</b>\n\n${markedText}`,
       {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
+        reply_markup: lessonKeyboard(ctx, bookId, lessonId).reply_markup
       }
     );
   } catch (error) {
@@ -297,6 +447,15 @@ bot.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
 
   try {
     const lesson = await getLesson(bookId, lessonId);
+
+    if (!Object.hasOwn(BOOKS, bookId)) {
+      if (!lesson.audio?.key) return ctx.reply("Audio not found.");
+      const audio = await getPrivateAudio(bookId, lessonId, lesson.audio.key);
+      return await ctx.replyWithAudio({
+        source: Readable.fromWeb(audio.stream),
+        filename: `${lessonId}.mp3`
+      }, { title: lesson.audio.title || lesson.title });
+    }
 
     if (!lesson.audio?.url) {
       return ctx.reply("Audio not found.");
@@ -331,7 +490,7 @@ bot.action(/^quizlet:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
     if (!quizlet.length) {
       return ctx.editMessageText(`🧩 No ${level} Quizlet yet.`, {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
+        reply_markup: lessonKeyboard(ctx, bookId, lessonId).reply_markup
       });
     }
 
@@ -346,7 +505,7 @@ bot.action(/^quizlet:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
 
     await ctx.editMessageText(text, {
       parse_mode: "HTML",
-      reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
+      reply_markup: lessonKeyboard(ctx, bookId, lessonId).reply_markup
     });
   } catch (error) {
     console.error(error);
@@ -369,7 +528,7 @@ bot.action(/^q:([^:]+):([^:]+):(\d+)$/, async (ctx) => {
     if (!question) {
       return ctx.editMessageText("🏁 <b>Practice finished!</b>\n\nGreat work.", {
         parse_mode: "HTML",
-        reply_markup: lessonKeyboard(bookId, lessonId, lesson).reply_markup
+        reply_markup: lessonKeyboard(ctx, bookId, lessonId).reply_markup
       });
     }
 
@@ -379,7 +538,7 @@ bot.action(/^q:([^:]+):([^:]+):(\d+)$/, async (ctx) => {
       )}`,
       {
         parse_mode: "HTML",
-        reply_markup: questionKeyboard(bookId, lessonId, qIndex, question).reply_markup
+        reply_markup: questionKeyboard(ctx, bookId, lessonId, qIndex, question).reply_markup
       }
     );
   } catch (error) {
@@ -415,8 +574,8 @@ bot.action(/^a:([^:]+):([^:]+):(\d+):(\d+)$/, async (ctx) => {
     await ctx.editMessageText(resultText, {
       parse_mode: "HTML",
       reply_markup: Markup.inlineKeyboard([
-        [Markup.button.callback("➡️ Next", `q:${bookId}:${lessonId}:${qIndex + 1}`)],
-        [Markup.button.callback("⬅️ Lesson", `lesson:${bookId}:${lessonId}`)]
+        [lessonButton(ctx, "➡️ Next", `q:${bookId}:${lessonId}:${qIndex + 1}`)],
+        [lessonButton(ctx, "⬅️ Lesson", `lesson:${bookId}:${lessonId}`)]
       ]).reply_markup
     });
   } catch (error) {
@@ -428,6 +587,13 @@ bot.action(/^a:([^:]+):([^:]+):(\d+):(\d+)$/, async (ctx) => {
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(200).send("Bot is running.");
+  }
+
+  const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const receivedSecret = req.headers?.[TELEGRAM_WEBHOOK_HEADER];
+  if (webhookSecret && (typeof receivedSecret !== "string" ||
+      !signatureMatches(webhookSecret, receivedSecret))) {
+    return res.status(403).send("Forbidden");
   }
 
   try {

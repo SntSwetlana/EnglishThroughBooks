@@ -2,7 +2,11 @@
   "name": "book-english-bot",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "upload:lesson": "node scripts/upload-lesson.js"
+  },
   "dependencies": {
+    "@vercel/blob": "2.4.0",
     "telegraf": "^4.16.3"
   }
 }
