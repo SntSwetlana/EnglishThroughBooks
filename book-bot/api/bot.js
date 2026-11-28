@@ -1,11 +1,13 @@
 const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs/promises");
 const path = require("path");
-const { createHmac, timingSafeEqual } = require("node:crypto");
 const { Readable } = require("node:stream");
 const {
   LESSON_ID_PATTERN, getPrivateBook, getHomeworkIndex, getPrivateLesson, getPrivateAudio
 } = require("../lib/library");
+const {
+  BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment, assignedBook, isLinkAdmin
+} = require("../lib/book-access");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -21,27 +23,13 @@ const BOOKS = {
 };
 
 const DEFAULT_BOOK_ID = "theHG";
-const LINK_PATTERN = /^b_([A-Za-z0-9]{1,44})_([A-Za-z0-9_-]{16})$/;
-const LINK_PREFIX = "b_";
+const REVIEW_LINK_PATTERN = /^review_([A-Za-z0-9]{1,44})$/;
+const HOMEWORK_URL = "https://english-through-books.vercel.app/homework/";
 const CALLBACK_PREFIX = "p:";
 const TELEGRAM_WEBHOOK_HEADER = "x-telegram-bot-api-secret-token";
 const LINK_UNAVAILABLE = "This book link is unavailable for your account.";
 const HOMEWORK_PER_PAGE = 10;
 const PRIVATE_CHAT = "private";
-
-function personalSignature(userId, purpose, value) {
-  return createHmac("sha256", process.env.BOT_TOKEN)
-    .update(JSON.stringify(["book-bot", purpose, String(userId), value]))
-    .digest()
-    .subarray(0, 12)
-    .toString("base64url");
-}
-
-function signatureMatches(expected, received) {
-  const signature = Buffer.from(received);
-  const reference = Buffer.from(expected);
-  return signature.length === reference.length && timingSafeEqual(signature, reference);
-}
 
 function lessonButton(ctx, label, callbackData) {
   if (!ctx.state.personalBookAccess) {
@@ -225,27 +213,29 @@ async function showHomework(ctx, bookId, requestedPage, edit = false) {
   return edit ? ctx.editMessageText(message, options) : ctx.reply(message, options);
 }
 
+function openHomework(ctx, bookId, assignment) {
+  const url = new URL(HOMEWORK_URL);
+  url.searchParams.set("assignment", assignment);
+  return ctx.reply("📚 " + getPrivateBook(bookId).title,
+    Markup.inlineKeyboard([[Markup.button.webApp("Открыть оглавление", url.href)]]));
+}
+
 bot.start(async (ctx) => {
   const payload = ctx.startPayload;
-
-  if (payload?.startsWith(LINK_PREFIX)) {
-    const link = LINK_PATTERN.exec(payload);
-    if (!link || !process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat.type !== PRIVATE_CHAT) {
+  const review = REVIEW_LINK_PATTERN.exec(payload || "");
+  if (review || payload?.startsWith(BOOK_LINK_PREFIX)) {
+    if (!process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat.type !== PRIVATE_CHAT) {
       return ctx.reply(LINK_UNAVAILABLE);
     }
-
-    const [, bookId, signature] = link;
-    const expected = personalSignature(ctx.from.id, "book", bookId);
-    if (!getPrivateBook(bookId) || !signatureMatches(expected, signature)) {
-      return ctx.reply(LINK_UNAVAILABLE);
+    if (review) {
+      const [, bookId] = review;
+      if (!isLinkAdmin(ctx.from.id) || !getPrivateBook(bookId)) return ctx.reply(LINK_UNAVAILABLE);
+      return openHomework(ctx, bookId, makeBookAssignment(ctx.from.id, bookId));
     }
 
-    ctx.state.personalBookAccess = true;
-    try {
-      return await showHomework(ctx, bookId, 0);
-    } catch {
-      return ctx.reply("Homework is temporarily unavailable.");
-    }
+    const bookId = assignedBook(payload, ctx.from.id);
+    if (!bookId) return ctx.reply(LINK_UNAVAILABLE);
+    return openHomework(ctx, bookId, payload);
   }
 
   if (payload) {
@@ -273,8 +263,7 @@ bot.command("myid", (ctx) => {
 });
 
 bot.command("booklink", (ctx) => {
-  const adminId = process.env.LESSON_LINK_ADMIN_ID?.trim();
-  if (ctx.chat.type !== PRIVATE_CHAT || String(ctx.from.id) !== adminId) return;
+  if (ctx.chat.type !== PRIVATE_CHAT || !isLinkAdmin(ctx.from.id)) return;
 
   if (!process.env.TELEGRAM_WEBHOOK_SECRET) {
     return ctx.reply("Personal book links require a verified Telegram webhook.");
@@ -286,8 +275,7 @@ bot.command("booklink", (ctx) => {
   }
   if (!getPrivateBook(bookId)) return ctx.reply("Book not found in the private library.");
 
-  const signature = personalSignature(studentId, "book", bookId);
-  const payload = `${LINK_PREFIX}${bookId}_${signature}`;
+  const payload = makeBookAssignment(studentId, bookId);
   return ctx.reply(`https://t.me/${ctx.botInfo.username}?start=${payload}`, {
     disable_web_page_preview: true
   });
@@ -306,7 +294,7 @@ bot.on("callback_query", async (ctx, next) => {
 
     if (!process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat?.type !== PRIVATE_CHAT ||
         end < CALLBACK_PREFIX.length ||
-        !signatureMatches(expected, signature)) {
+        !constantTimeMatch(expected, signature)) {
       return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
     }
 
@@ -592,7 +580,7 @@ module.exports = async function handler(req, res) {
   const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
   const receivedSecret = req.headers?.[TELEGRAM_WEBHOOK_HEADER];
   if (webhookSecret && (typeof receivedSecret !== "string" ||
-      !signatureMatches(webhookSecret, receivedSecret))) {
+      !constantTimeMatch(webhookSecret, receivedSecret))) {
     return res.status(403).send("Forbidden");
   }
 
