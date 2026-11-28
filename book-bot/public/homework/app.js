@@ -209,7 +209,9 @@
   function sortField(task, answers, onSave) {
     const row = element("section", "task");
     row.append(element("h3", "", task.label), element("p", "task-copy", task.prompt));
-    const placements = answers[task.id] || (answers[task.id] = {});
+    const previous = answers[task.id];
+    const placements = previous && typeof previous === "object" && !Array.isArray(previous)
+      ? previous : (answers[task.id] = {});
     const zones = element("div", "sort-zones");
     const groups = new Map();
     const feedback = element("p", "feedback");
@@ -235,6 +237,7 @@
       zone.append(target, cards);
       zone.addEventListener("dragover", (event) => {
         event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
         zone.classList.add("is-over");
       });
       zone.addEventListener("dragleave", (event) => {
@@ -261,7 +264,10 @@
         card.draggable = true;
         card.setAttribute("aria-pressed", String(id === selected));
         if (mark !== undefined) card.setAttribute("aria-label", text + (mark ? " Correct category." : " Try another category."));
-        card.addEventListener("dragstart", (event) => event.dataTransfer.setData("text/plain", id));
+        card.addEventListener("dragstart", (event) => {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", id);
+        });
         (groups.get(placements[id]) || groups.get("")).append(card);
         if (id === focusId) card.focus();
       }
