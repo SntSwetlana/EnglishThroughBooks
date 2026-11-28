@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#17302e">
+  <title>Нарния · Домашние работы</title>
+  <link rel="stylesheet" href="/homework/app.css">
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script src="/homework/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <button class="brand" id="home" type="button" aria-label="Оглавление">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span id="brand-name">Нарния</span>
+      </button>
+      <span class="topbar-label">Домашние работы</span>
+    </div>
+  </header>
+  <main id="main" class="shell" aria-busy="true">
+    <p class="notice" role="status">Загружаем оглавление…</p>
+  </main>
+  <template id="book-cover">
+    <section class="cover">
+      <div class="cover-copy">
+        <p class="cover-author"></p>
+        <h1 class="cover-title"></h1>
+        <p class="cover-subtitle" lang="en"></p>
+      </div>
+      <div class="forest" aria-hidden="true">
+        <span class="snow snow-near"></span><span class="snow snow-far"></span>
+        <span class="trunk trunk-a"></span><span class="trunk trunk-b"></span>
+        <span class="trunk trunk-c"></span><span class="trunk trunk-d"></span>
+        <span class="lamp"><span></span></span>
+      </div>
+    </section>
+  </template>
+  <noscript><p class="shell notice">Для заданий нужен JavaScript в Telegram.</p></noscript>
+</body>
+</html>

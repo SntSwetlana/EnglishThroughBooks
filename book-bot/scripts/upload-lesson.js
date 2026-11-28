@@ -104,7 +104,16 @@ async function uploadLesson() {
   await put(versionedPath(bookId, lessonId, revision, "json.gz"), archive, {
     ...PRIVATE_UPLOAD, contentType: "application/gzip", allowOverwrite: true
   });
-  await publishEntry(bookId, { id: lessonId, title: lesson.title, revision });
+  const entry = { id: lessonId, title: lesson.title, revision };
+  if (lesson.web) {
+    const { chapterNumber, chapterTitle, parts } = lesson.web;
+    entry.web = {
+      chapterNumber,
+      chapterTitle,
+      parts: parts.map(({ id, title, summary, minutes }) => ({ id, title, summary, minutes }))
+    };
+  }
+  await publishEntry(bookId, entry);
   console.log(`Uploaded ${bookId}/${lessonId} to the private library.`);
 }
 
