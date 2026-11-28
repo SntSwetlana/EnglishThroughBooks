@@ -140,8 +140,6 @@ button:disabled { cursor: wait; opacity: .65; }
 .results-table thead th { background: var(--mint); color: var(--forest); }
 .results-table td:not(:first-child), .results-table thead th:not(:first-child) { text-align: end; }
 .results-table tbody tr:last-child { font-weight: 750; }
-.work-heading { margin-block: .8rem .35rem; }
-.receipt-results { margin-top: .9rem; }
 @media (max-width: 450px) { .results-table th, .results-table td { padding-inline: .3rem; font-size: .9rem; } }
 
 .teacher-banner { background: #f6fbf6; border-color: #c4d5c8; }
