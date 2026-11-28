@@ -217,7 +217,7 @@ function openHomework(ctx, bookId, assignment) {
   const url = new URL(HOMEWORK_URL);
   url.searchParams.set("assignment", assignment);
   return ctx.reply("📚 " + getPrivateBook(bookId).title,
-    Markup.inlineKeyboard([[Markup.button.webApp("Открыть оглавление", url.href)]]));
+    Markup.inlineKeyboard([[Markup.button.webApp("Open chapter library", url.href)]]));
 }
 
 bot.start(async (ctx) => {
