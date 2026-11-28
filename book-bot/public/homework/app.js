@@ -32,9 +32,10 @@
     });
     const payload = await response.json();
     if (!response.ok) {
-      if (response.status === 401) throw new Error("Откройте оглавление заново из чата с ботом.");
-      if (response.status === 403) throw new Error("Эта ссылка принадлежит другому Telegram-аккаунту.");
-      throw new Error(action === "catalog" ? "Оглавление временно недоступно." : "Не удалось загрузить задание.");
+      if (response.status === 400 && action === "check-part") throw new Error("Complete each item before checking.");
+      if (response.status === 401) throw new Error("Reopen the chapter library from the bot chat.");
+      if (response.status === 403) throw new Error("This link belongs to another Telegram account.");
+      throw new Error(action === "catalog" ? "The chapter library is temporarily unavailable." : "The activity could not be loaded.");
     }
     return payload;
   }
@@ -85,7 +86,7 @@
   }
 
   function chapterLabel(chapter) {
-    return chapter.number ? "Глава " + chapter.number : "Глава";
+    return chapter.number ? "Chapter " + chapter.number : "Chapter";
   }
 
   function renderCatalog() {
@@ -96,16 +97,16 @@
     subtitle.textContent = catalog.book.subtitle || "";
     subtitle.hidden = !catalog.book.subtitle;
     const heading = element("div", "section-heading");
-    heading.append(element("h2", "", "Главы"));
+    heading.append(element("h2", "", "Chapters"));
     main.replaceChildren(cover, heading);
     if (!catalog.chapters.length) {
-      main.append(element("p", "notice", "Задания появятся здесь после публикации."));
+      main.append(element("p", "notice", "Chapter activities will appear here when published."));
       return;
     }
     const chapters = element("div", "tiles");
     for (const chapter of catalog.chapters) {
       const count = chapter.parts.length;
-      const suffix = count === 1 ? "часть" : count > 1 && count < 5 ? "части" : "частей";
+      const suffix = count === 1 ? "section" : "sections";
       chapters.append(tile(chapterLabel(chapter), chapter.title, "", count + " " + suffix, () => go(chapter.id)));
     }
     main.append(chapters);
@@ -130,18 +131,21 @@
     const heading = element("header", "page-head");
     const title = element("h1", "", chapter.title);
     title.lang = "en";
-    heading.append(element("p", "tile-label", chapterLabel(chapter)), title);
+    heading.append(element("p", "muted", catalog.book.author + " · " + chapterLabel(chapter)), title);
+    heading.append(element("p", "intro", "Explore how Lucy notices the unexpected, choose precise adjectives and explain what the scene makes you imagine."));
+    const minutes = chapter.parts.reduce((total, part) => total + (part.minutes || 0), 0);
+    if (minutes) heading.append(element("p", "muted", "About " + (Math.round(minutes / 5) * 5) + " minutes"));
     const sections = element("div", "tiles");
-    chapter.parts.forEach((part, index) => {
+    chapter.parts.forEach((part) => {
       const progress = draft(part.lessonId, part.id).answers;
-      const completed = progress.completed ? " · Готово" : "";
-      const duration = part.minutes ? part.minutes + " мин" : "";
+      const completed = progress.completed ? " · Complete" : "";
+      const duration = part.minutes ? part.minutes + " min" : "";
       sections.append(tile(
-        "Часть " + (index + 1), part.title, part.summary,
+        "", part.title, part.summary,
         duration + completed, () => go(chapter.id, part.lessonId, part.id)
       ));
     });
-    main.replaceChildren(button("К оглавлению", "back", () => go()), heading, sections);
+    main.replaceChildren(button("Lesson library", "back", () => go()), heading, sections);
   }
 
   function wordCount(value) {
@@ -160,13 +164,18 @@
       row.append(details);
     }
 
-    const input = task.kind === "choice" ? element("select") : element("textarea", task.kind);
+    const input = task.kind === "choice" ? element("select") :
+      task.kind === "gap" ? element("input") : element("textarea", task.kind);
     input.id = id;
     if (task.prompt) input.setAttribute("aria-describedby", id + "-prompt");
     if (task.kind === "choice") {
-      input.append(element("option", "", "Choose a category"));
+      input.append(element("option", "", "Choose an answer"));
       input.options[0].value = "";
       for (const option of task.choices) input.append(element("option", "", option));
+    } else if (task.kind === "gap") {
+      input.type = "text";
+      input.maxLength = 120;
+      input.autocomplete = "off";
     } else {
       input.rows = task.kind === "writing" ? 8 : 3;
       input.maxLength = 6000;
@@ -183,133 +192,290 @@
       row.append(counter);
       countWords();
     }
+    const feedback = element("p", "feedback");
+    if (task.checkable) {
+      feedback.setAttribute("aria-live", "polite");
+      row.append(feedback);
+    }
     input.addEventListener(task.kind === "choice" ? "change" : "input", () => {
       answers[task.id] = input.value;
       countWords();
-      onSave();
+      feedback.textContent = "";
+      onSave(task.checkable);
     });
-    return row;
+    return { row, feedback };
   }
 
-  function quizPanel(questions, lessonId, answers, save) {
+  function sortField(task, answers, onSave) {
+    const row = element("section", "task");
+    row.append(element("h3", "", task.label), element("p", "task-copy", task.prompt));
+    const placements = answers[task.id] || (answers[task.id] = {});
+    const zones = element("div", "sort-zones");
+    const groups = new Map();
+    const feedback = element("p", "feedback");
+    feedback.setAttribute("aria-live", "polite");
+    let selected;
+    let marks = new Map();
+
+    function move(cardId, category) {
+      if (!task.cards.some(({ id }) => id === cardId)) return;
+      if (category) placements[cardId] = category;
+      else delete placements[cardId];
+      selected = undefined;
+      marks = new Map();
+      feedback.textContent = "";
+      redraw(cardId);
+      onSave(true);
+    }
+
+    function createZone(category) {
+      const zone = element("div", category ? "sort-zone" : "sort-zone sort-bank");
+      const target = button(category || "Card bank", "sort-target", () => selected && move(selected, category));
+      const cards = element("div", "card-list");
+      zone.append(target, cards);
+      zone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        zone.classList.add("is-over");
+      });
+      zone.addEventListener("dragleave", (event) => {
+        if (!zone.contains(event.relatedTarget)) zone.classList.remove("is-over");
+      });
+      zone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        zone.classList.remove("is-over");
+        move(event.dataTransfer.getData("text/plain"), category);
+      });
+      groups.set(category, cards);
+      return zone;
+    }
+
+    function redraw(focusId) {
+      for (const list of groups.values()) list.replaceChildren();
+      for (const { id, text } of task.cards) {
+        const mark = marks.get(id);
+        const className = mark === undefined ? "sort-card" : "sort-card " + (mark ? "is-correct" : "is-incorrect");
+        const card = button(text, className, () => {
+          selected = selected === id ? undefined : id;
+          redraw(id);
+        });
+        card.draggable = true;
+        card.setAttribute("aria-pressed", String(id === selected));
+        if (mark !== undefined) card.setAttribute("aria-label", text + (mark ? " Correct category." : " Try another category."));
+        card.addEventListener("dragstart", (event) => event.dataTransfer.setData("text/plain", id));
+        (groups.get(placements[id]) || groups.get("")).append(card);
+        if (id === focusId) card.focus();
+      }
+    }
+
+    row.append(createZone(""));
+    for (const category of task.categories) zones.append(createZone(category));
+    row.append(zones, feedback);
+    redraw();
+    return {
+      row,
+      grade(result) {
+        marks = new Map(result.cards.map(({ id, correct }) => [id, correct]));
+        const count = result.cards.filter(({ correct }) => correct).length;
+        feedback.textContent = count + " of " + result.cards.length + " cards correct.";
+        redraw();
+      }
+    };
+  }
+
+  function passagePanel(part) {
+    if (!part.passage?.length && !part.glossary?.length) return null;
     const panel = element("section", "panel");
-    const feedback = [];
-    questions.forEach((item, index) => {
-      const task = element("div", "task");
+    if (part.glossary?.length) {
+      const details = element("details");
+      const glossary = element("ul", "glossary");
+      for (const { word, meaning } of part.glossary) {
+        const row = element("li");
+        row.append(element("strong", "", word), document.createTextNode(" — " + meaning));
+        glossary.append(row);
+      }
+      details.append(element("summary", "", "Words in context"), glossary);
+      panel.append(details);
+    }
+    if (part.passage?.length) {
+      const details = element("details");
+      const passage = element("div", "passage");
+      for (const paragraph of part.passage) passage.append(element("p", "", paragraph));
+      details.append(element("summary", "", "Read the passage"), passage);
+      panel.append(details);
+    }
+    return panel;
+  }
+
+  function readingPanel(questions, answers, save) {
+    const panel = element("section", "panel");
+    const feedback = questions.map((item, index) => {
+      const field = element("div", "task");
       const choices = element("fieldset", "options");
-      choices.append(element("legend", "", (index + 1) + ". " + item.question));
+      choices.append(element("legend", "", item.question));
       item.options.forEach((option, optionIndex) => {
         const label = element("label", "option");
         const choice = element("input");
         choice.type = "radio";
         choice.name = "question-" + index;
-        choice.checked = String(answers["q" + index]) === String(optionIndex);
+        choice.checked = answers["q" + index] === optionIndex;
         choice.addEventListener("change", () => {
           answers["q" + index] = optionIndex;
-          answers.completed = false;
-          feedback[index].textContent = "";
-          save();
+          result.textContent = "";
+          save(true);
         });
         label.append(choice, element("span", "", option));
         choices.append(label);
       });
-      feedback[index] = element("p", "feedback");
-      feedback[index].setAttribute("aria-live", "polite");
-      task.append(choices, feedback[index]);
-      panel.append(task);
+      const result = element("p", "feedback");
+      result.setAttribute("aria-live", "polite");
+      field.append(choices, result);
+      panel.append(field);
+      return result;
     });
+    panel.prepend(element("h2", "", "Reading checks"));
+    return { panel, feedback };
+  }
 
-    const status = element("p", "status");
-    status.setAttribute("role", "status");
-    const check = button("Проверить ответы", "primary", async () => {
-      const selected = questions.map((_, index) => answers["q" + index]);
-      if (selected.some((choice) => !Number.isInteger(choice))) {
-        status.textContent = "Выберите ответ на каждый вопрос.";
-        return;
-      }
-      check.disabled = true;
-      status.textContent = "Проверяем…";
-      try {
-        const { results } = await request("check", { lessonId, answers: selected });
-        if (selected.some((choice, index) => choice !== answers["q" + index])) {
-          status.textContent = "Ответы изменились. Проверьте их ещё раз.";
-          return;
-        }
-        results.forEach((result, index) => {
-          feedback[index].classList.toggle("correct", result.correct);
-          feedback[index].textContent = (result.correct ? "Correct. " : "Try again. ") + result.explanation;
-        });
-        answers.completed = true;
-        save();
-        status.textContent = results.filter((result) => result.correct).length + " из " + results.length + " верно.";
-      } catch (error) { status.textContent = error.message; }
-      finally { check.disabled = false; }
-    });
-    const actions = element("div", "actions");
-    actions.append(check, status);
-    panel.append(actions);
-    return panel;
+  function textFeedback(node, { correct, explanation }) {
+    node.classList.toggle("correct", correct);
+    node.textContent = (correct ? "Correct. " : "Try again. ") + explanation;
   }
 
   async function copyAnswers(chapter, part, answers, status) {
-    const rows = part.tasks.filter((task) => answers[task.id]?.trim());
+    const rows = part.tasks.filter((task) => {
+      const answer = answers[task.id];
+      return typeof answer === "string" ? answer.trim() : answer && Object.keys(answer).length;
+    });
     if (!rows.length) {
-      status.textContent = "Сначала заполните хотя бы один ответ.";
+      status.textContent = "Write an answer before copying.";
       return;
     }
-    const text = [chapter.title, part.title, ...rows.map((task) => task.label + "\n" + answers[task.id])].join("\n\n");
+    const text = [chapter.title, part.title, ...rows.map((task) => {
+      const answer = task.kind === "sort"
+        ? task.cards.filter(({ id }) => answers[task.id][id])
+          .map(({ id, text }) => text + " — " + answers[task.id][id]).join("\n")
+        : answers[task.id];
+      return task.label + "\n" + answer;
+    })].join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = "Ответы скопированы.";
+      status.textContent = "Answers copied.";
     } catch {
       const fallback = status.nextElementSibling?.classList.contains("copy-fallback")
         ? status.nextElementSibling : element("textarea", "copy-fallback");
       fallback.readOnly = true;
       fallback.value = text;
-      fallback.setAttribute("aria-label", "Текст для копирования");
-      status.textContent = "Выделите и скопируйте ответы из поля ниже.";
+      fallback.setAttribute("aria-label", "Copyable answers");
+      status.textContent = "Select and copy the answers from the field below.";
       status.after(fallback);
       fallback.focus();
       fallback.select();
     }
   }
 
-  function renderPart(chapter, part, lessonId, partIndex, questions) {
+  function chapterNavigation(chapter, index) {
+    const details = element("details", "sidebar");
+    details.open = matchMedia("(min-width: 701px)").matches;
+    const nav = element("nav", "sidebar-nav");
+    nav.setAttribute("aria-label", "Chapter sections");
+    chapter.parts.forEach((item, itemIndex) => {
+      const link = button(item.title, "sidebar-link", () => go(chapter.id, item.lessonId, item.id));
+      if (index === itemIndex) link.setAttribute("aria-current", "page");
+      nav.append(link);
+    });
+    details.append(element("summary", "", "Chapter sections"), nav);
+    return details;
+  }
+
+  function renderPart(chapter, part, lessonId, partIndex, allQuestions) {
     const heading = element("header", "page-head");
-    const title = element("h1", "", part.title);
-    title.lang = "en";
-    heading.append(element("p", "tile-label", chapterLabel(chapter) + " · Часть " + (partIndex + 1)), title);
-    if (part.intro) {
-      const intro = element("p", "intro", part.intro);
-      intro.lang = "en";
-      heading.append(intro);
-    }
-    main.replaceChildren(button("К частям главы", "back", () => go(chapter.id)), heading);
+    heading.append(element("p", "muted", catalog.book.author + " · " + chapterLabel(chapter) + " · " + chapter.title),
+      element("h1", "", part.title));
+    if (part.intro) heading.append(element("p", "intro", part.intro));
+
+    const work = element("div");
+    const layout = element("div", "lesson-layout");
+    layout.append(chapterNavigation(chapter, partIndex), work);
+    main.replaceChildren(button("Chapter overview", "back", () => go(chapter.id)), heading, layout);
+    const context = passagePanel(part);
+    if (context) work.append(context);
 
     const model = draft(lessonId, part.id);
-    if (part.tasks?.length) {
-      const panel = element("section", "panel");
-      panel.lang = "en";
-      const status = element("p", "status", "Черновик сохраняется на этом устройстве.");
-      status.setAttribute("role", "status");
-      const onSave = () => {
-        model.answers.completed = part.tasks.filter((task) => !task.optional)
+    const questions = part.quiz === true ? allQuestions : (part.quiz || []).map((index) => allQuestions[index]).filter(Boolean);
+    const tasks = part.tasks || [];
+    const exercises = tasks.filter(({ checkable }) => checkable);
+    const hasChecks = questions.length > 0 || exercises.length > 0;
+    const status = element("p", "status", "Drafts are saved on this device.");
+    status.setAttribute("role", "status");
+    const onSave = (checkedField) => {
+      if (checkedField) model.answers.checked = false;
+      model.answers.completed = (!hasChecks || model.answers.checked === true) &&
+        tasks.filter((task) => !task.optional && !task.checkable)
           .every((task) => Boolean(model.answers[task.id]?.trim()));
-        status.textContent = model.save() ? "Черновик сохранён на этом устройстве." : "Черновик доступен, пока открыта страница.";
-      };
-      for (const task of part.tasks) panel.append(taskField(task, model.answers, onSave));
-      const actions = element("div", "actions");
-      actions.append(button("Скопировать ответы", "secondary", () => copyAnswers(chapter, part, model.answers, status)));
-      main.append(panel, actions, status);
-    }
-    if (part.quiz && questions.length) main.append(quizPanel(questions, lessonId, model.answers, model.save));
+      status.textContent = model.save() ? "Draft saved on this device." : "Draft saved for this visit only.";
+    };
 
-    const next = chapter.parts[partIndex + 1];
-    if (next) {
-      const actions = element("div", "actions");
-      actions.append(button("Следующая часть", "secondary", () => go(chapter.id, next.lessonId, next.id)));
-      main.append(actions);
+    const reading = questions.length ? readingPanel(questions, model.answers, onSave) : null;
+    if (reading) work.append(reading.panel);
+    const fields = new Map();
+    if (tasks.length) {
+      const panel = element("section", "panel");
+      panel.append(element("h2", "", exercises.length ? "Activities" : "Your response"));
+      for (const task of tasks) {
+        const field = task.kind === "sort" ? sortField(task, model.answers, onSave) : taskField(task, model.answers, onSave);
+        fields.set(task.id, field);
+        panel.append(field.row);
+      }
+      work.append(panel);
     }
+
+    const actions = element("div", "actions");
+    const gradeStatus = element("p", "status");
+    gradeStatus.setAttribute("role", "status");
+    if (hasChecks) {
+      const collect = () => ({
+        partId: part.id, lessonId,
+        readingAnswers: questions.map((_, index) => model.answers["q" + index]),
+        exerciseAnswers: Object.fromEntries(exercises.map(({ id }) => [id, model.answers[id]]))
+      });
+      const check = button("Check answers", "primary", async () => {
+        const input = collect();
+        if (input.readingAnswers.some((answer) => !Number.isInteger(answer)) ||
+            exercises.some(({ kind, id, cards }) => kind === "sort"
+              ? cards.some((card) => !input.exerciseAnswers[id]?.[card.id])
+              : !input.exerciseAnswers[id]?.trim())) {
+          gradeStatus.textContent = "Answer each reading check and complete each marked activity before checking.";
+          return;
+        }
+        const snapshot = JSON.stringify(input);
+        check.disabled = true;
+        gradeStatus.textContent = "Checking…";
+        try {
+          const results = await request("check-part", input);
+          if (snapshot !== JSON.stringify(collect())) {
+            gradeStatus.textContent = "Your answers changed. Check them again.";
+            return;
+          }
+          results.reading.forEach((result, index) => textFeedback(reading.feedback[index], result));
+          for (const result of results.exercises) {
+            const field = fields.get(result.id);
+            if (field.grade) field.grade(result);
+            else textFeedback(field.feedback, result);
+          }
+          const items = [...results.reading, ...results.exercises.flatMap((result) => result.cards || [result])];
+          gradeStatus.textContent = items.filter((result) => result.correct).length + " of " + items.length + " correct.";
+          model.answers.checked = true;
+          onSave(false);
+        } catch (error) { gradeStatus.textContent = error.message; }
+        finally { check.disabled = false; }
+      });
+      actions.append(check);
+    }
+
+    if (tasks.length) actions.append(button("Copy answers", "secondary", () => copyAnswers(chapter, part, model.answers, status)));
+    const next = chapter.parts[partIndex + 1];
+    if (next) actions.append(button("Next section", "secondary", () => go(chapter.id, next.lessonId, next.id)));
+    work.append(actions, gradeStatus, status);
   }
 
   async function render() {
@@ -323,7 +489,7 @@
     } else if (partIndex < 0) {
       renderChapter(chapter);
     } else {
-      showNotice("Загружаем задание…");
+      showNotice("Loading the activity…");
       main.setAttribute("aria-busy", "true");
       const { lessonId, id } = chapter.parts[partIndex];
       try {
@@ -331,12 +497,12 @@
         if (renderId !== view) return;
         const lesson = lessons.get(lessonId);
         const section = lesson.parts.find((part) => part.id === id);
-        if (!section) throw new Error("Эта часть пока недоступна.");
+        if (!section) throw new Error("This section is temporarily unavailable.");
         renderPart(chapter, section, lessonId, partIndex, lesson.questions);
       } catch (error) {
         if (renderId === view) {
           showNotice(error.message);
-          main.prepend(button("К частям главы", "back", () => go(chapter.id)));
+          main.prepend(button("Chapter overview", "back", () => go(chapter.id)));
         }
       }
     }
@@ -349,7 +515,7 @@
   async function start() {
     telegram?.ready();
     if (!telegram?.initData || !assignment) {
-      showNotice("Откройте оглавление через персональную ссылку в Telegram.");
+      showNotice("Open the chapter library from your personal link in Telegram.");
       return;
     }
     home.addEventListener("click", () => go());
@@ -357,8 +523,8 @@
     window.addEventListener("popstate", () => catalog && render());
     try {
       catalog = await request("catalog");
-      brand.textContent = catalog.book.title;
-      document.title = catalog.book.title + " · Домашние работы";
+      brand.textContent = catalog.book.title + " Literature Lab";
+      document.title = catalog.book.title + " Literature Lab";
       await render();
     } catch (error) { showNotice(error.message); }
   }

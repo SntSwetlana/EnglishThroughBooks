@@ -33,18 +33,67 @@ function studentLesson(lesson) {
     id: "reading", title: "Reading and homework", intro: lesson.text, tasks: [], quiz: questions.length > 0
   }];
 
-  return { title: lesson.title, parts, questions };
+  return {
+    title: lesson.title,
+    parts: parts.map((part) => ({
+      ...part,
+      tasks: (part.tasks || []).map(({ solution, explanation, ...task }) => ({ ...task, checkable: solution !== undefined }))
+    })),
+    questions
+  };
 }
 
-function grade(lesson, answers) {
-  const questions = lesson.questions || [];
-  if (!Array.isArray(answers) || !questions.length || answers.length !== questions.length) return null;
-  if (answers.some((choice, index) => !Number.isInteger(choice) ||
-      choice < 0 || choice >= questions[index].options.length)) return null;
+function gradeReading(questions, answers) {
+  if (!Array.isArray(answers) || answers.length !== questions.length ||
+      answers.some((choice, index) => !Number.isInteger(choice) ||
+        choice < 0 || choice >= questions[index].options.length)) return null;
 
   return questions.map(({ answer, explanation }, index) => ({
     correct: answers[index] === answer, explanation
   }));
+}
+
+function selectedQuestions(lesson, part) {
+  const questions = lesson.questions || [];
+  if (part.quiz === true) return questions;
+  return (part.quiz || []).map((index) => questions[index]).filter(Boolean);
+}
+
+function normalizeAnswer(value) {
+  return typeof value === "string"
+    ? value.normalize("NFKC").trim().toLowerCase().replace(/[.!?,;:]+$/, "").trim()
+    : "";
+}
+
+function gradeExercise(task, answer) {
+  if (task.kind === "sort") {
+    const cards = task.cards.map(({ id }) => ({
+      id, correct: typeof answer?.[id] === "string" && answer[id] === task.solution[id],
+      entered: Boolean(answer?.[id])
+    }));
+    if (cards.some((card) => !card.entered)) return null;
+    return { id: task.id, cards: cards.map(({ id, correct }) => ({ id, correct })) };
+  }
+
+  const value = normalizeAnswer(answer);
+  if (!value) return null;
+  const expected = Array.isArray(task.solution) ? task.solution : [task.solution];
+  const correct = expected.some((solution) => normalizeAnswer(solution) === value);
+  const explanation = task.explanation || (correct ? "That category fits." : "Try a different category.");
+  return { id: task.id, correct, explanation };
+}
+
+function gradePart(lesson, partId, readingAnswers, exerciseAnswers) {
+  const part = lesson.web?.parts.find(({ id }) => id === partId) ||
+    (!lesson.web && partId === "reading" ? { quiz: true, tasks: [] } : null);
+  if (!part) return null;
+  const questions = selectedQuestions(lesson, part);
+  const reading = gradeReading(questions, readingAnswers);
+  if (!reading) return null;
+  const exercises = (part.tasks || []).filter(({ solution }) => solution !== undefined)
+    .map((task) => gradeExercise(task, exerciseAnswers?.[task.id]));
+  if (exercises.some((result) => result === null)) return null;
+  return { reading, exercises };
 }
 
 module.exports = async function homework(req, res) {
@@ -52,7 +101,7 @@ module.exports = async function homework(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
-  const { initData, assignment, action, lessonId, answers } = req.body || {};
+  const { initData, assignment, action, lessonId, partId, answers, readingAnswers, exerciseAnswers } = req.body || {};
   const userId = telegramUserId(initData);
   if (!userId) return res.status(401).json({ error: "telegram" });
   const bookId = assignedBook(assignment, userId);
@@ -67,7 +116,7 @@ module.exports = async function homework(req, res) {
     }
   }
 
-  if ((action !== "lesson" && action !== "check") ||
+  if ((!["lesson", "check", "check-part"].includes(action)) ||
       typeof lessonId !== "string" || !LESSON_ID_PATTERN.test(lessonId)) {
     return res.status(400).json({ error: "request" });
   }
@@ -76,7 +125,12 @@ module.exports = async function homework(req, res) {
     const lesson = await getPrivateLesson(bookId, lessonId);
     if (action === "lesson") return res.status(200).json(studentLesson(lesson));
 
-    const results = grade(lesson, answers);
+    if (action === "check-part") {
+      const results = gradePart(lesson, partId, readingAnswers, exerciseAnswers);
+      return results ? res.status(200).json(results) : res.status(400).json({ error: "answers" });
+    }
+
+    const results = gradeReading(lesson.questions || [], answers);
     if (!results) return res.status(400).json({ error: "answers" });
     return res.status(200).json({ results });
   } catch {
