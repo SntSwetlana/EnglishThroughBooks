@@ -17,7 +17,7 @@
 
   function dateLabel(value) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(undefined, {
+    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("en-GB", {
       dateStyle: "medium", timeStyle: "short"
     }).format(date);
   }
