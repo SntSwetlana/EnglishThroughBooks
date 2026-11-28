@@ -34,7 +34,7 @@ function isLinkAdmin(userId) {
   return String(userId) === process.env.LESSON_LINK_ADMIN_ID?.trim();
 }
 
-function telegramUserId(initData) {
+function telegramUser(initData) {
   const token = process.env.BOT_TOKEN;
   if (!token || typeof initData !== "string" || initData.length > 12_000) return null;
 
@@ -55,14 +55,21 @@ function telegramUserId(initData) {
   if (!constantTimeMatch(expected, hash)) return null;
 
   try {
-    const { id, is_bot } = JSON.parse(fields.get("user"));
-    return Number.isSafeInteger(id) && id > 0 && !is_bot ? id : null;
+    const { id, is_bot, first_name, last_name } = JSON.parse(fields.get("user"));
+    if (!Number.isSafeInteger(id) || id <= 0 || is_bot) return null;
+    const name = [first_name, last_name].filter((value) => typeof value === "string")
+      .join(" ").replace(/\s+/g, " ").trim().slice(0, 120);
+    return { id, name: name || "Student" };
   } catch {
     return null;
   }
 }
 
+function telegramUserId(initData) {
+  return telegramUser(initData)?.id ?? null;
+}
+
 module.exports = {
   BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment,
-  assignedBook, isLinkAdmin, telegramUserId
+  assignedBook, isLinkAdmin, telegramUser, telegramUserId
 };

@@ -1,5 +1,6 @@
-const { assignedBook, telegramUserId } = require("../lib/book-access");
+const { assignedBook, telegramUser } = require("../lib/book-access");
 const { getPrivateBook, getHomeworkIndex, getPrivateLesson, LESSON_ID_PATTERN } = require("../lib/library");
+const { submitHomework, retryHomework } = require("../lib/homework-submissions");
 
 function chapterInfo(entry) {
   const fallbackNumber = Number(/^chapter(\d+)/i.exec(entry.id)?.[1]) || null;
@@ -109,16 +110,119 @@ function gradePart(lesson, partId, readingAnswers, exerciseAnswers) {
   return { reading, exercises };
 }
 
+function nonnegativeCount(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, 1_000_000) : 0;
+}
+
+function submittedText(value) {
+  return typeof value === "string" ? value.trim().slice(0, 6000) : "";
+}
+
+function partWork(meta, lesson, supplied) {
+  const part = lesson.web?.parts.find(({ id }) => id === meta.id) ||
+    { title: meta.title, tasks: [], quiz: true };
+  const answers = supplied?.values || {};
+  const rows = [];
+  const score = { correct: 0, incorrect: 0, unanswered: 0, checks: nonnegativeCount(supplied?.checks) };
+
+  function addAnswer(label, answer, correct) {
+    const status = correct === null ? "" : !answer ? "unanswered" : correct ? "correct" : "incorrect";
+    if (status) score[status]++;
+    rows.push({ label, answer, status });
+  }
+
+  selectedQuestions(lesson, part).forEach((question, index) => {
+    const choice = answers["q" + index];
+    const selected = Number.isInteger(choice) ? question.options[choice] : null;
+    addAnswer(question.question, selected || "", choice === question.answer);
+  });
+  for (const task of responseTasks(part)) {
+    const value = Object.hasOwn(answers, task.id) ? answers[task.id] : undefined;
+    if (task.kind === "sort") {
+      for (const card of task.cards) {
+        const category = value && Object.hasOwn(value, card.id) ? submittedText(value[card.id]) : "";
+        const selected = task.categories.includes(category) ? category : "";
+        addAnswer(task.label + " — " + card.text, selected, selected === task.solution[card.id]);
+      }
+      continue;
+    }
+
+    const answer = submittedText(value);
+    const correct = task.solution === undefined ? null : Boolean(gradeExercise(task, answer)?.correct);
+    addAnswer(task.label, answer, correct);
+  }
+  return { title: part.title, score, rows };
+}
+
+function gameWork(game, vocabulary) {
+  const modes = [["learn", "Learn"], ["match", "Match"], ["blast", "Blast"]].map(([key, name]) => {
+    const correct = nonnegativeCount(game?.stats?.[key]?.correct);
+    const incorrect = nonnegativeCount(game?.stats?.[key]?.incorrect);
+    return { name, correct, incorrect, attempts: correct + incorrect };
+  });
+  const total = modes.reduce((sum, mode) => ({
+    correct: sum.correct + mode.correct, incorrect: sum.incorrect + mode.incorrect,
+    attempts: sum.attempts + mode.attempts
+  }), { correct: 0, incorrect: 0, attempts: 0 });
+  const known = new Set(Array.isArray(game?.known) ? game.known : []);
+  return { modes, total, known: vocabulary.filter(({ id }) => known.has(id)).length };
+}
+
+async function submission(bookId, student, body, res) {
+  const { action, chapterId, parts: supplied, game, workId } = body;
+  if (typeof chapterId !== "string" || !LESSON_ID_PATTERN.test(chapterId)) {
+    return res.status(400).json({ error: "request" });
+  }
+
+  const scope = { bookId, chapterId, userId: student.id };
+  if (action === "retry-submission") {
+    const last = await retryHomework(scope, workId);
+    return last ? res.status(200).json(last) : res.status(404).json({ error: "submission" });
+  }
+
+  if (!Array.isArray(supplied) || supplied.length > 100 || JSON.stringify(body).length > 300_000) {
+    return res.status(400).json({ error: "request" });
+  }
+  const { entries } = await getHomeworkIndex(bookId);
+  const catalog = makeCatalog(bookId, entries);
+  const chapter = catalog.chapters.find(({ id }) => id === chapterId);
+  if (!chapter) return res.status(404).json({ error: "chapter" });
+
+  const lessonIds = [...new Set(chapter.parts.map(({ lessonId }) => lessonId))];
+  const lessons = new Map(await Promise.all(lessonIds.map(async (id) => [id, await getPrivateLesson(bookId, id)])));
+  const parts = chapter.parts.map((part) => partWork(part, lessons.get(part.lessonId),
+    supplied.find((candidate) => candidate?.lessonId === part.lessonId && candidate?.partId === part.id)));
+  const gameResult = gameWork(game, lessons.get(chapter.gameLesson)?.web?.vocabulary || []);
+  if (!parts.some(({ rows }) => rows.some(({ answer }) => answer)) && !gameResult.total.attempts && !gameResult.known) {
+    return res.status(400).json({ error: "empty-work" });
+  }
+
+  const result = await submitHomework(scope, {
+    student, chapterId, chapterTitle: chapter.title, bookTitle: catalog.book.title,
+    parts, game: gameResult
+  });
+  return res.status(200).json(result);
+}
+
 module.exports = async function homework(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
   const { initData, assignment, action, lessonId, partId, answers, readingAnswers, exerciseAnswers } = req.body || {};
-  const userId = telegramUserId(initData);
-  if (!userId) return res.status(401).json({ error: "telegram" });
+  const student = telegramUser(initData);
+  if (!student) return res.status(401).json({ error: "telegram" });
+  const userId = student.id;
   const bookId = assignedBook(assignment, userId);
   if (!bookId) return res.status(403).json({ error: "assignment" });
+
+  if (action === "submit" || action === "retry-submission") {
+    try {
+      return await submission(bookId, student, req.body, res);
+    } catch {
+      return res.status(503).json({ error: "submission-unavailable" });
+    }
+  }
 
   if (action === "catalog") {
     try {
