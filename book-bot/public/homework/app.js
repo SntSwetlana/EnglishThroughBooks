@@ -33,6 +33,12 @@
     });
     const payload = await response.json();
     if (!response.ok) {
+      if (payload.error === "empty-work") throw new Error("Add an answer or play a game before submitting.");
+      if (action === "submit" || action === "retry-submission") {
+        if (response.status === 401) throw new Error("Reopen the lesson from Telegram before submitting.");
+        if (response.status === 403) throw new Error("This link belongs to another Telegram account.");
+        throw new Error("Homework submission is temporarily unavailable. Try again shortly.");
+      }
       if (response.status === 400 && action === "check-part") throw new Error("Complete each item before checking.");
       if (response.status === 401) throw new Error("Reopen the chapter library from the bot chat.");
       if (response.status === 403) throw new Error("This link belongs to another Telegram account.");
@@ -69,7 +75,7 @@
 
   function telegramBack() {
     const active = locationView();
-    go(active.part || active.tab === "game" ? active.chapter : null);
+    go(active.part || active.tab ? active.chapter : null);
   }
 
   function tile(label, title, summary, detail, action) {
@@ -148,11 +154,10 @@
       ));
     });
     main.replaceChildren(button("Lesson library", "back", () => go()), heading, sections);
-    if (chapter.gameLesson) {
-      const actions = element("div", "actions");
-      actions.append(button("Game", "primary", () => go(chapter.id, null, null, "game")));
-      main.append(actions);
-    }
+    const actions = element("div", "actions");
+    if (chapter.gameLesson) actions.append(button("Game", "secondary", () => go(chapter.id, null, null, "game")));
+    actions.append(button("Submit homework", "primary", () => go(chapter.id, null, null, "submit")));
+    main.append(actions);
   }
 
   function wordCount(value) {
@@ -450,6 +455,82 @@
       chapterTabs(chapter, "game"), work);
     clearGame = window.mountVocabularyGame(work, lesson.vocabulary, draft(chapter.gameLesson, "word-game"),
       catalog.book.title + " · " + chapterLabel(chapter));
+    const actions = element("div", "actions");
+    actions.append(button("Submit homework", "primary", () => go(chapter.id, null, null, "submit")));
+    work.append(actions);
+  }
+
+  function scoreLine(score, attempts) {
+    if (!score) return "No checks recorded.";
+    return "Last check: " + score.correct + " correct · " + score.incorrect + " incorrect · " +
+      attempts + (attempts === 1 ? " attempt" : " attempts");
+  }
+
+  function showSubmission(chapter) {
+    const heading = element("header", "page-head");
+    heading.append(element("p", "muted", chapterLabel(chapter) + " · " + chapter.title),
+      element("h1", "", "Your work"));
+    const work = element("section", "panel");
+    work.append(element("h2", "", "Homework and results"));
+    const models = chapter.parts.map((part) => ({ ...part, model: draft(part.lessonId, part.id) }));
+    for (const { title, model } of models) {
+      work.append(element("h3", "work-heading", title),
+        element("p", "muted", scoreLine(model.answers.lastCheck, model.answers.checkAttempts || 0)));
+    }
+    const game = chapter.gameLesson ? draft(chapter.gameLesson, "word-game").answers : {};
+    if (chapter.gameLesson) {
+      work.append(element("h3", "work-heading", "Lexi Orbit"), window.gameResultsTable(game.stats));
+    }
+
+    const submission = draft(chapter.id, "homework-receipt");
+    const actions = element("div", "actions");
+    const report = element("div", "receipt-results");
+    const status = element("p", "status");
+    status.setAttribute("role", "status");
+    const submit = button("Submit to teacher", "primary", () => send("submit"));
+    const retry = button("Retry delivery", "secondary", () => send("retry-submission"));
+    actions.append(submit, retry);
+    work.append(actions, status, report);
+
+    function displayReceipt(value) {
+      retry.hidden = value?.delivery !== "pending";
+      report.replaceChildren();
+      if (!value) {
+        status.textContent = "Your current answers and game results will be sent to your teacher.";
+        return;
+      }
+      status.textContent = value.delivery === "delivered"
+        ? "Homework sent to your teacher. Work ID " + value.id.slice(0, 12) + "."
+        : "Homework saved. Delivery is pending. You can retry without creating a new copy.";
+      report.append(element("h3", "work-heading", "Submitted results"));
+      for (const { title, correct, incorrect, unanswered, checks } of value.parts) {
+        report.append(element("p", "muted", title + " · " + correct + " correct · " + incorrect +
+          " incorrect · " + unanswered + " unanswered · " + checks + " checks"));
+      }
+    }
+
+    async function send(action) {
+      submit.disabled = true;
+      retry.disabled = true;
+      status.textContent = action === "submit" ? "Submitting homework…" : "Retrying delivery…";
+      try {
+        const payload = action === "submit" ? {
+          parts: models.map(({ lessonId, id, model }) => ({
+            lessonId, partId: id, values: model.answers, checks: model.answers.checkAttempts || 0
+          })),
+          game: { known: game.known, stats: game.stats }
+        } : { workId: submission.answers.latest?.id };
+        const latest = await request(action, { ...payload, chapterId: chapter.id });
+        submission.answers.latest = latest;
+        submission.save();
+        displayReceipt(latest);
+      } catch (error) { status.textContent = error.message; }
+      finally { submit.disabled = false; retry.disabled = false; }
+    }
+
+    displayReceipt(submission.answers.latest);
+    const back = button("Chapter overview", "back", () => go(chapter.id));
+    main.replaceChildren(back, heading, work);
   }
 
   function renderPart(chapter, part, lessonId, partIndex, allQuestions, vocabulary) {
@@ -511,6 +592,7 @@
 
     const actions = element("div", "actions");
     const gradeStatus = element("p", "status");
+    const counts = element("p", "status", hasChecks ? scoreLine(model.answers.lastCheck, model.answers.checkAttempts || 0) : "");
     gradeStatus.setAttribute("role", "status");
     if (hasChecks) {
       const collect = () => ({
@@ -532,6 +614,12 @@
         gradeStatus.textContent = "Checking…";
         try {
           const results = await request("check-part", input);
+          const items = [...results.reading, ...results.exercises.flatMap((result) => result.cards || [result])];
+          const correct = items.filter((result) => result.correct).length;
+          model.answers.checkAttempts = (model.answers.checkAttempts || 0) + 1;
+          model.answers.lastCheck = { correct, incorrect: items.length - correct };
+          counts.textContent = scoreLine(model.answers.lastCheck, model.answers.checkAttempts);
+          model.save();
           if (snapshot !== JSON.stringify(collect())) {
             gradeStatus.textContent = "Your answers changed. Check them again.";
             return;
@@ -542,8 +630,7 @@
             if (field.grade) field.grade(result);
             else textFeedback(field.feedback, result);
           }
-          const items = [...results.reading, ...results.exercises.flatMap((result) => result.cards || [result])];
-          gradeStatus.textContent = items.filter((result) => result.correct).length + " of " + items.length + " correct.";
+          gradeStatus.textContent = correct + " of " + items.length + " correct.";
           model.answers.checked = true;
           onSave(false);
         } catch (error) { gradeStatus.textContent = error.message; }
@@ -555,7 +642,8 @@
     if (tasks.length) actions.append(button("Copy answers", "secondary", () => copyAnswers(chapter, { ...part, tasks }, model.answers, status)));
     const next = chapter.parts[partIndex + 1];
     if (next) actions.append(button(chapter.gameLesson ? "Next part" : "Next section", "secondary", () => go(chapter.id, next.lessonId, next.id)));
-    work.append(actions, gradeStatus, status);
+    else actions.append(button("Submit homework", "secondary", () => go(chapter.id, null, null, "submit")));
+    work.append(actions, gradeStatus, counts, status);
   }
 
   async function render() {
@@ -569,6 +657,8 @@
     telegram.BackButton?.[chapter ? "show" : "hide"]();
     if (!chapter) {
       renderCatalog();
+    } else if (active.tab === "submit") {
+      showSubmission(chapter);
     } else if (partIndex < 0 && !playing) {
       renderChapter(chapter);
     } else {
