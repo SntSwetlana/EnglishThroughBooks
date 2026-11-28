@@ -19,12 +19,24 @@ function makeCatalog(bookId, entries) {
     const chapter = chapters.get(info.id) || { ...info, parts: [] };
     const parts = entry.web?.parts || [{ id: "reading", title: entry.title }];
     chapter.parts.push(...parts.map((part) => ({ ...part, lessonId: entry.id })));
+    if (entry.web?.hasVocabulary && !chapter.gameLesson) chapter.gameLesson = entry.id;
     chapters.set(info.id, chapter);
   }
   return {
     book: { id: bookId, title: book.title, author: book.authorName, subtitle: book.subtitle },
     chapters: Array.from(chapters.values()).sort((a, b) => (a.number || Infinity) - (b.number || Infinity))
   };
+}
+
+function studentTask({ solution, explanation, tasks, ...task }) {
+  return {
+    ...task, checkable: solution !== undefined,
+    ...(Array.isArray(tasks) ? { tasks: tasks.map(studentTask) } : {})
+  };
+}
+
+function responseTasks(part) {
+  return (part.tasks || []).flatMap((task) => task.kind === "exercise" ? task.tasks : [task]);
 }
 
 function studentLesson(lesson) {
@@ -37,9 +49,10 @@ function studentLesson(lesson) {
     title: lesson.title,
     parts: parts.map((part) => ({
       ...part,
-      tasks: (part.tasks || []).map(({ solution, explanation, ...task }) => ({ ...task, checkable: solution !== undefined }))
+      tasks: (part.tasks || []).map(studentTask)
     })),
-    questions
+    questions,
+    vocabulary: lesson.web?.vocabulary || []
   };
 }
 
@@ -90,7 +103,7 @@ function gradePart(lesson, partId, readingAnswers, exerciseAnswers) {
   const questions = selectedQuestions(lesson, part);
   const reading = gradeReading(questions, readingAnswers);
   if (!reading) return null;
-  const exercises = (part.tasks || []).filter(({ solution }) => solution !== undefined)
+  const exercises = responseTasks(part).filter(({ solution }) => solution !== undefined)
     .map((task) => gradeExercise(task, exerciseAnswers?.[task.id]));
   if (exercises.some((result) => result === null)) return null;
   return { reading, exercises };
