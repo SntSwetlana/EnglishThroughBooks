@@ -4,7 +4,7 @@ const path = require("path");
 const { createHmac, timingSafeEqual } = require("node:crypto");
 const { Readable } = require("node:stream");
 const {
-  BOOK_ID_PATTERN, LESSON_ID_PATTERN, getPrivateLesson, getPrivateAudio
+  LESSON_ID_PATTERN, getPrivateBook, getHomeworkIndex, getPrivateLesson, getPrivateAudio
 } = require("../lib/library");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
@@ -21,14 +21,15 @@ const BOOKS = {
 };
 
 const DEFAULT_BOOK_ID = "theHG";
-const LINK_PATTERN = /^l_([A-Za-z0-9]+)_([A-Za-z0-9_-]+)_([A-Za-z0-9_-]{16})$/;
-const LINK_PREFIX = "l_";
+const LINK_PATTERN = /^b_([A-Za-z0-9]{1,44})_([A-Za-z0-9_-]{16})$/;
+const LINK_PREFIX = "b_";
 const CALLBACK_PREFIX = "p:";
 const TELEGRAM_WEBHOOK_HEADER = "x-telegram-bot-api-secret-token";
-const LINK_UNAVAILABLE = "This lesson link is unavailable for your account.";
+const LINK_UNAVAILABLE = "This book link is unavailable for your account.";
+const HOMEWORK_PER_PAGE = 10;
 const PRIVATE_CHAT = "private";
 
-function lessonSignature(userId, purpose, value) {
+function personalSignature(userId, purpose, value) {
   return createHmac("sha256", process.env.BOT_TOKEN)
     .update(JSON.stringify(["book-bot", purpose, String(userId), value]))
     .digest()
@@ -43,11 +44,11 @@ function signatureMatches(expected, received) {
 }
 
 function lessonButton(ctx, label, callbackData) {
-  if (!ctx.state.assignedLesson) {
+  if (!ctx.state.personalBookAccess) {
     return Markup.button.callback(label, callbackData);
   }
 
-  const signature = lessonSignature(ctx.from.id, "button", callbackData);
+  const signature = personalSignature(ctx.from.id, "button", callbackData);
   return Markup.button.callback(label, `${CALLBACK_PREFIX}${callbackData}:${signature}`);
 }
 
@@ -65,7 +66,7 @@ async function getLessonsIndex(bookId = DEFAULT_BOOK_ID) {
 }
 
 async function getLesson(bookId = DEFAULT_BOOK_ID, id) {
-  if (!BOOK_ID_PATTERN.test(bookId || "") || !LESSON_ID_PATTERN.test(id || "")) {
+  if (!LESSON_ID_PATTERN.test(id || "")) {
     throw new Error("Invalid lesson reference");
   }
   if (!Object.hasOwn(BOOKS, bookId)) return getPrivateLesson(bookId, id);
@@ -175,9 +176,9 @@ function lessonKeyboard(ctx, bookId, lessonId) {
       lessonButton(ctx, "🟥 C2 Quizlet", `quizlet:${bookId}:${lessonId}:C2`)
     ],
     [lessonButton(ctx, "✅ Practice", `q:${bookId}:${lessonId}:0`)],
-    ...(ctx.state.assignedLesson
-      ? []
-      : [[Markup.button.callback("⬅️ Chapters", `book:${bookId}`)]])
+    [ctx.state.personalBookAccess
+      ? lessonButton(ctx, "⬅️ Homework", `homework:${bookId}:0`)
+      : Markup.button.callback("⬅️ Chapters", `book:${bookId}`)]
   ]);
 }
 
@@ -204,6 +205,26 @@ function sendLesson(ctx, bookId, lessonId, lesson) {
   });
 }
 
+async function showHomework(ctx, bookId, requestedPage, edit = false) {
+  const book = getPrivateBook(bookId);
+  const { entries } = await getHomeworkIndex(bookId);
+  const lastPage = Math.max(0, Math.ceil(entries.length / HOMEWORK_PER_PAGE) - 1);
+  const page = Math.min(requestedPage, lastPage);
+  const offset = page * HOMEWORK_PER_PAGE;
+  const rows = entries.slice(offset, offset + HOMEWORK_PER_PAGE).map(({ id, title }) => [
+    lessonButton(ctx, `📄 ${Array.from(title).slice(0, 72).join("")}`, `lesson:${bookId}:${id}`)
+  ]);
+  const navigation = [];
+  if (page > 0) navigation.push(lessonButton(ctx, "⬅️ Previous", `homework:${bookId}:${page - 1}`));
+  if (page < lastPage) navigation.push(lessonButton(ctx, "Next ➡️", `homework:${bookId}:${page + 1}`));
+  if (navigation.length) rows.push(navigation);
+
+  const message = `📚 <b>${escapeHtml(book.title)}</b>\n${escapeHtml(book.authorName)}\n\n` +
+    (entries.length ? "Homework" : "Homework will appear here when it is published.");
+  const options = { parse_mode: "HTML", reply_markup: Markup.inlineKeyboard(rows).reply_markup };
+  return edit ? ctx.editMessageText(message, options) : ctx.reply(message, options);
+}
+
 bot.start(async (ctx) => {
   const payload = ctx.startPayload;
 
@@ -213,21 +234,18 @@ bot.start(async (ctx) => {
       return ctx.reply(LINK_UNAVAILABLE);
     }
 
-    const [, bookId, lessonId, signature] = link;
-    const expected = lessonSignature(ctx.from.id, "link", `${bookId}:${lessonId}`);
-    if (!signatureMatches(expected, signature)) {
+    const [, bookId, signature] = link;
+    const expected = personalSignature(ctx.from.id, "book", bookId);
+    if (!getPrivateBook(bookId) || !signatureMatches(expected, signature)) {
       return ctx.reply(LINK_UNAVAILABLE);
     }
 
-    let lesson;
+    ctx.state.personalBookAccess = true;
     try {
-      lesson = await getLesson(bookId, lessonId);
+      return await showHomework(ctx, bookId, 0);
     } catch {
-      return ctx.reply(LINK_UNAVAILABLE);
+      return ctx.reply("Homework is temporarily unavailable.");
     }
-
-    ctx.state.assignedLesson = true;
-    return sendLesson(ctx, bookId, lessonId, lesson);
   }
 
   if (payload) {
@@ -254,46 +272,22 @@ bot.command("myid", (ctx) => {
   }
 });
 
-bot.command("lessonlink", async (ctx) => {
+bot.command("booklink", (ctx) => {
   const adminId = process.env.LESSON_LINK_ADMIN_ID?.trim();
-  if (ctx.chat.type !== PRIVATE_CHAT || String(ctx.from.id) !== adminId) {
-    return;
-  }
+  if (ctx.chat.type !== PRIVATE_CHAT || String(ctx.from.id) !== adminId) return;
 
   if (!process.env.TELEGRAM_WEBHOOK_SECRET) {
-    return ctx.reply("Personal lesson links require a verified Telegram webhook.");
+    return ctx.reply("Personal book links require a verified Telegram webhook.");
   }
 
-  const [studentId, bookId, lessonId, extra] = ctx.payload.trim().split(/\s+/);
-  if (extra || !/^[1-9]\d{0,15}$/.test(studentId) ||
-      !BOOK_ID_PATTERN.test(bookId || "") || !LESSON_ID_PATTERN.test(lessonId || "")) {
-    return ctx.reply("Usage: /lessonlink <Telegram ID> <book ID> <lesson ID>");
+  const [studentId, bookId, extra] = ctx.payload.trim().split(/\s+/);
+  if (extra || !/^[1-9]\d{0,15}$/.test(studentId) || !/^[A-Za-z0-9]{1,44}$/.test(bookId || "")) {
+    return ctx.reply("Usage: /booklink <Telegram ID> <book ID>");
   }
+  if (!getPrivateBook(bookId)) return ctx.reply("Book not found in the private library.");
 
-  let lesson;
-  try {
-    lesson = await getLesson(bookId, lessonId);
-  } catch {
-    return ctx.reply("Lesson not found.");
-  }
-
-  const signature = lessonSignature(studentId, "link", `${bookId}:${lessonId}`);
-  const payload = `${LINK_PREFIX}${bookId}_${lessonId}_${signature}`;
-  const questions = lesson.questions || [];
-  const longestAnswer = questions.reduce((length, question, index) => {
-    const data = `a:${bookId}:${lessonId}:${index}:${question.options.length - 1}`;
-    return Math.max(length, data.length);
-  }, 0);
-  const longestButton = Math.max(
-    longestAnswer,
-    `q:${bookId}:${lessonId}:${questions.length}`.length,
-    `quizlet:${bookId}:${lessonId}:C2`.length
-  );
-
-  if (payload.length > 64 || CALLBACK_PREFIX.length + longestButton + 1 + signature.length > 64) {
-    return ctx.reply("This lesson ID is too long for a personal Telegram link.");
-  }
-
+  const signature = personalSignature(studentId, "book", bookId);
+  const payload = `${LINK_PREFIX}${bookId}_${signature}`;
   return ctx.reply(`https://t.me/${ctx.botInfo.username}?start=${payload}`, {
     disable_web_page_preview: true
   });
@@ -308,7 +302,7 @@ bot.on("callback_query", async (ctx, next) => {
     const end = data.lastIndexOf(":");
     const action = data.slice(CALLBACK_PREFIX.length, end);
     const signature = data.slice(end + 1);
-    const expected = lessonSignature(ctx.from.id, "button", action);
+    const expected = personalSignature(ctx.from.id, "button", action);
 
     if (!process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat?.type !== PRIVATE_CHAT ||
         end < CALLBACK_PREFIX.length ||
@@ -316,7 +310,7 @@ bot.on("callback_query", async (ctx, next) => {
       return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
     }
 
-    ctx.state.assignedLesson = true;
+    ctx.state.personalBookAccess = true;
     callback.data = action;
     return next();
   }
@@ -327,6 +321,20 @@ bot.on("callback_query", async (ctx, next) => {
   }
 
   return next();
+});
+
+bot.action(/^homework:([^:]+):(\d+)$/, async (ctx) => {
+  const [, bookId, page] = ctx.match;
+  if (!ctx.state.personalBookAccess || !getPrivateBook(bookId)) {
+    return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
+  }
+
+  await ctx.answerCbQuery();
+  try {
+    return await showHomework(ctx, bookId, Number(page), true);
+  } catch {
+    return ctx.reply("Homework is temporarily unavailable.");
+  }
 });
 
 bot.action("books", async (ctx) => {
