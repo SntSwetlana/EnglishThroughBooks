@@ -1,6 +1,6 @@
-const { assignedBook, telegramUser } = require("../lib/book-access");
+const { assignedBook, isLinkAdmin, telegramUser } = require("../lib/book-access");
 const { getPrivateBook, getHomeworkIndex, getPrivateLesson, LESSON_ID_PATTERN } = require("../lib/library");
-const { submitHomework, retryHomework } = require("../lib/homework-submissions");
+const { submitHomework, retryHomework, listChapterHomework, getChapterHomework } = require("../lib/homework-submissions");
 
 function chapterInfo(entry) {
   const fallbackNumber = Number(/^chapter(\d+)/i.exec(entry.id)?.[1]) || null;
@@ -216,6 +216,23 @@ module.exports = async function homework(req, res) {
   const bookId = assignedBook(assignment, userId);
   if (!bookId) return res.status(403).json({ error: "assignment" });
 
+  if (action === "teacher-list" || action === "teacher-work") {
+    if (!isLinkAdmin(userId)) return res.status(403).json({ error: "teacher" });
+    const { chapterId, cursor, studentId, workId } = req.body;
+    if (typeof chapterId !== "string" || !LESSON_ID_PATTERN.test(chapterId) ||
+        (cursor !== undefined && cursor !== null && (typeof cursor !== "string" || cursor.length > 4096))) {
+      return res.status(400).json({ error: "request" });
+    }
+
+    try {
+      if (action === "teacher-list") return res.status(200).json(await listChapterHomework(bookId, chapterId, cursor));
+      const report = await getChapterHomework(bookId, chapterId, studentId, workId);
+      return report ? res.status(200).json(report) : res.status(404).json({ error: "submission" });
+    } catch {
+      return res.status(503).json({ error: "teacher-unavailable" });
+    }
+  }
+
   if (action === "submit" || action === "retry-submission") {
     try {
       return await submission(bookId, student, req.body, res);
@@ -227,7 +244,7 @@ module.exports = async function homework(req, res) {
   if (action === "catalog") {
     try {
       const { entries } = await getHomeworkIndex(bookId);
-      return res.status(200).json({ ...makeCatalog(bookId, entries), userId: String(userId) });
+      return res.status(200).json({ ...makeCatalog(bookId, entries), userId: String(userId), canReview: isLinkAdmin(userId) });
     } catch {
       return res.status(503).json({ error: "unavailable" });
     }

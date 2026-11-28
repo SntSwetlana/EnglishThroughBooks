@@ -33,6 +33,11 @@
     });
     const payload = await response.json();
     if (!response.ok) {
+      if (action === "teacher-list" || action === "teacher-work") {
+        if (response.status === 401 || response.status === 403) throw new Error("Open teacher reports from your Telegram teacher account.");
+        if (response.status === 404) throw new Error("This homework could not be found.");
+        throw new Error("Teacher reports are temporarily unavailable. Try again shortly.");
+      }
       if (payload.error === "empty-work") throw new Error("Add an answer or play a game before submitting.");
       if (action === "submit" || action === "retry-submission") {
         if (response.status === 401) throw new Error("Reopen the lesson from Telegram before submitting.");
@@ -58,14 +63,16 @@
       chapter: params.get("chapter"),
       lesson: params.get("lesson"),
       part: params.get("part"),
-      tab: params.get("tab")
+      tab: params.get("tab"),
+      student: params.get("student"),
+      work: params.get("work")
     };
   }
 
-  function go(chapter, lesson, part, tab) {
+  function go(chapter, lesson, part, tab, report = {}) {
     if (!catalog) return;
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ chapter, lesson, part, tab })) {
+    for (const [key, value] of Object.entries({ chapter, lesson, part, tab, student: report.student, work: report.work })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
@@ -75,7 +82,8 @@
 
   function telegramBack() {
     const active = locationView();
-    go(active.part || active.tab ? active.chapter : null);
+    if (active.tab === "teacher" && active.work) go(active.chapter, null, null, "teacher");
+    else go(active.part || active.tab ? active.chapter : null);
   }
 
   function tile(label, title, summary, detail, action) {
@@ -157,6 +165,7 @@
     const actions = element("div", "actions");
     if (chapter.gameLesson) actions.append(button("Game", "secondary", () => go(chapter.id, null, null, "game")));
     actions.append(button("Submit homework", "primary", () => go(chapter.id, null, null, "submit")));
+    if (catalog.canReview) actions.append(button("Teacher reports", "secondary", () => go(chapter.id, null, null, "teacher")));
     main.append(actions);
   }
 
@@ -466,6 +475,21 @@
       attempts + (attempts === 1 ? " attempt" : " attempts");
   }
 
+  function showTeacher(chapter, active) {
+    if (!catalog.canReview) {
+      showNotice("Open teacher reports from your Telegram teacher account.");
+      return;
+    }
+    const heading = element("header", "page-head");
+    heading.append(element("p", "muted", chapterLabel(chapter) + " · " + chapter.title),
+      element("h1", "", "Teacher reports"));
+    const entries = element("div");
+    main.replaceChildren(button("Chapter overview", "back", () => go(chapter.id)), heading, entries);
+    const openList = () => go(chapter.id, null, null, "teacher");
+    const openWork = (student, work) => go(chapter.id, null, null, "teacher", { student, work });
+    window.mountTeacherReview(entries, chapter, active, request, openWork, openList);
+  }
+
   function showSubmission(chapter) {
     const heading = element("header", "page-head");
     heading.append(element("p", "muted", chapterLabel(chapter) + " · " + chapter.title),
@@ -657,6 +681,8 @@
     telegram.BackButton?.[chapter ? "show" : "hide"]();
     if (!chapter) {
       renderCatalog();
+    } else if (active.tab === "teacher") {
+      showTeacher(chapter, active);
     } else if (active.tab === "submit") {
       showSubmission(chapter);
     } else if (partIndex < 0 && !playing) {

@@ -6,7 +6,7 @@ const {
   LESSON_ID_PATTERN, getPrivateBook, getHomeworkIndex, getPrivateLesson, getPrivateAudio
 } = require("../lib/library");
 const {
-  BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment, assignedBook, isLinkAdmin
+  HOMEWORK_URL, BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment, assignedBook, isLinkAdmin
 } = require("../lib/book-access");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
@@ -24,7 +24,6 @@ const BOOKS = {
 
 const DEFAULT_BOOK_ID = "theHG";
 const REVIEW_LINK_PATTERN = /^review_([A-Za-z0-9]{1,44})$/;
-const HOMEWORK_URL = "https://english-through-books.vercel.app/homework/";
 const CALLBACK_PREFIX = "p:";
 const TELEGRAM_WEBHOOK_HEADER = "x-telegram-bot-api-secret-token";
 const LINK_UNAVAILABLE = "This book link is unavailable for your account.";

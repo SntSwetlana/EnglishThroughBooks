@@ -143,3 +143,40 @@ button:disabled { cursor: wait; opacity: .65; }
 .work-heading { margin-block: .8rem .35rem; }
 .receipt-results { margin-top: .9rem; }
 @media (max-width: 450px) { .results-table th, .results-table td { padding-inline: .3rem; font-size: .9rem; } }
+
+.teacher-banner { background: #f6fbf6; border-color: #c4d5c8; }
+.teacher-banner .teacher-name { font-size: clamp(2rem, 5vw, 3.2rem); margin-block: .25rem; }
+.teacher-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-block: .85rem 0; }
+.teacher-score { min-width: 0; border-radius: 10px; background: #f3f5f1; padding: .6rem .75rem; }
+.teacher-score.correct { background: #e7f3e9; }
+.teacher-score.incorrect { background: #f8ece9; }
+.teacher-score strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.4; margin-top: .15rem; }
+.answer-mark { display: inline-flex; align-items: center; gap: .35rem; font: 700 .88rem/1.35 system-ui, sans-serif; color: #4e6459; }
+.answer-mark.correct { color: #205e49; }
+.answer-mark.incorrect { color: #8a3d38; }
+.mark-symbol { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #e1e7de; }
+.correct > .mark-symbol { background: #d5eade; }
+.incorrect > .mark-symbol { background: #f0d8d3; }
+.teacher-checks { margin-block: .65rem; }
+.teacher-answers { display: grid; gap: .7rem; }
+.teacher-answer { border: 1px solid var(--line); border-radius: 12px; background: #fbfcf7; padding: .85rem 1rem; }
+.teacher-answer-head { display: flex; justify-content: space-between; align-items: start; gap: .6rem; }
+.teacher-answer-head h3 { font: 700 1rem/1.45 system-ui, sans-serif; }
+.teacher-answer-head .answer-mark { flex: 0 0 auto; }
+.teacher-answer-text { margin-top: .35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.teacher-answer-empty { margin-top: .35rem; color: var(--muted); }
+.teacher-cards { display: grid; gap: .65rem; }
+.teacher-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 1.25fr) auto; align-items: center; gap: .8rem; border: 1px solid var(--line); border-radius: 12px; padding: .85rem; }
+.teacher-card .teacher-scores { margin: 0; }
+.teacher-game table { max-width: none; }
+@media (max-width: 720px) {
+  .teacher-card { grid-template-columns: minmax(0, 1fr); }
+  .teacher-card button { justify-self: start; }
+}
+@media (max-width: 440px) {
+  .teacher-scores { gap: .32rem; }
+  .teacher-score { padding: .5rem .45rem; }
+  .teacher-score .answer-mark { font-size: .78rem; gap: .15rem; }
+  .teacher-answer-head { flex-direction: column-reverse; gap: .3rem; }
+  .teacher-game .answer-mark { font-size: .72rem; gap: .15rem; }
+}
