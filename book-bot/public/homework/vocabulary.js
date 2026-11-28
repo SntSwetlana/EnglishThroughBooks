@@ -8,7 +8,7 @@
     return element;
   }
 
-  window.mountVocabularyGame = (container, vocabulary, model) => {
+  window.mountVocabularyGame = (container, vocabulary, model, deckTitle) => {
     if (!vocabulary?.length) {
       container.append(node("p", "No vocabulary is available for this chapter yet.", "notice"));
       return () => {};
@@ -54,7 +54,7 @@
       if (!ready) return;
       tellGame({
         type: "lexi-deck", revision: ++revision,
-        title: scope.value === "all" ? "Narnia · Chapter 1" : "Narnia · Part " + scope.value,
+        title: scope.value === "all" ? deckTitle : deckTitle + " · Part " + scope.value,
         pairs: words.map(({ word, meaning }) => [word, meaning]),
         known: words.flatMap(({ id }, index) => known.has(id) ? [index] : []),
         record: Number.isSafeInteger(model.answers.record) ? model.answers.record : 0,

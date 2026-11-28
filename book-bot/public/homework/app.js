@@ -448,7 +448,8 @@
     const work = element("div");
     main.replaceChildren(button("Chapter overview", "back", () => go(chapter.id)), title,
       chapterTabs(chapter, "game"), work);
-    clearGame = window.mountVocabularyGame(work, lesson.vocabulary, draft(chapter.gameLesson, "word-game"));
+    clearGame = window.mountVocabularyGame(work, lesson.vocabulary, draft(chapter.gameLesson, "word-game"),
+      catalog.book.title + " · " + chapterLabel(chapter));
   }
 
   function renderPart(chapter, part, lessonId, partIndex, allQuestions, vocabulary) {
