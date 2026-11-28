@@ -2,6 +2,10 @@ const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs/promises");
 const path = require("path");
 const { createHmac, timingSafeEqual } = require("node:crypto");
+const { Readable } = require("node:stream");
+const {
+  BOOK_ID_PATTERN, LESSON_ID_PATTERN, getPrivateLesson, getPrivateAudio
+} = require("../lib/library");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -13,16 +17,10 @@ const BOOKS = {
   HP1: {
     title: "Harry Potter and the Philosopher's Stone",
     lessonsDir: path.join(__dirname, "..", "data", "HarryPotter01", "001", "lessons")
-  },
-  Narnia: {
-    title: "The Chronicles of Narnia",
-    lessonsDir: path.join(__dirname, "..", "data", "Narnia", "lessons"),
-    assignedOnly: true
   }
 };
 
 const DEFAULT_BOOK_ID = "theHG";
-const LESSON_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 const LINK_PATTERN = /^l_([A-Za-z0-9]+)_([A-Za-z0-9_-]+)_([A-Za-z0-9_-]{16})$/;
 const LINK_PREFIX = "l_";
 const CALLBACK_PREFIX = "p:";
@@ -67,9 +65,10 @@ async function getLessonsIndex(bookId = DEFAULT_BOOK_ID) {
 }
 
 async function getLesson(bookId = DEFAULT_BOOK_ID, id) {
-  if (!Object.hasOwn(BOOKS, bookId) || !LESSON_ID_PATTERN.test(id || "")) {
+  if (!BOOK_ID_PATTERN.test(bookId || "") || !LESSON_ID_PATTERN.test(id || "")) {
     throw new Error("Invalid lesson reference");
   }
+  if (!Object.hasOwn(BOOKS, bookId)) return getPrivateLesson(bookId, id);
 
   return readJson(path.join(getLessonsDir(bookId), `${id}.json`));
 }
@@ -115,11 +114,9 @@ function getChapterTitle(lesson) {
 
 function booksMenu() {
   return Markup.inlineKeyboard(
-    Object.entries(BOOKS)
-      .filter(([, book]) => !book.assignedOnly)
-      .map(([bookId, book]) => [
-        Markup.button.callback(`📚 ${book.title}`, `book:${bookId}`)
-      ])
+    Object.entries(BOOKS).map(([bookId, book]) => [
+      Markup.button.callback(`📚 ${book.title}`, `book:${bookId}`)
+    ])
   );
 }
 
@@ -238,7 +235,7 @@ bot.start(async (ctx) => {
     const bookId = separator === -1 ? DEFAULT_BOOK_ID : payload.slice(0, separator) || DEFAULT_BOOK_ID;
     const lessonId = separator === -1 ? payload : payload.slice(separator + 1);
 
-    if (Object.hasOwn(BOOKS, bookId) && !BOOKS[bookId].assignedOnly) {
+    if (Object.hasOwn(BOOKS, bookId)) {
       try {
         const lesson = await getLesson(bookId, lessonId);
         return sendLesson(ctx, bookId, lessonId, lesson);
@@ -269,7 +266,7 @@ bot.command("lessonlink", async (ctx) => {
 
   const [studentId, bookId, lessonId, extra] = ctx.payload.trim().split(/\s+/);
   if (extra || !/^[1-9]\d{0,15}$/.test(studentId) ||
-      !Object.hasOwn(BOOKS, bookId) || !LESSON_ID_PATTERN.test(lessonId || "")) {
+      !BOOK_ID_PATTERN.test(bookId || "") || !LESSON_ID_PATTERN.test(lessonId || "")) {
     return ctx.reply("Usage: /lessonlink <Telegram ID> <book ID> <lesson ID>");
   }
 
@@ -325,7 +322,7 @@ bot.on("callback_query", async (ctx, next) => {
   }
 
   const [, bookId] = data.split(":", 2);
-  if (Object.hasOwn(BOOKS, bookId) && BOOKS[bookId].assignedOnly) {
+  if (bookId && !Object.hasOwn(BOOKS, bookId)) {
     return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
   }
 
@@ -442,6 +439,15 @@ bot.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
 
   try {
     const lesson = await getLesson(bookId, lessonId);
+
+    if (!Object.hasOwn(BOOKS, bookId)) {
+      if (!lesson.audio?.key) return ctx.reply("Audio not found.");
+      const audio = await getPrivateAudio(bookId, lessonId, lesson.audio.key);
+      return await ctx.replyWithAudio({
+        source: Readable.fromWeb(audio.stream),
+        filename: `${lessonId}.mp3`
+      }, { title: lesson.audio.title || lesson.title });
+    }
 
     if (!lesson.audio?.url) {
       return ctx.reply("Audio not found.");
