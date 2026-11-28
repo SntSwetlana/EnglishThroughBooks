@@ -168,6 +168,10 @@ function gameWork(game, vocabulary) {
   return { modes, total, known: vocabulary.filter(({ id }) => known.has(id)).length };
 }
 
+function studentReceipt({ id, savedAt, delivery }) {
+  return { id, savedAt, delivery };
+}
+
 async function submission(bookId, student, body, res) {
   const { action, chapterId, parts: supplied, game, workId } = body;
   if (typeof chapterId !== "string" || !LESSON_ID_PATTERN.test(chapterId)) {
@@ -177,7 +181,7 @@ async function submission(bookId, student, body, res) {
   const scope = { bookId, chapterId, userId: student.id };
   if (action === "retry-submission") {
     const last = await retryHomework(scope, workId);
-    return last ? res.status(200).json(last) : res.status(404).json({ error: "submission" });
+    return last ? res.status(200).json(studentReceipt(last)) : res.status(404).json({ error: "submission" });
   }
 
   if (!Array.isArray(supplied) || supplied.length > 100 || JSON.stringify(body).length > 300_000) {
@@ -201,7 +205,7 @@ async function submission(bookId, student, body, res) {
     student, chapterId, chapterTitle: chapter.title, bookTitle: catalog.book.title,
     parts, game: gameResult
   });
-  return res.status(200).json(result);
+  return res.status(200).json(studentReceipt(result));
 }
 
 module.exports = async function homework(req, res) {

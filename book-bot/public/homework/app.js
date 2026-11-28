@@ -469,12 +469,6 @@
     work.append(actions);
   }
 
-  function scoreLine(score, attempts) {
-    if (!score) return "No checks recorded.";
-    return "Last check: " + score.correct + " correct · " + score.incorrect + " incorrect · " +
-      attempts + (attempts === 1 ? " attempt" : " attempts");
-  }
-
   function showTeacher(chapter, active) {
     if (!catalog.canReview) {
       showNotice("Open teacher reports from your Telegram teacher account.");
@@ -495,42 +489,28 @@
     heading.append(element("p", "muted", chapterLabel(chapter) + " · " + chapter.title),
       element("h1", "", "Your work"));
     const work = element("section", "panel");
-    work.append(element("h2", "", "Homework and results"));
+    work.append(element("h2", "", "Send your homework"));
     const models = chapter.parts.map((part) => ({ ...part, model: draft(part.lessonId, part.id) }));
-    for (const { title, model } of models) {
-      work.append(element("h3", "work-heading", title),
-        element("p", "muted", scoreLine(model.answers.lastCheck, model.answers.checkAttempts || 0)));
-    }
     const game = chapter.gameLesson ? draft(chapter.gameLesson, "word-game").answers : {};
-    if (chapter.gameLesson) {
-      work.append(element("h3", "work-heading", "Lexi Orbit"), window.gameResultsTable(game.stats));
-    }
 
     const submission = draft(chapter.id, "homework-receipt");
     const actions = element("div", "actions");
-    const report = element("div", "receipt-results");
     const status = element("p", "status");
     status.setAttribute("role", "status");
     const submit = button("Submit to teacher", "primary", () => send("submit"));
     const retry = button("Retry delivery", "secondary", () => send("retry-submission"));
     actions.append(submit, retry);
-    work.append(actions, status, report);
+    work.append(actions, status);
 
     function displayReceipt(value) {
       retry.hidden = value?.delivery !== "pending";
-      report.replaceChildren();
       if (!value) {
-        status.textContent = "Your current answers and game results will be sent to your teacher.";
+        status.textContent = "Your homework will be sent to your teacher.";
         return;
       }
       status.textContent = value.delivery === "delivered"
         ? "Homework sent to your teacher. Work ID " + value.id.slice(0, 12) + "."
         : "Homework saved. Delivery is pending. You can retry without creating a new copy.";
-      report.append(element("h3", "work-heading", "Submitted results"));
-      for (const { title, correct, incorrect, unanswered, checks } of value.parts) {
-        report.append(element("p", "muted", title + " · " + correct + " correct · " + incorrect +
-          " incorrect · " + unanswered + " unanswered · " + checks + " checks"));
-      }
     }
 
     async function send(action) {
@@ -616,7 +596,6 @@
 
     const actions = element("div", "actions");
     const gradeStatus = element("p", "status");
-    const counts = element("p", "status", hasChecks ? scoreLine(model.answers.lastCheck, model.answers.checkAttempts || 0) : "");
     gradeStatus.setAttribute("role", "status");
     if (hasChecks) {
       const collect = () => ({
@@ -638,11 +617,7 @@
         gradeStatus.textContent = "Checking…";
         try {
           const results = await request("check-part", input);
-          const items = [...results.reading, ...results.exercises.flatMap((result) => result.cards || [result])];
-          const correct = items.filter((result) => result.correct).length;
           model.answers.checkAttempts = (model.answers.checkAttempts || 0) + 1;
-          model.answers.lastCheck = { correct, incorrect: items.length - correct };
-          counts.textContent = scoreLine(model.answers.lastCheck, model.answers.checkAttempts);
           model.save();
           if (snapshot !== JSON.stringify(collect())) {
             gradeStatus.textContent = "Your answers changed. Check them again.";
@@ -654,7 +629,7 @@
             if (field.grade) field.grade(result);
             else textFeedback(field.feedback, result);
           }
-          gradeStatus.textContent = correct + " of " + items.length + " correct.";
+          gradeStatus.textContent = "Answers checked.";
           model.answers.checked = true;
           onSave(false);
         } catch (error) { gradeStatus.textContent = error.message; }
@@ -667,7 +642,7 @@
     const next = chapter.parts[partIndex + 1];
     if (next) actions.append(button(chapter.gameLesson ? "Next part" : "Next section", "secondary", () => go(chapter.id, next.lessonId, next.id)));
     else actions.append(button("Submit homework", "secondary", () => go(chapter.id, null, null, "submit")));
-    work.append(actions, gradeStatus, counts, status);
+    work.append(actions, gradeStatus, status);
   }
 
   async function render() {

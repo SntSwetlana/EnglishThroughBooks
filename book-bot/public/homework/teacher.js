@@ -75,12 +75,48 @@
     return section;
   }
 
+  const modes = { learn: "Learn", match: "Match", blast: "Blast" };
+  function resultCount(value) { return Number.isSafeInteger(value) && value >= 0 ? value : 0; }
+
+  function gameResultsTable(stats = {}) {
+    const table = node("table", "", "results-table");
+    const header = node("tr");
+    for (const label of ["Mode", "Correct", "Incorrect", "Attempts"]) {
+      const column = node("th", label);
+      column.scope = "col";
+      header.append(column);
+    }
+    const head = node("thead");
+    head.append(header);
+    const body = node("tbody");
+    let totalCorrect = 0;
+    let totalIncorrect = 0;
+    function append(name, correct, incorrect) {
+      const row = node("tr");
+      const label = node("th", name);
+      label.scope = "row";
+      row.append(label, ...[correct, incorrect, correct + incorrect].map((value) => node("td", String(value))));
+      body.append(row);
+    }
+
+    for (const [key, name] of Object.entries(modes)) {
+      const correct = resultCount(stats[key]?.correct);
+      const incorrect = resultCount(stats[key]?.incorrect);
+      totalCorrect += correct;
+      totalIncorrect += incorrect;
+      append(name, correct, incorrect);
+    }
+    append("Total", totalCorrect, totalIncorrect);
+    table.append(head, body);
+    return table;
+  }
+
   function renderGame(game) {
     const section = node("section", "", "panel teacher-game");
     section.append(node("h2", "Lexi Orbit"),
       node("p", "Words marked known: " + game.known, "muted teacher-checks"));
     const stats = Object.fromEntries(game.modes.map((mode) => [mode.name.toLowerCase(), mode]));
-    const table = window.gameResultsTable(stats);
+    const table = gameResultsTable(stats);
     const columns = table.tHead.rows[0].cells;
     columns[1].replaceChildren(mark("correct"));
     columns[2].replaceChildren(mark("incorrect"));
