@@ -111,7 +111,9 @@ async function uploadLesson() {
       chapterNumber,
       chapterTitle,
       hasVocabulary: Array.isArray(vocabulary) && vocabulary.length > 0,
-      parts: parts.map(({ id, title, summary, minutes }) => ({ id, title, summary, minutes }))
+      parts: parts.map(({ id, title, summary, minutes, kind }) => ({
+        id, title, summary, minutes, ...(["practice", "discussion"].includes(kind) ? { kind } : {})
+      }))
     };
   }
   await publishEntry(bookId, entry);

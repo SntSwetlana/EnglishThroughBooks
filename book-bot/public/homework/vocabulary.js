@@ -21,8 +21,9 @@
     const controls = node("div", "", "deck-controls");
     const label = node("label", "Words to practise");
     const scope = node("select");
-    for (const [value, name] of [["all", "Whole chapter"], ["1", "Part 1"], ["2", "Part 2"]]) {
-      if (value !== "all" && !vocabulary.some((word) => String(word.part) === value)) continue;
+    const parts = [...new Set(vocabulary.map(({ part }) => Number(part))
+      .filter((part) => Number.isSafeInteger(part) && part > 0))].sort((a, b) => a - b);
+    for (const [value, name] of [["all", "Whole chapter"], ...parts.map((part) => [String(part), "Part " + part])]) {
       const option = node("option", name);
       option.value = value;
       scope.append(option);
@@ -66,7 +67,7 @@
     }
 
     function setWords() {
-      words = vocabulary.filter(({ part }) => scope.value === "all" || String(part) === scope.value);
+      words = vocabulary.filter(({ part }) => scope.value === "all" || Number(part) === Number(scope.value));
       summary.textContent = "Word list (" + words.length + ")";
       list.replaceChildren(...words.map(({ word, meaning, example }) => {
         const item = node("li");
