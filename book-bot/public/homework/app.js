@@ -498,7 +498,8 @@
     heading.append(element("p", "muted", chapterLabel(chapter) + " · " + chapter.title),
       element("h1", "", "Your work"));
     const work = element("section", "panel");
-    work.append(element("h2", "", "Send your homework"));
+    work.append(element("h2", "", "Send your homework"),
+      element("p", "task-copy", "Send the saved answers and word game progress for this chapter to your teacher."));
     const models = chapter.parts.map((part) => ({ ...part, model: draft(part.lessonId, part.id) }));
     const game = chapter.gameLesson ? draft(chapter.gameLesson, "word-game").answers : {};
 
@@ -581,92 +582,128 @@
     const questions = part.quiz === true ? allQuestions : (part.quiz || []).map((index) => allQuestions[index]).filter(Boolean);
     const activities = part.tasks || [];
     const tasks = activities.flatMap((item) => item.kind === "exercise" ? item.tasks : [item]);
-    const exercises = tasks.filter(({ checkable }) => checkable);
-    const hasChecks = questions.length > 0 || exercises.length > 0;
+    const checkedActivities = model.answers.checkedActivities ||= {};
+    const previousCheck = model.answers.checked === true;
+    const activeChecks = [];
     const status = element("p", "status", "Drafts are saved on this device.");
     status.setAttribute("role", "status");
-    const onSave = (checkedField) => {
-      if (checkedField) model.answers.checked = false;
-      model.answers.completed = (!hasChecks || model.answers.checked === true) &&
-        tasks.filter((task) => !task.optional && !task.checkable)
-          .every((task) => Boolean(model.answers[task.id]?.trim()));
+
+    function saveDraft() {
+      model.answers.checked = activeChecks.every((key) => checkedActivities[key] === true);
+      model.answers.completed = model.answers.checked && tasks.filter((task) => !task.optional && !task.checkable)
+        .every((task) => Boolean(model.answers[task.id]?.trim()));
       status.textContent = model.save() ? "Draft saved on this device." : "Draft saved for this visit only.";
-    };
-
-    const reading = questions.length ? readingPanel(questions, model.answers, onSave) : null;
-    if (reading) work.append(reading.panel);
-    const fields = new Map();
-    function attachTask(panel, task) {
-      const field = task.kind === "sort" ? sortField(task, model.answers, onSave) : taskField(task, model.answers, onSave);
-      fields.set(task.id, field);
-      panel.append(field.row);
-    }
-    if (activities.some((activity) => activity.kind === "exercise")) {
-      activities.forEach((activity, index) => {
-        const panel = element("section", "panel exercise");
-        panel.append(element("h2", "", (index + 1) + ". " + activity.label));
-        if (activity.prompt) panel.append(element("p", "task-copy", activity.prompt));
-        for (const task of activity.tasks || [activity]) attachTask(panel, task);
-        work.append(panel);
-      });
-    } else if (tasks.length) {
-      const panel = element("section", "panel");
-      panel.append(element("h2", "", exercises.length ? "Activities" : "Your response"));
-      for (const task of tasks) attachTask(panel, task);
-      work.append(panel);
     }
 
-    const actions = element("div", "actions");
-    const gradeStatus = element("p", "status");
-    gradeStatus.setAttribute("role", "status");
-    if (hasChecks) {
+    function checkControls(key, reading, exercises, fields) {
+      const readingQuestions = reading ? questions : [];
       const collect = () => ({
-        partId: part.id, lessonId,
-        readingAnswers: questions.map((_, index) => model.answers["q" + index]),
+        partId: part.id, lessonId, scope: reading ? "reading" : "exercises",
+        readingAnswers: readingQuestions.map((_, index) => model.answers["q" + index]),
         exerciseAnswers: Object.fromEntries(exercises.map(({ id }) => [id, model.answers[id]]))
       });
+      const hasAnswers = ({ readingAnswers, exerciseAnswers }) =>
+        readingAnswers.every(Number.isInteger) && exercises.every(({ kind, id, cards }) => kind === "sort"
+          ? cards.every((card) => Boolean(exerciseAnswers[id]?.[card.id]))
+          : Boolean(exerciseAnswers[id]?.trim()));
+
+      activeChecks.push(key);
+      if (!Object.hasOwn(checkedActivities, key)) {
+        checkedActivities[key] = previousCheck && hasAnswers(collect());
+      }
+
+      const controls = element("div", "actions");
+      const feedback = element("p", "status");
+      feedback.setAttribute("role", "status");
       const check = button("Check answers", "primary", async () => {
         const input = collect();
-        if (input.readingAnswers.some((answer) => !Number.isInteger(answer)) ||
-            exercises.some(({ kind, id, cards }) => kind === "sort"
-              ? cards.some((card) => !input.exerciseAnswers[id]?.[card.id])
-              : !input.exerciseAnswers[id]?.trim())) {
-          gradeStatus.textContent = "Answer each reading check and complete each marked activity before checking.";
+        if (!hasAnswers(input)) {
+          feedback.textContent = "Complete the items in this block before checking.";
           return;
         }
+
         const snapshot = JSON.stringify(input);
         check.disabled = true;
-        gradeStatus.textContent = "Checking…";
+        feedback.textContent = "Checking…";
         try {
           const results = await request("check-part", input);
           model.answers.checkAttempts = (model.answers.checkAttempts || 0) + 1;
-          model.save();
           if (snapshot !== JSON.stringify(collect())) {
-            gradeStatus.textContent = "Your answers changed. Check them again.";
+            feedback.textContent = "Your answers changed. Check them again.";
+            saveDraft();
             return;
           }
-          results.reading.forEach((result, index) => textFeedback(reading.feedback[index], result));
+          if (reading) results.reading.forEach((result, index) => textFeedback(reading.feedback[index], result));
           for (const result of results.exercises) {
             const field = fields.get(result.id);
             if (field.grade) field.grade(result);
             else textFeedback(field.feedback, result);
           }
-          gradeStatus.textContent = "Answers checked.";
-          model.answers.checked = true;
-          onSave(false);
-        } catch (error) { gradeStatus.textContent = error.message; }
+          feedback.textContent = "Answers checked.";
+          checkedActivities[key] = true;
+          saveDraft();
+        } catch (error) { feedback.textContent = error.message; }
         finally { check.disabled = false; }
       });
-      actions.append(check);
+      controls.append(check, feedback);
+      return {
+        controls,
+        invalidate() {
+          checkedActivities[key] = false;
+          feedback.textContent = "";
+        }
+      };
     }
 
+    if (questions.length) {
+      const reading = readingPanel(questions, model.answers, () => {
+        checks.invalidate();
+        saveDraft();
+      });
+      const checks = checkControls("reading", reading, [], new Map());
+      reading.panel.append(checks.controls);
+      work.append(reading.panel);
+    }
+
+    function renderActivity(panel, key, items) {
+      const fields = new Map();
+      const lastCheckable = items.findLastIndex(({ checkable }) => checkable);
+      const checks = lastCheckable < 0 ? null
+        : checkControls(key, null, items.filter(({ checkable }) => checkable), fields);
+      const onSave = (checkedField) => {
+        if (checkedField) checks?.invalidate();
+        saveDraft();
+      };
+      items.forEach((task, index) => {
+        const field = task.kind === "sort" ? sortField(task, model.answers, onSave) : taskField(task, model.answers, onSave);
+        fields.set(task.id, field);
+        panel.append(field.row);
+        if (index === lastCheckable) panel.append(checks.controls);
+      });
+      work.append(panel);
+    }
+
+    if (activities.some((activity) => activity.kind === "exercise")) {
+      activities.forEach((activity, index) => {
+        const panel = element("section", "panel exercise");
+        panel.append(element("h2", "", (index + 1) + ". " + activity.label));
+        if (activity.prompt) panel.append(element("p", "task-copy", activity.prompt));
+        renderActivity(panel, "activity:" + activity.id, activity.tasks || [activity]);
+      });
+    } else if (tasks.length) {
+      const panel = element("section", "panel");
+      panel.append(element("h2", "", tasks.some(({ checkable }) => checkable) ? "Activities" : "Your response"));
+      renderActivity(panel, "activities", tasks);
+    }
+
+    const actions = element("div", "actions");
     if (tasks.length) actions.append(button("Copy answers", "secondary", () => copyAnswers(chapter, { ...part, tasks }, model.answers, status)));
     const next = chapter.parts[partIndex + 1];
     if (next) actions.append(button(activityLabels.get(next.kind) || (chapter.gameLesson ? "Next part" : "Next section"),
       "secondary", () => go(chapter.id, next.lessonId, next.id)));
     const submit = button("Submit homework", "secondary", () => go(chapter.id, null, null, "submit"));
-    if (!next && !games) actions.append(submit);
-    work.append(actions, gradeStatus, status);
+    if (!games) actions.append(submit);
+    work.append(actions, status);
     if (games) {
       work.append(games);
       mountChapterGame(games, chapter, vocabulary);
