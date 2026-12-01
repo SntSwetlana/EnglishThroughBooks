@@ -97,15 +97,23 @@ function gradeExercise(task, answer) {
   return { id: task.id, correct, explanation };
 }
 
-function gradePart(lesson, partId, readingAnswers, exerciseAnswers) {
+function gradePart(lesson, partId, readingAnswers, exerciseAnswers, scope) {
   const part = lesson.web?.parts.find(({ id }) => id === partId) ||
     (!lesson.web && partId === "reading" ? { quiz: true, tasks: [] } : null);
   if (!part) return null;
-  const questions = selectedQuestions(lesson, part);
+
+  const questions = scope === "exercises" ? [] : selectedQuestions(lesson, part);
   const reading = gradeReading(questions, readingAnswers);
-  if (!reading) return null;
-  const exercises = responseTasks(part).filter(({ solution }) => solution !== undefined)
-    .map((task) => gradeExercise(task, exerciseAnswers?.[task.id]));
+  if (!reading || (scope === "reading" && !questions.length)) return null;
+
+  let tasks = scope === "reading" ? [] : responseTasks(part).filter(({ solution }) => solution !== undefined);
+  if (scope === "exercises") {
+    if (!exerciseAnswers || typeof exerciseAnswers !== "object" || Array.isArray(exerciseAnswers)) return null;
+    const ids = Object.keys(exerciseAnswers);
+    tasks = tasks.filter(({ id }) => Object.hasOwn(exerciseAnswers, id));
+    if (!ids.length || ids.length !== tasks.length) return null;
+  }
+  const exercises = tasks.map((task) => gradeExercise(task, exerciseAnswers?.[task.id]));
   if (exercises.some((result) => result === null)) return null;
   return { reading, exercises };
 }
@@ -264,7 +272,11 @@ module.exports = async function homework(req, res) {
     if (action === "lesson") return res.status(200).json(studentLesson(lesson));
 
     if (action === "check-part") {
-      const results = gradePart(lesson, partId, readingAnswers, exerciseAnswers);
+      const { scope } = req.body;
+      if (scope !== undefined && scope !== "reading" && scope !== "exercises") {
+        return res.status(400).json({ error: "request" });
+      }
+      const results = gradePart(lesson, partId, readingAnswers, exerciseAnswers, scope);
       return results ? res.status(200).json(results) : res.status(400).json({ error: "answers" });
     }
 
