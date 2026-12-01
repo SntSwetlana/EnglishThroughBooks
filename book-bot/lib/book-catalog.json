@@ -6,5 +6,12 @@
     "project": "Narnia",
     "title": "Narnia",
     "subtitle": "The Lion, the Witch and the Wardrobe"
+  },
+  "LordOfTheFlies": {
+    "genre": "LiteraryFiction",
+    "author": "Golding-W",
+    "authorName": "William Golding",
+    "project": "LordOfTheFlies",
+    "title": "Lord of the Flies"
   }
 }
