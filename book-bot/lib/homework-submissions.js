@@ -112,7 +112,7 @@ async function sendToTeacher(record, { bookId }) {
 function receipt(record) {
   return {
     id: record.id, savedAt: record.savedAt,
-    delivery: record.delivery.state === "delivered" ? "delivered" : "pending",
+    delivery: ["delivered", "submitted"].includes(record.delivery.state) ? record.delivery.state : "pending",
     parts: record.parts.map(({ title, score }) => ({ title, ...score })),
     game: record.game
   };
@@ -120,7 +120,7 @@ function receipt(record) {
 
 async function deliver(path, existing, scope) {
   const { record, etag } = existing;
-  if (record.delivery.state === "delivered" ||
+  if (record.delivery.state === "submitted" || record.delivery.state === "delivered" ||
       (record.delivery.state === "sending" && record.delivery.until > Date.now())) return receipt(record);
 
   const claimed = { ...record, delivery: { state: "sending", until: Date.now() + DELIVERY_LIMIT } };
@@ -152,7 +152,8 @@ async function submitHomework(scope, work) {
   const path = objectPath(scope, id);
   let existing = await read(path);
   if (!existing) {
-    const record = { ...work, id, savedAt: new Date().toISOString(), delivery: { state: "pending" } };
+    const record = { ...work, id, savedAt: new Date().toISOString(),
+      delivery: { state: scope.browser ? "submitted" : "pending" } };
     try {
       const blob = await write(path, record);
       existing = { record, etag: blob.etag };
