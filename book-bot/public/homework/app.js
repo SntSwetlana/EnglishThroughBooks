@@ -7,7 +7,10 @@
   const assignment = new URLSearchParams(location.search).get("assignment");
   const drafts = new Map();
   const lessons = new Map();
-  const activityLabels = new Map([["practice", "Practice"], ["discussion", "Moral questions"]]);
+  function activityLabel({ kind, title }) {
+    if (kind === "practice") return "Practice";
+    if (kind === "discussion") return title;
+  }
   let catalog;
   let view = 0;
   let clearGame;
@@ -122,9 +125,9 @@
     }
     const chapters = element("div", "tiles");
     for (const chapter of catalog.chapters) {
-      const count = chapter.parts.filter(({ kind }) => !activityLabels.has(kind)).length;
+      const count = chapter.parts.filter((part) => !activityLabel(part)).length;
       const suffix = count === 1 ? "part" : "parts";
-      const extra = chapter.parts.map(({ kind }) => activityLabels.get(kind)).filter(Boolean);
+      const extra = chapter.parts.map(activityLabel).filter(Boolean);
       chapters.append(tile(chapterLabel(chapter), chapter.title, "", [count + " " + suffix, ...new Set(extra)].join(" · "), () => go(chapter.id)));
     }
     main.append(chapters);
@@ -161,7 +164,7 @@
       const completed = progress.completed ? " · Complete" : "";
       const duration = part.minutes ? part.minutes + " min" : "";
       sections.append(tile(
-        activityLabels.get(part.kind) || "Part " + (index + 1), part.title, part.summary,
+        activityLabel(part) || "Part " + (index + 1), part.title, part.summary,
         duration + completed, () => go(chapter.id, part.lessonId, part.id)
       ));
     });
@@ -448,10 +451,10 @@
   function chapterTabs(chapter, active) {
     const nav = element("nav", "chapter-tabs");
     nav.setAttribute("aria-label", "Chapter tabs");
-    chapter.parts.forEach(({ id, lessonId, kind }, index) => {
-      const label = activityLabels.get(kind) || "Part " + (index + 1);
-      const tab = button(label, "chapter-tab", () => go(chapter.id, lessonId, id));
-      if (id === active) tab.setAttribute("aria-current", "page");
+    chapter.parts.forEach((part, index) => {
+      const label = activityLabel(part) || "Part " + (index + 1);
+      const tab = button(label, "chapter-tab", () => go(chapter.id, part.lessonId, part.id));
+      if (part.id === active) tab.setAttribute("aria-current", "page");
       nav.append(tab);
     });
     const game = button("Game", "chapter-tab", () => go(chapter.id, null, null, "game"));
@@ -699,7 +702,7 @@
     const actions = element("div", "actions");
     if (tasks.length) actions.append(button("Copy answers", "secondary", () => copyAnswers(chapter, { ...part, tasks }, model.answers, status)));
     const next = chapter.parts[partIndex + 1];
-    if (next) actions.append(button(activityLabels.get(next.kind) || (chapter.gameLesson ? "Next part" : "Next section"),
+    if (next) actions.append(button(activityLabel(next) || (chapter.gameLesson ? "Next part" : "Next section"),
       "secondary", () => go(chapter.id, next.lessonId, next.id)));
     const submit = button("Submit homework", "secondary", () => go(chapter.id, null, null, "submit"));
     if (!games) actions.append(submit);
