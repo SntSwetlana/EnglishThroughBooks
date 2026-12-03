@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const telegram = window.Telegram?.WebApp;
+  let telegram = window.Telegram?.WebApp;
   const main = document.querySelector("#main");
   const home = document.querySelector("#home");
   const brand = document.querySelector("#brand-name");
@@ -33,10 +33,12 @@
     const response = await fetch("/api/homework", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, ...data, assignment, initData: telegram.initData })
+      body: JSON.stringify({ action, ...data, assignment, initData: telegram?.initData,
+        bookId: new URLSearchParams(location.search).get("book") || undefined })
     });
     const payload = await response.json();
     if (!response.ok) {
+      if (payload.error === "sign-in") throw Object.assign(new Error("Open your invitation or sign in."), { signIn: true });
       if (action === "teacher-list" || action === "teacher-work") {
         if (response.status === 401 || response.status === 403) throw new Error("Open teacher reports from your Telegram teacher account.");
         if (response.status === 404) throw new Error("This homework could not be found.");
@@ -118,7 +120,9 @@
     subtitle.hidden = !catalog.book.subtitle;
     const heading = element("div", "section-heading");
     heading.append(element("h2", "", "Chapters"));
-    main.replaceChildren(cover, heading);
+    main.replaceChildren(cover);
+    if (catalog.browser) main.append(window.browserLibrary.controls(catalog));
+    main.append(heading);
     if (!catalog.chapters.length) {
       main.append(element("p", "notice", "Chapter activities will appear here when published."));
       return;
@@ -521,6 +525,10 @@
         status.textContent = "Your homework will be sent to your teacher.";
         return;
       }
+      if (value.delivery === "submitted") {
+        status.textContent = "Homework submitted. Work ID " + value.id.slice(0, 12) + ".";
+        return;
+      }
       status.textContent = value.delivery === "delivered"
         ? "Homework sent to your teacher. Work ID " + value.id.slice(0, 12) + "."
         : "Homework saved. Delivery is pending. You can retry without creating a new copy.";
@@ -724,7 +732,7 @@
     const chapter = catalog.chapters.find(({ id }) => id === active.chapter);
     const partIndex = chapter?.parts.findIndex(({ id, lessonId }) => id === active.part && lessonId === active.lesson) ?? -1;
     const playing = active.tab === "game" && chapter?.gameLesson;
-    telegram.BackButton?.[chapter ? "show" : "hide"]();
+    telegram?.BackButton?.[chapter ? "show" : "hide"]();
     if (!chapter) {
       renderCatalog();
     } else if (active.tab === "teacher") {
@@ -762,20 +770,30 @@
   }
 
   async function start() {
-    telegram?.ready();
-    if (!telegram?.initData || !assignment) {
-      showNotice("Open the chapter library from your personal link in Telegram.");
-      return;
+    if (assignment && !telegram) {
+      await new Promise((resolve) => {
+        const sdk = document.createElement("script");
+        sdk.src = "https://telegram.org/js/telegram-web-app.js";
+        sdk.onload = resolve;
+        sdk.onerror = resolve;
+        document.head.append(sdk);
+      });
+      telegram = window.Telegram?.WebApp;
     }
+    telegram?.ready();
+    if (!telegram?.initData && await window.browserLibrary.openLink(main)) return;
     home.addEventListener("click", () => go());
-    telegram.BackButton?.onClick(telegramBack);
+    telegram?.BackButton?.onClick(telegramBack);
     window.addEventListener("popstate", () => catalog && render());
     try {
       catalog = await request("catalog");
       brand.textContent = catalog.book.title + " Literature Lab";
       document.title = catalog.book.title + " Literature Lab";
       await render();
-    } catch (error) { showNotice(error.message); }
+    } catch (error) {
+      if (error.signIn && !telegram?.initData) window.browserLibrary.signIn(main);
+      else showNotice(error.message);
+    }
   }
 
   start();

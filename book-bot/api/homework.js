@@ -1,3 +1,4 @@
+const { browserSession } = require("../lib/browser-access");
 const { assignedBook, isLinkAdmin, telegramUser } = require("../lib/book-access");
 const { getPrivateBook, getHomeworkIndex, getPrivateLesson, LESSON_ID_PATTERN } = require("../lib/library");
 const { submitHomework, retryHomework, listChapterHomework, getChapterHomework } = require("../lib/homework-submissions");
@@ -180,13 +181,13 @@ function studentReceipt({ id, savedAt, delivery }) {
   return { id, savedAt, delivery };
 }
 
-async function submission(bookId, student, body, res) {
+async function submission(bookId, student, body, res, browser) {
   const { action, chapterId, parts: supplied, game, workId } = body;
   if (typeof chapterId !== "string" || !LESSON_ID_PATTERN.test(chapterId)) {
     return res.status(400).json({ error: "request" });
   }
 
-  const scope = { bookId, chapterId, userId: student.id };
+  const scope = { bookId, chapterId, userId: student.id, browser };
   if (action === "retry-submission") {
     const last = await retryHomework(scope, workId);
     return last ? res.status(200).json(studentReceipt(last)) : res.status(404).json({ error: "submission" });
@@ -222,14 +223,20 @@ module.exports = async function homework(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
   const { initData, assignment, action, lessonId, partId, answers, readingAnswers, exerciseAnswers } = req.body || {};
-  const student = telegramUser(initData);
-  if (!student) return res.status(401).json({ error: "telegram" });
+  const browser = !initData && browserSession(req);
+  const student = browser ? { id: browser.id, name: browser.name } : telegramUser(initData);
+  if (!student) return res.status(401).json({ error: initData ? "telegram" : "sign-in" });
   const userId = student.id;
-  const bookId = assignedBook(assignment, userId);
-  if (!bookId) return res.status(403).json({ error: "assignment" });
+  const teacher = browser ? browser.role === "teacher" : isLinkAdmin(userId);
+  const bookId = browser
+    ? (teacher ? req.body.bookId || "Narnia" : browser.bookId)
+    : assignedBook(assignment, userId);
+  if (typeof bookId !== "string" || !getPrivateBook(bookId)) {
+    return res.status(403).json({ error: "assignment" });
+  }
 
   if (action === "teacher-list" || action === "teacher-work") {
-    if (!isLinkAdmin(userId)) return res.status(403).json({ error: "teacher" });
+    if (!teacher) return res.status(403).json({ error: "teacher" });
     const { chapterId, cursor, studentId, workId } = req.body;
     if (typeof chapterId !== "string" || !LESSON_ID_PATTERN.test(chapterId) ||
         (cursor !== undefined && cursor !== null && (typeof cursor !== "string" || cursor.length > 4096))) {
@@ -247,7 +254,7 @@ module.exports = async function homework(req, res) {
 
   if (action === "submit" || action === "retry-submission") {
     try {
-      return await submission(bookId, student, req.body, res);
+      return await submission(bookId, student, req.body, res, Boolean(browser));
     } catch {
       return res.status(503).json({ error: "submission-unavailable" });
     }
@@ -256,7 +263,7 @@ module.exports = async function homework(req, res) {
   if (action === "catalog") {
     try {
       const { entries } = await getHomeworkIndex(bookId);
-      return res.status(200).json({ ...makeCatalog(bookId, entries), userId: String(userId), canReview: isLinkAdmin(userId) });
+      return res.status(200).json({ ...makeCatalog(bookId, entries), userId: String(userId), canReview: teacher, browser: Boolean(browser) });
     } catch {
       return res.status(503).json({ error: "unavailable" });
     }
