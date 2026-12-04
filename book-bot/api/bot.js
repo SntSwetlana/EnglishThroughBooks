@@ -2,6 +2,7 @@ const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs/promises");
 const path = require("path");
 const { Readable } = require("node:stream");
+const privateBooks = require("../lib/book-catalog.json");
 const {
   LESSON_ID_PATTERN, getPrivateBook, getHomeworkIndex, getPrivateLesson, getPrivateAudio
 } = require("../lib/library");
@@ -29,6 +30,27 @@ const TELEGRAM_WEBHOOK_HEADER = "x-telegram-bot-api-secret-token";
 const LINK_UNAVAILABLE = "This book link is unavailable for your account.";
 const HOMEWORK_PER_PAGE = 10;
 const PRIVATE_CHAT = "private";
+const BOOK_ID_PATTERN = /^[A-Za-z0-9]{1,44}$/;
+const STUDENT_ID_PATTERN = /^[1-9]\d{0,15}$/;
+const PROMPT_SUFFIX = "\nBook code: ";
+
+function assignableBook(bookId) {
+  return getPrivateBook(bookId) || (Object.hasOwn(BOOKS, bookId) ? BOOKS[bookId] : undefined);
+}
+
+function canIssueBookLinks(ctx) {
+  return ctx.chat?.type === PRIVATE_CHAT && isLinkAdmin(ctx.from.id);
+}
+
+function sendBookLink(ctx, studentId, bookId) {
+  if (!process.env.TELEGRAM_WEBHOOK_SECRET) {
+    return ctx.reply("Personal book links require a verified Telegram webhook.");
+  }
+  const assignment = makeBookAssignment(studentId, bookId);
+  return ctx.reply("https://t.me/" + ctx.botInfo.username + "?start=" + assignment, {
+    link_preview_options: { is_disabled: true }
+  });
+}
 
 function lessonButton(ctx, label, callbackData) {
   if (!ctx.state.personalBookAccess) {
@@ -125,28 +147,24 @@ async function getChapters(bookId = DEFAULT_BOOK_ID) {
   return chapters;
 }
 
-async function chapterMenu(bookId = DEFAULT_BOOK_ID) {
+async function chapterMenu(ctx, bookId = DEFAULT_BOOK_ID) {
   const chapters = await getChapters(bookId);
-  const chapterTitles = Object.keys(chapters);
-
-  return Markup.inlineKeyboard([
-    ...chapterTitles.map((chapterTitle, index) => [
-      Markup.button.callback(`📖 ${chapterTitle}`, `chapter:${bookId}:${index}`)
-    ]),
-    [Markup.button.callback("⬅️ Books", "books")]
+  const rows = Object.keys(chapters).map((title, index) => [
+    lessonButton(ctx, title, "chapter:" + bookId + ":" + index)
   ]);
+  if (!ctx.state.personalBookAccess) rows.push([Markup.button.callback("⬅️ Books", "books")]);
+  return Markup.inlineKeyboard(rows);
 }
-async function chapterPartsMenu(bookId = DEFAULT_BOOK_ID, chapterTitle) {
+
+async function chapterPartsMenu(ctx, bookId, chapterTitle) {
   const chapters = await getChapters(bookId);
   const parts = chapters[chapterTitle] || [];
-
-  return Markup.inlineKeyboard([
-    ...parts.map(([lessonId, lessonMeta]) => [
-      Markup.button.callback(`📄 ${lessonMeta.part}`, `lesson:${bookId}:${lessonId}`)
-    ]),
-    [Markup.button.callback("⬅️ Back to chapters", `book:${bookId}`)],
-    [Markup.button.callback("⬅️ Books", "books")]
+  const rows = parts.map(([lessonId, lesson]) => [
+    lessonButton(ctx, lesson.part, "lesson:" + bookId + ":" + lessonId)
   ]);
+  rows.push([lessonButton(ctx, "⬅️ Back to chapters", "book:" + bookId)]);
+  if (!ctx.state.personalBookAccess) rows.push([Markup.button.callback("⬅️ Books", "books")]);
+  return Markup.inlineKeyboard(rows);
 }
 
 function lessonKeyboard(ctx, bookId, lessonId) {
@@ -158,14 +176,14 @@ function lessonKeyboard(ctx, bookId, lessonId) {
     ],
     [lessonButton(ctx, "🎧 Audio", `audio:${bookId}:${lessonId}`)],
     [
-      lessonButton(ctx, "🟦 B2 Quizlet", `quizlet:${bookId}:${lessonId}:B2`),
-      lessonButton(ctx, "🟪 C1 Quizlet", `quizlet:${bookId}:${lessonId}:C1`),
-      lessonButton(ctx, "🟥 C2 Quizlet", `quizlet:${bookId}:${lessonId}:C2`)
+      lessonButton(ctx, "🟦 B2 Quizlet", `v:${bookId}:${lessonId}:B2`),
+      lessonButton(ctx, "🟪 C1 Quizlet", `v:${bookId}:${lessonId}:C1`),
+      lessonButton(ctx, "🟥 C2 Quizlet", `v:${bookId}:${lessonId}:C2`)
     ],
     [lessonButton(ctx, "✅ Practice", `q:${bookId}:${lessonId}:0`)],
-    [ctx.state.personalBookAccess
+    [getPrivateBook(bookId)
       ? lessonButton(ctx, "⬅️ Homework", `homework:${bookId}:0`)
-      : Markup.button.callback("⬅️ Chapters", `book:${bookId}`)]
+      : lessonButton(ctx, "⬅️ Chapters", `book:${bookId}`)]
   ]);
 }
 
@@ -232,9 +250,12 @@ bot.start(async (ctx) => {
       return openHomework(ctx, bookId, makeBookAssignment(ctx.from.id, bookId));
     }
 
-    const bookId = assignedBook(payload, ctx.from.id);
+    const bookId = assignedBook(payload, ctx.from.id, assignableBook);
     if (!bookId) return ctx.reply(LINK_UNAVAILABLE);
-    return openHomework(ctx, bookId, payload);
+    if (getPrivateBook(bookId)) return openHomework(ctx, bookId, payload);
+
+    ctx.state.personalBookAccess = true;
+    return ctx.reply(BOOKS[bookId].title + "\n\nChoose a chapter:", await chapterMenu(ctx, bookId));
   }
 
   if (payload) {
@@ -261,23 +282,53 @@ bot.command("myid", (ctx) => {
   }
 });
 
+bot.command("books", (ctx) => {
+  if (!canIssueBookLinks(ctx)) return;
+  const rows = Object.entries({ ...privateBooks, ...BOOKS }).map(([bookId, book]) => [
+    Markup.button.callback(book.subtitle || book.title, "issue:" + bookId)
+  ]);
+  return ctx.reply("Choose a book to create a personal access link.", Markup.inlineKeyboard(rows));
+});
+
 bot.command("booklink", (ctx) => {
-  if (ctx.chat.type !== PRIVATE_CHAT || !isLinkAdmin(ctx.from.id)) return;
-
-  if (!process.env.TELEGRAM_WEBHOOK_SECRET) {
-    return ctx.reply("Personal book links require a verified Telegram webhook.");
-  }
-
+  if (!canIssueBookLinks(ctx)) return;
   const [studentId, bookId, extra] = ctx.payload.trim().split(/\s+/);
-  if (extra || !/^[1-9]\d{0,15}$/.test(studentId) || !/^[A-Za-z0-9]{1,44}$/.test(bookId || "")) {
-    return ctx.reply("Usage: /booklink <Telegram ID> <book ID>");
+  if (extra || !STUDENT_ID_PATTERN.test(studentId) || !BOOK_ID_PATTERN.test(bookId || "")) {
+    return ctx.reply("Use /books to choose a book, or enter /booklink <Telegram ID> <book ID>.");
   }
-  if (!getPrivateBook(bookId)) return ctx.reply("Book not found in the private library.");
+  if (!assignableBook(bookId)) return ctx.reply("Book not found. Use /books to see the available books.");
+  return sendBookLink(ctx, studentId, bookId);
+});
 
-  const payload = makeBookAssignment(studentId, bookId);
-  return ctx.reply(`https://t.me/${ctx.botInfo.username}?start=${payload}`, {
-    disable_web_page_preview: true
-  });
+function bookLinkPrompt(bookId, book) {
+  return "Reply to this message with the student's Telegram ID. They can find it with /myid.\n\n" +
+    (book.subtitle || book.title) + PROMPT_SUFFIX + bookId;
+}
+
+bot.action(/^issue:([A-Za-z0-9]{1,44})$/, async (ctx) => {
+  const bookId = ctx.match[1];
+  const book = assignableBook(bookId);
+  if (!canIssueBookLinks(ctx) || !book || !process.env.TELEGRAM_WEBHOOK_SECRET) {
+    return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
+  }
+  await ctx.answerCbQuery();
+  return ctx.reply(bookLinkPrompt(bookId, book), Markup.forceReply());
+});
+
+bot.on("text", (ctx) => {
+  if (!canIssueBookLinks(ctx)) return;
+  const prompt = ctx.message.reply_to_message;
+  if (prompt?.from?.id !== ctx.botInfo.id || typeof prompt.text !== "string") return;
+
+  const bookId = prompt.text.split(PROMPT_SUFFIX).at(-1);
+  const book = assignableBook(bookId);
+  if (!book || prompt.text !== bookLinkPrompt(bookId, book)) return;
+
+  const studentId = ctx.message.text.trim();
+  if (!STUDENT_ID_PATTERN.test(studentId)) {
+    return ctx.reply("Reply to the book message with the numeric Telegram ID, or use /books to start over.");
+  }
+  return sendBookLink(ctx, studentId, bookId);
 });
 
 bot.on("callback_query", async (ctx, next) => {
@@ -346,7 +397,7 @@ bot.action(/^book:([^:]+)$/, async (ctx) => {
 
   await ctx.editMessageText(`📚 ${escapeHtml(book.title)}\n\nChoose a chapter:`, {
     parse_mode: "HTML",
-    reply_markup: (await chapterMenu(bookId)).reply_markup
+    reply_markup: (await chapterMenu(ctx, bookId)).reply_markup
   });
 });
 
@@ -354,7 +405,7 @@ bot.action("chapters", async (ctx) => {
   await ctx.answerCbQuery();
 
   await ctx.editMessageText("📚 Choose a chapter:", {
-    reply_markup: (await chapterMenu(DEFAULT_BOOK_ID)).reply_markup
+    reply_markup: (await chapterMenu(ctx)).reply_markup
   });
 });
 
@@ -374,7 +425,7 @@ bot.action(/^chapter:([^:]+):(\d+)$/, async (ctx) => {
 
     await ctx.editMessageText(`📖 ${escapeHtml(chapterTitle)}\n\nChoose a part:`, {
       parse_mode: "HTML",
-      reply_markup: (await chapterPartsMenu(bookId, chapterTitle)).reply_markup
+      reply_markup: (await chapterPartsMenu(ctx, bookId, chapterTitle)).reply_markup
     });
   } catch (error) {
     console.error(error);
@@ -463,7 +514,7 @@ bot.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^quizlet:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
+bot.action(/^(?:quizlet|v):([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];

@@ -25,9 +25,9 @@ function makeBookAssignment(userId, bookId) {
   return BOOK_LINK_PREFIX + bookId + "_" + personalSignature(userId, "book", bookId);
 }
 
-function assignedBook(assignment, userId) {
+function assignedBook(assignment, userId, findBook = getPrivateBook) {
   const match = typeof assignment === "string" && BOOK_LINK_PATTERN.exec(assignment);
-  if (!match || !getPrivateBook(match[1])) return null;
+  if (!match || !findBook(match[1])) return null;
   return constantTimeMatch(makeBookAssignment(userId, match[1]), assignment) ? match[1] : null;
 }
 
