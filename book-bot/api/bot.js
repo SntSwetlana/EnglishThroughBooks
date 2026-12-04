@@ -50,7 +50,8 @@ const LINK_UNAVAILABLE = "This book link is unavailable for your account.";
 const HOMEWORK_PER_PAGE = 10;
 const PRIVATE_CHAT = "private";
 const BOOK_ID_PATTERN = /^[A-Za-z0-9]{1,44}$/;
-const STUDENT_ID_PATTERN = /^[1-9]\d{0,15}$/;
+const STUDENT_ID_PATTERN = /^(?:Telegram ID:\s*)?([1-9]\d{0,15})$/i;
+const BOOK_LINK_PROMPT_INTRO = "Reply to this message with the student's Telegram ID. They can find it with /myid.";
 const PROMPT_SUFFIX = "\nBook code: ";
 
 function assignableBook(bookId) {
@@ -60,6 +61,10 @@ function assignableBook(bookId) {
 
 function canIssueBookLinks(ctx) {
   return ctx.chat?.type === PRIVATE_CHAT && isLinkAdmin(ctx.from.id);
+}
+
+function parseStudentId(text) {
+  return STUDENT_ID_PATTERN.exec(text.trim())?.[1];
 }
 
 function sendBookLink(ctx, studentId, bookId) {
@@ -335,8 +340,10 @@ bot.command("books", (ctx) => {
 
 bot.command("booklink", (ctx) => {
   if (!canIssueBookLinks(ctx)) return;
-  const [studentId, bookId, extra] = ctx.payload.trim().split(/\s+/);
-  if (extra || !STUDENT_ID_PATTERN.test(studentId) || !BOOK_ID_PATTERN.test(bookId || "")) {
+  const fields = ctx.payload.trim().split(/\s+/);
+  const bookId = fields.pop();
+  const studentId = parseStudentId(fields.join(" "));
+  if (!studentId || !BOOK_ID_PATTERN.test(bookId)) {
     return ctx.reply("Use /books to choose a book, or enter /booklink <Telegram ID> <book ID>.");
   }
   if (!assignableBook(bookId)) return ctx.reply("Book not found. Use /books to see the available books.");
@@ -344,7 +351,7 @@ bot.command("booklink", (ctx) => {
 });
 
 function bookLinkPrompt(bookId, book) {
-  return "Reply to this message with the student's Telegram ID. They can find it with /myid.\n\n" +
+  return BOOK_LINK_PROMPT_INTRO + " Send the digits or paste the full /myid reply.\n\n" +
     (book.subtitle || book.title) + PROMPT_SUFFIX + bookId;
 }
 
@@ -385,11 +392,11 @@ bot.on("text", (ctx) => {
 
   const bookId = prompt.text.split(PROMPT_SUFFIX).at(-1);
   const book = assignableBook(bookId);
-  if (!book || prompt.text !== bookLinkPrompt(bookId, book)) return;
+  if (!book || !prompt.text.startsWith(BOOK_LINK_PROMPT_INTRO)) return;
 
-  const studentId = ctx.message.text.trim();
-  if (!STUDENT_ID_PATTERN.test(studentId)) {
-    return ctx.reply("Reply to the book message with the numeric Telegram ID, or use /books to start over.");
+  const studentId = parseStudentId(ctx.message.text);
+  if (!studentId) {
+    return ctx.reply("Reply with the numeric Telegram ID (123456789) or the full /myid reply (Telegram ID: 123456789).");
   }
   return sendBookLink(ctx, studentId, bookId);
 });
