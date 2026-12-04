@@ -1,8 +1,9 @@
 const { createHash } = require("node:crypto");
 const { get, list, put, BlobPreconditionFailedError } = require("@vercel/blob");
 const { HOMEWORK_URL, makeBookAssignment } = require("./book-access");
+const { homeworkReportHtml } = require("./homework-report");
 
-const DOWNLOAD_TYPE = "text/plain;charset=UTF-8";
+const DOWNLOAD_TYPE = "text/html;charset=UTF-8";
 const ID_PATTERN = /^[a-f0-9]{64}$/;
 const DELIVERY_LIMIT = 30_000;
 
@@ -40,30 +41,6 @@ function formatScore({ correct, incorrect }) {
   return correct + " correct, " + incorrect + " incorrect";
 }
 
-function homeworkText(record) {
-  const lines = [
-    record.bookTitle + " — " + record.chapterTitle,
-    "Student: " + record.student.name + " (" + record.student.id + ")",
-    "Submitted: " + record.savedAt,
-    "Work ID: " + record.id.slice(0, 12)
-  ];
-  for (const part of record.parts) {
-    const { correct, incorrect, unanswered, checks } = part.score;
-    lines.push("", part.title,
-      "Current answers: " + formatScore({ correct, incorrect }) + ", " + unanswered + " unanswered",
-      "Checks on this device: " + checks);
-    for (const row of part.rows) {
-      lines.push("", row.label, (row.status ? "[" + row.status + "] " : "") + (row.answer || "—"));
-    }
-  }
-  lines.push("", "Lexi Orbit results", "Words marked known: " + record.game.known);
-  for (const { name, correct, incorrect, attempts } of record.game.modes) {
-    lines.push(name + ": " + formatScore({ correct, incorrect }) + " · " + attempts + " attempts");
-  }
-  lines.push("Total: " + formatScore(record.game.total) + " · " + record.game.total.attempts + " attempts");
-  return lines.join("\n");
-}
-
 async function sendToTeacher(record, { bookId }) {
   const teacher = process.env.LESSON_LINK_ADMIN_ID?.trim();
   const token = process.env.BOT_TOKEN;
@@ -96,8 +73,8 @@ async function sendToTeacher(record, { bookId }) {
   body.set("reply_markup", JSON.stringify({
     inline_keyboard: [[{ text: "Open teacher report", web_app: { url: review.href } }]]
   }));
-  body.set("document", new Blob([homeworkText(record)], { type: DOWNLOAD_TYPE }),
-    "homework-" + record.chapterId + "-" + record.id.slice(0, 12) + ".txt");
+  body.set("document", new Blob([homeworkReportHtml(record, score)], { type: DOWNLOAD_TYPE }),
+    "homework-" + record.chapterId + "-" + record.id.slice(0, 12) + ".html");
   const response = await fetch("https://api.telegram.org/bot" + token + "/sendDocument", {
     method: "POST", body, signal: AbortSignal.timeout(10_000)
   });
