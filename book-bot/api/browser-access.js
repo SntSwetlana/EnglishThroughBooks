@@ -1,5 +1,4 @@
 const books = require("../lib/book-catalog.json");
-const { HOMEWORK_URL } = require("../lib/book-access");
 const {
   browserSession, setSession, clearSession, configureTeacher,
   signInTeacher, makeInvitation, redeemInvitation
@@ -37,11 +36,9 @@ module.exports = async function browserAccess(req, res) {
       if (action === "books") return res.status(200).json({
         books: Object.entries(books).map(([id, book]) => ({ id, title: book.title }))
       });
-      const invite = await makeInvitation(bookId, name);
-      if (!invite) return res.status(400).json({ error: "request" });
-      const url = new URL(HOMEWORK_URL);
-      url.hash = "invite=" + invite.code;
-      return res.status(201).json({ url: url.href });
+      const url = await makeInvitation(bookId, name);
+      if (!url) return res.status(400).json({ error: "request" });
+      return res.status(201).json({ url });
     } else {
       return res.status(400).json({ error: "request" });
     }

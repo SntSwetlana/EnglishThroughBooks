@@ -3,6 +3,7 @@ const fs = require("fs/promises");
 const path = require("path");
 const { Readable } = require("node:stream");
 const privateBooks = require("../lib/book-catalog.json");
+const { makeInvitation } = require("../lib/browser-access");
 const {
   LESSON_ID_PATTERN, getPrivateBook, getHomeworkIndex, getPrivateLesson, getPrivateAudio
 } = require("../lib/library");
@@ -348,6 +349,20 @@ bot.command("booklink", (ctx) => {
   }
   if (!assignableBook(bookId)) return ctx.reply("Book not found. Use /books to see the available books.");
   return sendBookLink(ctx, studentId, bookId);
+});
+
+bot.command("narniaweb", async (ctx) => {
+  if (!canIssueBookLinks(ctx) || !process.env.TELEGRAM_WEBHOOK_SECRET) return;
+
+  try {
+    const url = await makeInvitation("Narnia", ctx.payload);
+    if (!url) return ctx.reply("Use /narniaweb <student name> (up to 100 characters).");
+    return ctx.reply(url + "\n\nSend this link to your student. They can open it in one browser within seven days.", {
+      link_preview_options: { is_disabled: true }
+    });
+  } catch {
+    return ctx.reply("Browser invitations are temporarily unavailable. Try again shortly.");
+  }
 });
 
 function bookLinkPrompt(bookId, book) {

@@ -2,6 +2,7 @@ const { createHmac, randomBytes, scrypt, timingSafeEqual } = require("node:crypt
 const { promisify } = require("node:util");
 const { get, put, BlobPreconditionFailedError } = require("@vercel/blob");
 const { getPrivateBook } = require("./library");
+const { HOMEWORK_URL } = require("./book-access");
 
 const derivePassword = promisify(scrypt);
 const DAY = 86_400;
@@ -115,6 +116,7 @@ async function makeInvitation(bookId, name) {
   if (typeof bookId !== "string" || !getPrivateBook(bookId) || typeof name !== "string") return null;
   const cleanName = name.trim().replace(/\s+/g, " ");
   if (!cleanName || cleanName.length > 100) return null;
+  if (!CODE.test(process.env.BROWSER_ACCESS_SECRET || "")) throw new Error("Browser invitations are unavailable");
   const code = randomBytes(32).toString("hex");
   // Browser IDs use the safe-integer range above the Telegram user ID range.
   const id = Number((1n << 52n) | (BigInt("0x" + randomBytes(7).toString("hex")) & ((1n << 52n) - 1n)));
@@ -122,7 +124,9 @@ async function makeInvitation(bookId, name) {
   await write("browser-access/invites/" + mac("invite", code) + ".json", {
     id, name: cleanName, bookId, expires, used: false
   });
-  return { code, expires };
+  const url = new URL(HOMEWORK_URL);
+  url.hash = "invite=" + code;
+  return url.href;
 }
 
 async function redeemInvitation(code, session) {
