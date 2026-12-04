@@ -34,6 +34,14 @@ const MINI_APP_BOOKS = {
   }
 };
 
+const BOOK_COMMANDS = {
+  hunger_games: "theHG",
+  harry_potter: "HP1",
+  narnia: "Narnia",
+  lord_of_the_flies: "LordOfTheFlies",
+  durrell: "Durrell"
+};
+
 const DEFAULT_BOOK_ID = "theHG";
 const REVIEW_LINK_PATTERN = /^review_([A-Za-z0-9]{1,44})$/;
 const CALLBACK_PREFIX = "p:";
@@ -338,6 +346,26 @@ bot.command("booklink", (ctx) => {
 function bookLinkPrompt(bookId, book) {
   return "Reply to this message with the student's Telegram ID. They can find it with /myid.\n\n" +
     (book.subtitle || book.title) + PROMPT_SUFFIX + bookId;
+}
+
+for (const [command, bookId] of Object.entries(BOOK_COMMANDS)) {
+  bot.command(command, async (ctx) => {
+    if (ctx.chat.type !== PRIVATE_CHAT) return;
+
+    const book = assignableBook(bookId);
+    if (canIssueBookLinks(ctx)) {
+      if (!process.env.TELEGRAM_WEBHOOK_SECRET) return ctx.reply(LINK_UNAVAILABLE);
+      return ctx.reply(bookLinkPrompt(bookId, book), Markup.forceReply());
+    }
+
+    if (Object.hasOwn(MINI_APP_BOOKS, bookId)) {
+      const title = book.subtitle || book.title;
+      return ctx.reply("Open the personal link your teacher sent for " + title +
+        ". Ask your teacher for a link if you need one.");
+    }
+
+    return ctx.reply(book.title + "\n\nChoose a chapter:", await chapterMenu(ctx, bookId));
+  });
 }
 
 bot.action(/^issue:([A-Za-z0-9]{1,44})$/, async (ctx) => {
