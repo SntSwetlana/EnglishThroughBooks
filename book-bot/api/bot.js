@@ -15,10 +15,12 @@ const bot = new Telegraf(process.env.BOT_TOKEN);
 const BOOKS = {
   theHG: {
     title: "The Hunger Games",
+    authorName: "Suzanne Collins",
     lessonsDir: path.join(__dirname, "..", "data", "theHG", "1", "lessons")
   },
   HP1: {
     title: "Harry Potter and the Philosopher's Stone",
+    authorName: "J. K. Rowling",
     lessonsDir: path.join(__dirname, "..", "data", "HarryPotter01", "001", "lessons")
   }
 };
@@ -128,6 +130,22 @@ function booksMenu() {
       Markup.button.callback(`📚 ${book.title}`, `book:${bookId}`)
     ])
   );
+}
+
+function studentBooksCatalog() {
+  const formatBooks = (books) => Object.values(books).map((book) =>
+    "• " + escapeHtml(book.subtitle || book.title) + " — " + escapeHtml(book.authorName)
+  ).join("\n");
+
+  return {
+    text: [
+      "📚 <b>English Through Books</b>",
+      "<b>Open in this bot</b>\n" + formatBooks(BOOKS),
+      "<b>Available with a personal link</b>\n" + formatBooks(privateBooks),
+      "Ask your teacher for a personal link to open the assigned book."
+    ].join("\n\n"),
+    options: { parse_mode: "HTML", ...booksMenu() }
+  };
 }
 
 async function getChapters(bookId = DEFAULT_BOOK_ID) {
@@ -273,7 +291,8 @@ bot.start(async (ctx) => {
     }
   }
 
-  return ctx.reply("📚 Choose a book:", booksMenu());
+  const { text, options } = studentBooksCatalog();
+  return ctx.reply(text, options);
 });
 
 bot.command("myid", (ctx) => {
@@ -283,7 +302,12 @@ bot.command("myid", (ctx) => {
 });
 
 bot.command("books", (ctx) => {
-  if (!canIssueBookLinks(ctx)) return;
+  if (ctx.chat.type !== PRIVATE_CHAT) return;
+  if (!canIssueBookLinks(ctx)) {
+    const { text, options } = studentBooksCatalog();
+    return ctx.reply(text, options);
+  }
+
   const rows = Object.entries({ ...privateBooks, ...BOOKS }).map(([bookId, book]) => [
     Markup.button.callback(book.subtitle || book.title, "issue:" + bookId)
   ]);
@@ -378,9 +402,8 @@ bot.action(/^homework:([^:]+):(\d+)$/, async (ctx) => {
 bot.action("books", async (ctx) => {
   await ctx.answerCbQuery();
 
-  await ctx.editMessageText("📚 Choose a book:", {
-    reply_markup: booksMenu().reply_markup
-  });
+  const { text, options } = studentBooksCatalog();
+  return ctx.editMessageText(text, options);
 });
 
 bot.action(/^book:([^:]+)$/, async (ctx) => {
