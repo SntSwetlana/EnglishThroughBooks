@@ -25,6 +25,15 @@ const BOOKS = {
   }
 };
 
+const MINI_APP_BOOKS = {
+  ...privateBooks,
+  Durrell: {
+    title: "My Family and Other Animals",
+    authorName: "Gerald Durrell",
+    url: "https://homeworks-lac.vercel.app/"
+  }
+};
+
 const DEFAULT_BOOK_ID = "theHG";
 const REVIEW_LINK_PATTERN = /^review_([A-Za-z0-9]{1,44})$/;
 const CALLBACK_PREFIX = "p:";
@@ -37,7 +46,8 @@ const STUDENT_ID_PATTERN = /^[1-9]\d{0,15}$/;
 const PROMPT_SUFFIX = "\nBook code: ";
 
 function assignableBook(bookId) {
-  return getPrivateBook(bookId) || (Object.hasOwn(BOOKS, bookId) ? BOOKS[bookId] : undefined);
+  if (Object.hasOwn(MINI_APP_BOOKS, bookId)) return MINI_APP_BOOKS[bookId];
+  return Object.hasOwn(BOOKS, bookId) ? BOOKS[bookId] : undefined;
 }
 
 function canIssueBookLinks(ctx) {
@@ -141,7 +151,7 @@ function studentBooksCatalog() {
     text: [
       "📚 <b>English Through Books</b>",
       "<b>Open in this bot</b>\n" + formatBooks(BOOKS),
-      "<b>Available with a personal link</b>\n" + formatBooks(privateBooks),
+      "<b>Available with a personal link</b>\n" + formatBooks(MINI_APP_BOOKS),
       "Ask your teacher for a personal link to open the assigned book."
     ].join("\n\n"),
     options: { parse_mode: "HTML", ...booksMenu() }
@@ -249,9 +259,10 @@ async function showHomework(ctx, bookId, requestedPage, edit = false) {
 }
 
 function openHomework(ctx, bookId, assignment) {
-  const url = new URL(HOMEWORK_URL);
-  url.searchParams.set("assignment", assignment);
-  return ctx.reply("📚 " + getPrivateBook(bookId).title,
+  const book = MINI_APP_BOOKS[bookId];
+  const url = new URL(book.url || HOMEWORK_URL);
+  if (!book.url) url.searchParams.set("assignment", assignment);
+  return ctx.reply("📚 " + book.title,
     Markup.inlineKeyboard([[Markup.button.webApp("Open chapter library", url.href)]]));
 }
 
@@ -264,13 +275,13 @@ bot.start(async (ctx) => {
     }
     if (review) {
       const [, bookId] = review;
-      if (!isLinkAdmin(ctx.from.id) || !getPrivateBook(bookId)) return ctx.reply(LINK_UNAVAILABLE);
+      if (!isLinkAdmin(ctx.from.id) || !Object.hasOwn(MINI_APP_BOOKS, bookId)) return ctx.reply(LINK_UNAVAILABLE);
       return openHomework(ctx, bookId, makeBookAssignment(ctx.from.id, bookId));
     }
 
     const bookId = assignedBook(payload, ctx.from.id, assignableBook);
     if (!bookId) return ctx.reply(LINK_UNAVAILABLE);
-    if (getPrivateBook(bookId)) return openHomework(ctx, bookId, payload);
+    if (Object.hasOwn(MINI_APP_BOOKS, bookId)) return openHomework(ctx, bookId, payload);
 
     ctx.state.personalBookAccess = true;
     return ctx.reply(BOOKS[bookId].title + "\n\nChoose a chapter:", await chapterMenu(ctx, bookId));
@@ -308,7 +319,7 @@ bot.command("books", (ctx) => {
     return ctx.reply(text, options);
   }
 
-  const rows = Object.entries({ ...privateBooks, ...BOOKS }).map(([bookId, book]) => [
+  const rows = Object.entries({ ...MINI_APP_BOOKS, ...BOOKS }).map(([bookId, book]) => [
     Markup.button.callback(book.subtitle || book.title, "issue:" + bookId)
   ]);
   return ctx.reply("Choose a book to create a personal access link.", Markup.inlineKeyboard(rows));
