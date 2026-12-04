@@ -181,13 +181,13 @@ function studentReceipt({ id, savedAt, delivery }) {
   return { id, savedAt, delivery };
 }
 
-async function submission(bookId, student, body, res, browser) {
+async function submission(bookId, student, body, res) {
   const { action, chapterId, parts: supplied, game, workId } = body;
   if (typeof chapterId !== "string" || !LESSON_ID_PATTERN.test(chapterId)) {
     return res.status(400).json({ error: "request" });
   }
 
-  const scope = { bookId, chapterId, userId: student.id, browser };
+  const scope = { bookId, chapterId, userId: student.id };
   if (action === "retry-submission") {
     const last = await retryHomework(scope, workId);
     return last ? res.status(200).json(studentReceipt(last)) : res.status(404).json({ error: "submission" });
@@ -254,7 +254,7 @@ module.exports = async function homework(req, res) {
 
   if (action === "submit" || action === "retry-submission") {
     try {
-      return await submission(bookId, student, req.body, res, Boolean(browser));
+      return await submission(bookId, student, req.body, res);
     } catch {
       return res.status(503).json({ error: "submission-unavailable" });
     }

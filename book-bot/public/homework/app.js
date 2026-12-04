@@ -46,7 +46,9 @@
       }
       if (payload.error === "empty-work") throw new Error("Add an answer or play a game before submitting.");
       if (action === "submit" || action === "retry-submission") {
-        if (response.status === 401) throw new Error("Reopen the lesson from Telegram before submitting.");
+        if (response.status === 401) throw new Error(catalog?.browser
+          ? "Reopen your browser invitation before submitting."
+          : "Reopen the lesson from Telegram before submitting.");
         if (response.status === 403) throw new Error("This link belongs to another Telegram account.");
         throw new Error("Homework submission is temporarily unavailable. Try again shortly.");
       }
@@ -520,13 +522,9 @@
     work.append(actions, status);
 
     function displayReceipt(value) {
-      retry.hidden = value?.delivery !== "pending";
+      retry.hidden = !value || value.delivery === "delivered";
       if (!value) {
         status.textContent = "Your homework will be sent to your teacher.";
-        return;
-      }
-      if (value.delivery === "submitted") {
-        status.textContent = "Homework submitted. Work ID " + value.id.slice(0, 12) + ".";
         return;
       }
       status.textContent = value.delivery === "delivered"
