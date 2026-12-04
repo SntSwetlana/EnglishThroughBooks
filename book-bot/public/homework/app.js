@@ -781,7 +781,7 @@
       telegram = window.Telegram?.WebApp;
     }
     telegram?.ready();
-    if (!telegram?.initData && window.browserLibrary.openLink(main)) return;
+    if (!telegram?.initData && window.browserLibrary.openLink(main, start)) return;
     home.addEventListener("click", () => go());
     telegram?.BackButton?.onClick(telegramBack);
     window.addEventListener("popstate", () => catalog && render());

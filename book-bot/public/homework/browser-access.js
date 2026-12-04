@@ -93,7 +93,7 @@
     panel.append(button("Teacher sign-in", () => signIn(container)));
   }
 
-  function openLink(container) {
+  function openLink(container, onActivated) {
     const fragment = new URLSearchParams(location.hash.slice(1));
     const invite = fragment.get("invite");
     const setup = fragment.get("setup");
@@ -113,7 +113,8 @@
       status.textContent = "";
       try {
         await access("redeem", { code: invite });
-        returnToLibrary();
+        history.replaceState(null, "", location.pathname);
+        await onActivated();
       } catch (error) {
         status.textContent = error.message;
         open.disabled = false;
