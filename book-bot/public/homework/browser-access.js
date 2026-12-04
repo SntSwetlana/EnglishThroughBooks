@@ -87,7 +87,13 @@
     });
   }
 
-  async function openLink(container) {
+  function showAccess(container) {
+    const panel = screen(container, "Open your book",
+      "Open the full personal invitation sent by your teacher. If you did not receive one, ask your teacher for a student link.");
+    panel.append(button("Teacher sign-in", () => signIn(container)));
+  }
+
+  function openLink(container) {
     const fragment = new URLSearchParams(location.hash.slice(1));
     const invite = fragment.get("invite");
     const setup = fragment.get("setup");
@@ -99,14 +105,21 @@
     }
     if (!invite) return false;
 
-    const panel = screen(container, "Open your book", "Opening your personal invitation…");
-    try {
-      await access("redeem", { code: invite });
-      returnToLibrary();
-    } catch (error) {
-      panel.querySelector(".task-copy").textContent = error.message;
-      panel.append(button("Back to the library", returnToLibrary));
-    }
+    const panel = screen(container, "Open your book",
+      "Activate your student invitation in the browser you will use for your lessons.");
+    const status = statusLine();
+    const open = button("Activate invitation", async () => {
+      open.disabled = true;
+      status.textContent = "";
+      try {
+        await access("redeem", { code: invite });
+        returnToLibrary();
+      } catch (error) {
+        status.textContent = error.message;
+        open.disabled = false;
+      }
+    }, "primary");
+    panel.append(open, status);
     return true;
   }
 
@@ -179,5 +192,5 @@
     return bar;
   }
 
-  window.browserLibrary = { openLink, signIn, controls };
+  window.browserLibrary = { openLink, showAccess, controls };
 })();

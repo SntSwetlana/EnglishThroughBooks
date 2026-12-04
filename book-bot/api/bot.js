@@ -357,8 +357,10 @@ bot.command("narniaweb", async (ctx) => {
   try {
     const url = await makeInvitation("Narnia", ctx.payload);
     if (!url) return ctx.reply("Use /narniaweb <student name> (up to 100 characters).");
-    return ctx.reply(url + "\n\nSend this link to your student. They can open it in one browser within seven days.", {
-      link_preview_options: { is_disabled: true }
+    return ctx.reply(url + "\n\nCopy and send the full link to your student. They can activate it in one browser within seven days.", {
+      entities: [{ type: "url", offset: 0, length: url.length }],
+      link_preview_options: { is_disabled: true },
+      reply_markup: { inline_keyboard: [[{ text: "Copy student link", copy_text: { text: url } }]] }
     });
   } catch {
     return ctx.reply("Browser invitations are temporarily unavailable. Try again shortly.");

@@ -781,7 +781,7 @@
       telegram = window.Telegram?.WebApp;
     }
     telegram?.ready();
-    if (!telegram?.initData && await window.browserLibrary.openLink(main)) return;
+    if (!telegram?.initData && window.browserLibrary.openLink(main)) return;
     home.addEventListener("click", () => go());
     telegram?.BackButton?.onClick(telegramBack);
     window.addEventListener("popstate", () => catalog && render());
@@ -791,7 +791,7 @@
       document.title = catalog.book.title + " Literature Lab";
       await render();
     } catch (error) {
-      if (error.signIn && !telegram?.initData) window.browserLibrary.signIn(main);
+      if (error.signIn && !telegram?.initData) window.browserLibrary.showAccess(main);
       else showNotice(error.message);
     }
   }
