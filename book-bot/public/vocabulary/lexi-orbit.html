@@ -256,11 +256,17 @@ function englishVoices() {
   return (speech?.getVoices?.() ?? []).filter(voice => /^en(?:[-_]|$)/i.test(voice.lang));
 }
 
+function samanthaVoice(voices) {
+  return voices.find(voice => /^samantha$/i.test(voice.name.trim())) ??
+    voices.find(voice => /^samantha\s*\(/i.test(voice.name.trim()) || /(?:^|\.)samantha(?:\.|$)/i.test(voice.voiceURI));
+}
+
 function initVoicePicker() {
   const selector = $('#termVoice');
   const refresh = () => {
     const voices = englishVoices().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
-    selector.replaceChildren(new Option('Default English voice', ''), ...voices.map(voice =>
+    const defaultLabel = samanthaVoice(voices) ? 'Samantha (default)' : 'Default English voice';
+    selector.replaceChildren(new Option(defaultLabel, ''), ...voices.map(voice =>
       new Option(voice.name + ' (' + voice.lang + ')', voice.voiceURI)));
     selector.value = voices.some(voice => voice.voiceURI === voiceURI) ? voiceURI : '';
     selector.disabled = !voices.length;
@@ -277,7 +283,8 @@ function initVoicePicker() {
 
 function speak(pair) {
   if (!sound || !speech || mode === 'blast') return;
-  const voice = englishVoices().find(item => item.voiceURI === voiceURI);
+  const voices = englishVoices();
+  const voice = voices.find(item => item.voiceURI === voiceURI) ?? samanthaVoice(voices);
   const utterance = new SpeechSynthesisUtterance(pair[0]);
   if (voice) utterance.voice = voice;
   utterance.lang = voice?.lang || 'en-GB';
