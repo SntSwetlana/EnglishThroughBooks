@@ -45,6 +45,8 @@
     let words = [];
     let revision = 0;
     let ready = false;
+    let definitionLanguage;
+    try { definitionLanguage = localStorage.getItem("lexi-definition-language-v1"); } catch {}
 
     function countWords() {
       count.textContent = words.filter(({ id }) => known.has(id)).length + " of " + words.length + " words known";
@@ -57,7 +59,7 @@
     function sendDeck() {
       if (!ready) return;
       tellGame({
-        type: "lexi-deck", revision: ++revision,
+        type: "lexi-deck", revision: ++revision, definitionLanguage,
         title: scope.value === "all" ? deckTitle : deckTitle + " · Part " + scope.value,
         pairs: words.map(({ word, meaning }) => [word, meaning]),
         cardDefinitions: words.map(({ definition, translation, ru, en, meaning }) =>
@@ -90,7 +92,10 @@
         ready = true;
         sendDeck();
       } else if (data?.revision === revision) {
-        if (data.type === "lexi-known" && Number.isInteger(data.index) && words[data.index]) {
+        if (data.type === "lexi-definition-language" && (data.language === "en" || data.language === "ru")) {
+          definitionLanguage = data.language;
+          try { localStorage.setItem("lexi-definition-language-v1", definitionLanguage); } catch {}
+        } else if (data.type === "lexi-known" && Number.isInteger(data.index) && words[data.index]) {
           known.add(words[data.index].id);
           model.answers.known = Array.from(known);
           model.save();
@@ -124,7 +129,7 @@
     });
     setWords();
     panel.append(node("h2", "Lexi Orbit"), controls, dictionary);
-    frame.src = "/vocabulary/lexi-orbit.html?embedded=1&v=3";
+    frame.src = "/vocabulary/lexi-orbit.html?embedded=1&v=4";
     container.append(panel, frame);
 
     return () => {
