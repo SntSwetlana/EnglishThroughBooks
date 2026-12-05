@@ -60,6 +60,10 @@
         type: "lexi-deck", revision: ++revision,
         title: scope.value === "all" ? deckTitle : deckTitle + " · Part " + scope.value,
         pairs: words.map(({ word, meaning }) => [word, meaning]),
+        cardDefinitions: words.map(({ definition, translation, ru, en, meaning }) =>
+          Object.fromEntries([meaning, translation, definition, ru, en]
+            .filter(value => typeof value === "string" && value.trim())
+            .map(value => [/\p{Script=Cyrillic}/u.test(value) ? "ru" : "en", value]))),
         known: words.flatMap(({ id }, index) => known.has(id) ? [index] : []),
         record: Number.isSafeInteger(model.answers.record) ? model.answers.record : 0,
         visible: !document.hidden
@@ -120,7 +124,7 @@
     });
     setWords();
     panel.append(node("h2", "Lexi Orbit"), controls, dictionary);
-    frame.src = "/vocabulary/lexi-orbit.html?embedded=1&v=2";
+    frame.src = "/vocabulary/lexi-orbit.html?embedded=1&v=3";
     container.append(panel, frame);
 
     return () => {

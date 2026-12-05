@@ -38,14 +38,15 @@ header{gap:10px}.config-status{color:#827a98;padding:0 7px 16px;font-size:12px}.
 #matchHistoryEntries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;overflow-wrap:anywhere}
 #matchHistoryEntries ul{margin:.35rem 0;padding-inline-start:1.25rem}
 #matchHistoryEntries p{margin:.35rem 0}
+.card-definition-language{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;margin:.85rem 0}
 </style></head><body>
 <header><a class="brand" href="#" aria-label="Home">✳ <span>lexi<span class="light">orbit</span><sup>PLAY</sup></span></a><span class="header-note">OFFLINE EDITION</span><button id="loadIni" class="small">↑ Load INI</button><button id="downloadIni" class="small">↓ Download INI</button><input id="iniFile" type="file" accept=".ini,text/plain" hidden><button id="edit" class="small">＋ My decks</button></header>
 <main><div class="intro"><div><div class="eyebrow">YOUR VOCABULARY PLAYGROUND</div><h1>Words that<br><em>stay with you.</em></h1><p>Discover, remember and play. One word at a time.</p></div><div class="orbit" aria-hidden="true"><div class="ring"></div><span class="planet">Aa<span>✦</span></span><span class="tag one">curiosity ↗</span><span class="tag two">curiosity</span><span class="spark">✧</span></div></div>
-<div class="config-status" id="configStatus" role="status"></div><section class="workspace"><div class="deckbar"><div><label for="deck">YOUR DECK</label><select id="deck"></select></div><div class="deck-meta"><span id="wordcount"></span><span class="dot">•</span><span id="mastered"></span></div><button class="icon" id="reverse" title="Reverse word and definition">Word → definition</button><button class="icon" id="sound" title="Read words aloud">♫ Sound</button></div>
+<div class="config-status" id="configStatus" role="status"></div><section class="workspace"><div class="deckbar"><div><label for="deck">YOUR DECK</label><select id="deck"></select></div><div class="deck-meta"><span id="wordcount"></span><span class="dot">•</span><span id="mastered"></span></div><button class="icon" id="reverse" title="Reverse word and definition">Word → definition</button><button class="icon" id="sound" title="Sound effects and pronunciation">♫ Sound</button></div>
 <nav class="modes" aria-label="Study modes"><button data-mode="cards" class="active"><span>▱</span><b>Flashcards</b><small>Get to know the words</small></button><button data-mode="learn"><span>✧</span><b>Learn</b><small>Practise active recall</small></button><button data-mode="match"><span>⊞</span><b>Match</b><small>Find the matching definition</small></button><button data-mode="blast"><span>↗</span><b>Blast</b><small>Vocabulary in motion</small></button></nav>
 <div class="playhead"><div><span id="modebadge">01 / DISCOVER</span><h2 id="modetitle">Explore the words</h2></div><button id="restart" class="textbutton">↻ Restart</button></div><section id="stage" aria-live="polite"></section>
 </section><footer><span>✦ A little practice goes a long way.</span><span>MADE FOR CURIOUS MINDS</span></footer></main>
-<dialog id="editor"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div class="eyebrow">MAKE IT YOURS</div><h2>Your vocabulary collection</h2><p>Paste one word and definition per line, separated by a tab, a semicolon or an em dash.</p><label for="deckname">Deck name</label><input id="deckname" maxlength="80" placeholder="Example: Chapter 1"><label for="pairs">Words and definitions</label><textarea id="pairs" rows="10" placeholder="curiosity — curiosity&#10;remarkable — worth noticing"></textarea><p id="importError" role="alert"></p><div class="editor-actions"><button id="save" class="primary">Save deck</button><button id="export" class="small">↓ Export</button><button id="delete" class="small danger">Delete deck</button></div><p class="note">Decks and progress are saved in this browser. Export the deck to move it to another device.</p></dialog>
+<dialog id="editor"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div class="eyebrow">MAKE IT YOURS</div><h2>Your vocabulary collection</h2><p>Paste one term and definition per line, separated by a tab, semicolon or dash. For both languages, use three tab-separated columns: term, first definition, second definition.</p><label for="deckname">Deck name</label><input id="deckname" maxlength="80" placeholder="Example: Chapter 1"><label for="pairs">Words and definitions</label><textarea id="pairs" rows="10" placeholder="curiosity — curiosity&#10;remarkable — worth noticing"></textarea><p id="importError" role="alert"></p><div class="editor-actions"><button id="save" class="primary">Save deck</button><button id="export" class="small">↓ Export</button><button id="delete" class="small danger">Delete deck</button></div><p class="note">Decks and progress are saved in this browser. Export the deck to move it to another device.</p></dialog>
 <script>/* PLANET_MOTION_START */
 /*
  */
@@ -249,10 +250,92 @@ function selectors(){$('#deck').innerHTML=decks.map(d=>`<option value="${esc(d.i
 function speak(p){if(sound&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(p[0]);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}}
 function clean(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();stage.classList.remove('blast-stage','paused');document.body.classList.remove('blast-active');if(typeof blastRunning!=='undefined')blastRunning=false;session++;if('speechSynthesis' in window)speechSynthesis.cancel()}
 function setMode(m){clean();matchHiddenAt=0;mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));const labels={cards:['01 / DISCOVER','Explore the words'],learn:['02 / REMEMBER','Learn the meanings'],match:['03 / CONNECT','Find the pairs'],blast:['04 / REACT','Play Blast']};$('#modebadge').textContent=labels[m][0];$('#modetitle').textContent=labels[m][1];({cards:initCards,learn:initLearn,match:initMatch,blast:initBlast})[m]()}
+const sampleDefinitions = {
+  curiosity: ['the desire to find out more', 'любопытство'],
+  remarkable: ['unusual enough to notice', 'замечательный'],
+  wander: ['walk without a fixed direction', 'бродить'],
+  glimpse: ['a brief look', 'мимолётный взгляд'],
+  astonished: ['very surprised', 'изумлённый'],
+  reluctant: ['unwilling to do something', 'неохотный'],
+  thoroughly: ['completely or with great care', 'тщательно'],
+  eventually: ['in the end, after some time', 'в конце концов'],
+  peculiar: ['strange or unusual', 'своеобразный'],
+  delightful: ['very pleasant or enjoyable', 'восхитительный'],
+  nevertheless: ['despite what was just said', 'тем не менее'],
+  cherish: ['value and care for deeply', 'дорожить'],
+  simile: ['a comparison using “like” or “as”', 'сравнение'],
+  metaphor: ['describing one thing as another to suggest a likeness', 'метафора'],
+  personification: ['giving human qualities to something non-human', 'олицетворение'],
+  hyperbole: ['deliberate exaggeration for effect', 'гипербола'],
+  foreshadowing: ['hints about what will happen later', 'предвосхищение событий'],
+  imagery: ['language that appeals to the senses', 'образность'],
+  irony: ['a contrast between what is expected or said and what is true', 'ирония'],
+  alliteration: ['repetition of an initial sound in nearby words', 'аллитерация'],
+  onomatopoeia: ['a word that imitates the sound it describes', 'звукоподражание'],
+  symbolism: ['using something to represent an idea beyond its literal meaning', 'символизм']
+};
+let cardLanguage;
+
+function definitionLanguage(text) {
+  return /\p{Script=Cyrillic}/u.test(text) ? 'ru' : 'en';
+}
+
+function cardDefinition(id, language) {
+  const [term, primary] = pairs()[id];
+  const supplied = deck().cardDefinitions?.[id]?.[language];
+  if (typeof supplied === 'string' && supplied.trim()) return supplied;
+  if (definitionLanguage(primary) === language) return primary;
+  if (defaults.some(({ id: defaultId }) => defaultId === current) && Object.hasOwn(sampleDefinitions, term)) {
+    const example = sampleDefinitions[term];
+    if (example.includes(primary)) return example[language === 'en' ? 0 : 1];
+  }
+  return '';
+}
+
+function deckEditorText() {
+  return pairs().map(([term, primary], id) => {
+    const alternate = cardDefinition(id, definitionLanguage(primary) === 'ru' ? 'en' : 'ru');
+    return (alternate ? [term, primary, alternate] : [term, primary]).join('\t');
+  }).join('\n');
+}
+
+function readDeckRows(lines) {
+  const out = [], cardDefinitions = [], invalid = [];
+  lines.forEach((line, index) => {
+    const columns = line.split('\t').map(value => value.trim());
+    if (columns.length === 3 && columns.every(Boolean) && definitionLanguage(columns[1]) !== definitionLanguage(columns[2])) {
+      const [term, primary, alternate] = columns;
+      out.push([term, primary]);
+      cardDefinitions.push({ [definitionLanguage(alternate)]: alternate });
+      return;
+    }
+    const [term, ...meaning] = line.split(/\t|\s+[—–]\s+|;/);
+    if (!term.trim() || !meaning.join(' ').trim()) {
+      invalid.push(index + 1);
+      return;
+    }
+    out.push([term.trim(), meaning.join(' ; ').trim()]);
+    cardDefinitions.push(null);
+  });
+  return { out, cardDefinitions, invalid };
+}
+
 function initCards(){order=pairs().map((_,i)=>i);index=0;flipped=false;card()}
-function card(){const id=order[index],p=pairs()[id];stage.innerHTML=`<button class="flash ${flipped?'back':''}" id="flip"><span class="lang">${flipped?'DEFINITION':'WORD'} · ${rev?'Definition → word':'Word → definition'}</span><span class="word">${esc(flipped?back(p):front(p))}</span><span class="hint">↻ Tap to flip</span></button><div class="cardcontrols"><button class="round" id="prev" aria-label="Previous card">←</button><span class="counter">${index+1} <span style="color:#c4c8cf">/ ${order.length}</span></span><button class="round" id="next" aria-label="Next card">→</button></div><div class="cardbottom"><button class="textbutton" id="shuffle">⤨ Shuffle</button><button class="textbutton" id="know">${known().includes(id)?'✓ Already known':'✓ I know this word'}</button><button class="textbutton" id="listen">♫ Listen</button></div><p class="keyboard">Space to flip · Arrow keys to browse</p>`;
-$('#flip').onclick=()=>{playEffect('page');flipped=!flipped;card();if(!flipped)speak(p)};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#shuffle').onclick=()=>{playEffect('page');order=shuffle(order);index=0;flipped=false;card()};$('#know').onclick=()=>{mark(id);move(1)};$('#listen').onclick=()=>{const previous=sound;sound=true;speak(p);sound=previous}}
-function move(n){playEffect('page');index=(index+n+order.length)%order.length;flipped=false;card();speak(pairs()[order[index]])}
+function card(){const id=order[index],p=pairs()[id];
+const language = cardLanguage ?? (cardDefinition(id, 'en') ? 'en' : 'ru');
+const showsDefinition = flipped !== rev;
+const definition = cardDefinition(id, language);
+const cardText = showsDefinition ? definition || 'No ' + (language === 'en' ? 'English' : 'Russian') + ' definition for this card.' : p[0];
+stage.innerHTML=`<button class="flash ${flipped?'back':''}" id="flip"><span class="lang">${showsDefinition?'DEFINITION':'TERM'} · ${rev?'Definition → term':'Term → definition'}</span><span class="word" lang="${showsDefinition && definition ? language : 'en'}">${esc(cardText)}</span><span class="hint">↻ Tap to flip</span></button><div class="cardcontrols"><button class="round" id="prev" aria-label="Previous card">←</button><span class="counter">${index+1} <span style="color:#c4c8cf">/ ${order.length}</span></span><button class="round" id="next" aria-label="Next card">→</button></div><label class="card-definition-language" for="definitionLanguage">Definition language <select id="definitionLanguage"><option value="en">English</option><option value="ru">Russian</option></select></label><div class="cardbottom"><button class="textbutton" id="shuffle">⤨ Shuffle</button><button class="textbutton" id="know">${known().includes(id)?'✓ Already known':'✓ I know this word'}</button><button class="textbutton" id="listen">♫ Listen to term</button></div><p class="keyboard">Space to flip · Arrow keys to browse</p>`;
+const languageSelect = $('#definitionLanguage');
+languageSelect.value = language;
+languageSelect.onchange = event => {
+  cardLanguage = event.currentTarget.value;
+  card();
+  $('#definitionLanguage').focus();
+};
+$('#flip').onclick=()=>{playEffect('page');flipped=!flipped;card();if(flipped === rev)speak(p)};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#shuffle').onclick=()=>{playEffect('page');order=shuffle(order);index=0;flipped=false;card()};$('#know').onclick=()=>{mark(id);move(1)};$('#listen').onclick=()=>{playEffect('click');const previous=sound;sound=true;speak(p);sound=previous}}
+function move(n){playEffect('page');index=(index+n+order.length)%order.length;flipped=false;card();if(!rev)speak(pairs()[order[index]])}
 const learnText = {"learned":"learned","round":"Round","left":"left","choose":"Choose the matching answer","correct":"✓ Correct!","missed":"You’ll see this card again. The correct answer is ","finished":"You finished the deck!","answers":"answers","mistakes":"mistakes","type":"Write the term for this definition","term":"Term","check":"Check","written":"Writing test finished","writingMissed":"Correct spelling: "};
 let queue = [], retryQueue = [], round = 1, learned = 0, attempts = 0, wrong = 0;
 let writingQueue = [], writingCorrect = 0;
@@ -267,6 +350,7 @@ function initLearn(){
 }
 
 function studyChoices(title, summary) {
+  playEffect('complete');
   stage.innerHTML = `<div class="result"><div class="big">✦</div><h2 tabindex="-1">${esc(title)}</h2><p>${esc(summary)}</p>
     <div class="study-actions"><button class="textbutton" id="retryLearn">Try one more time</button><button class="primary" id="testWriting">Test your writing</button></div></div>`;
   stage.querySelector('h2').focus();
@@ -372,18 +456,12 @@ function writingQuestion(playTransition) {
     checkButton.click();
   };
 }
-const matchText = document.documentElement.lang === 'en' ? {
+const matchText = {
   mastery: 'Pairs mastered', round: 'Round', correct: 'Correct', errors: 'Incorrect',
   history: 'Round history', current: 'Latest round', empty: 'No attempts yet.',
   guide: 'Match each term with its definition. Three correct matches in a row master a pair.',
   perfect: 'Well done! You mastered every pair.', again: 'Play again?',
   play: 'Play again', stop: 'Finish', next: 'Next round starting…'
-} : {
-  mastery: 'Пар усвоено', round: 'Раунд', correct: 'Правильно', errors: 'Ошибки',
-  history: 'История раундов', current: 'Последний раунд', empty: 'Пока нет попыток.',
-  guide: 'Соединяй термины с определениями. Три правильных совпадения подряд закрепляют пару.',
-  perfect: 'Отлично! Все пары усвоены.', again: 'Сыграть ещё раз?',
-  play: 'Сыграть снова', stop: 'Закончить', next: 'Начинается следующий раунд…'
 };
 let matchPending = [], matchStreaks = [], matchRounds = [], matchMastered = 0, matchStart = 0;
 let matchHistoryOpen = false, matchHistoryValue = 'latest';
@@ -445,6 +523,7 @@ function bindMatchHistory() {
 }
 
 function finishMatch() {
+  playEffect('complete');
   stage.innerHTML = `${matchProgress()}<div class="result"><div class="big">✧</div>
     <h2 tabindex="-1">${matchText.perfect}</h2><p id="matchAgainQuestion">${matchText.again}</p>
     <div class="study-actions" id="matchFinishActions">
@@ -595,11 +674,46 @@ const shipSVG=`<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy=
 function initBlast(){blastRunning=false;stage.classList.remove('blast-stage');document.body.classList.remove('blast-active');stage.innerHTML=`<div class="blast-start new-blast-start"><div class="mini-rocket">✦</div><h3>Blast: vocabulary in orbit</h3><p>Choose the right target as the planets move.<br>+${cfg.correct_score} for a correct answer · −${cfg.wrong_penalty} for an incorrect answer · +${cfg.remaining_planet_bonus} for each planet left at the end of the level</p><div class="blast-settings"><fieldset><legend>Choose what to match</legend><label><input type="radio" name="blastTarget" value="translation" ${!rev?'checked':''}><span>Aim at definitions<small>The word appears above</small></span></label><label><input type="radio" name="blastTarget" value="english" ${rev?'checked':''}><span>Aim at words<small>The definition appears above</small></span></label></fieldset><label class="level-setting" for="blastStep">Points to advance<select id="blastStep">${[...new Set([cfg.points_per_level,50,100,200])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===cfg.points_per_level?'selected':''}>${n} points</option>`).join('')}</select></label></div><button id="launch" class="primary">Start Blast</button><small>Level symbols from level 2 · Keys 1–4 to fire · Esc to pause</small></div>`;$('#launch').onclick=()=>{blastTarget=document.querySelector('input[name="blastTarget"]:checked').value;rev=blastTarget==='english';blastLevelStep=Number($('#blastStep').value);meta();startBlast()}}
 function startBlast(){clean();score=0;blastStreak=0;blastHits=0;blastErrors=0;blastRound=0;blastLevel=1;blastLevelProgress=0;blastBonus=0;blastPool=[];blastLast=-1;blastPaused=false;blastLocked=false;blastRunning=true;blastRemaining=cfg.duration_seconds*1000;blastDeadline=performance.now()+blastRemaining;stage.classList.add('blast-stage');document.body.classList.add('blast-active');stage.innerHTML=`<div class="blast-top"><button id="blastExit" aria-label="Exit Blast"><svg viewBox="0 0 24 24"><path d="m14 5 5-2-2 5-6 6-4-4ZM7 10l-4 1 3 3m5 0-1 5-3-3m-1 0-3 5 5-3"/></svg> <b>Blast</b> ⌄</button><strong>${esc(deck().name)}</strong><div><button id="blastPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="blastRecord" aria-label="High score"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 14v7m-4 0h8"/></svg></button><button id="blastSound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM16 8q5 4 0 8m3-11q8 7 0 14"/></svg></button><button id="blastClose" aria-label="Close Blast">×</button></div></div><div class="blast-prompt"><span id="blastWord"></span><div class="blast-timebar"><i id="blastTimebar"></i></div></div><div class="cosmos" id="cosmos"><div class="space-path path-a"></div><div class="space-path path-b"></div><div class="space-stars" aria-hidden="true"></div><div class="blast-time" id="blastTime">${cfg.duration_seconds}</div><div id="blastLevelSymbol" class="level-symbol" hidden></div><div id="blastLevelNotice" role="status"></div><div id="rocks"></div><div class="ship" id="ship">${shipSVG}</div><div id="blastMessage" role="status"></div><div class="blast-hud"><div class="level-hud"><b id="blastLevel">Lvl 1</b><b id="blastXP">0/50</b><div class="hud-track"><i id="blastXPbar"></i></div><small id="blastScore">0 points</small></div><div class="streak-hud"><b id="blastStreak">Streak: 0</b><div class="hud-track"><i id="blastStreakbar"></i></div><small>Keys 1–4 to fire · Esc to pause</small></div></div><div id="blastModal"></div></div>`;$('#blastExit').onclick=$('#blastClose').onclick=()=>setMode('cards');$('#blastPause').onclick=()=>toggleBlastPause();$('#blastRecord').onclick=()=>toggleBlastPause(true);$('#blastSound').onclick=()=>{sound=!sound;meta();$('#blastSound').setAttribute('aria-pressed',String(sound))};$('#blastSound').setAttribute('aria-pressed',String(sound));blastHUD();blastQuestion();blastResize=new ResizeObserver(layoutPlanets);blastResize.observe($('#cosmos'));blastMotionTime=0;blastRAF=requestAnimationFrame(movePlanets);timer=setInterval(()=>{if(blastPaused)return;blastRemaining=Math.max(0,blastDeadline-performance.now());$('#blastTime').textContent=Math.ceil(blastRemaining/1000);$('#blastTimebar').style.width=blastRemaining/(cfg.duration_seconds*10)+'%';if(!blastRemaining)endBlast()},50)}
 function blastQuestion(){if(!blastRunning)return;blastLocked=false;if(!blastPool.length)blastPool=shuffle(pairs().map((_,i)=>i));if(blastPool.length>1&&blastPool[0]===blastLast)[blastPool[0],blastPool[1]]=[blastPool[1],blastPool[0]];const id=blastPool.shift();blastLast=id;$('#blastWord').textContent=front(pairs()[id]);const answers=options(id);$('#rocks').innerHTML=answers.map((v,i)=>`<button class="space-rock rock-${i}" data-answer="${esc(v)}" aria-label="${i+1}. ${esc(v)}"><span class="rock-art">${rockSVG.replaceAll('id="rock"','id="rock-'+i+'"').replaceAll('url(#rock)','url(#rock-'+i+')')}</span><span class="rock-label">${esc(v)}</span><small>${i+1}</small></button>`).join('');const elements=[...document.querySelectorAll('.space-rock')];elements.forEach(el=>el.onclick=()=>shootRock(el,id));bindMovingPlanets(elements);speak(pairs()[id])}
-function shootRock(b,id){if(blastLocked||blastPaused||!blastRunning||b.disabled)return;blastLocked=true;const round=++blastRound;const field=$('#cosmos').getBoundingClientRect(),target=b.getBoundingClientRect(),ship=$('#ship'),x=field.width/2,y=field.height-60,tx=target.left-field.left+target.width/2,ty=target.top-field.top+target.height/2,angle=Math.atan2(tx-x,y-ty)*180/Math.PI;ship.style.transform=`translateX(-50%) rotate(${angle}deg)`;const laser=document.createElement('i');laser.className='laser';laser.style.cssText=`left:${x}px;top:${y}px;height:${Math.hypot(tx-x,ty-y)}px;transform:translateX(-50%) rotate(${angle}deg)`;$('#cosmos').appendChild(laser);const ok=b.dataset.answer===back(pairs()[id]);notifyLesson("lexi-attempt",{mode:"blast",correct:ok});delay=setTimeout(()=>{laser.remove();if(!blastRunning||round!==blastRound)return;if(ok){blastStreak++;blastHits++;score+=cfg.correct_score;blastLevelProgress+=cfg.correct_score;mark(id);b.classList.add('destroyed');let advanced=false;if(blastLevelProgress>=blastLevelStep){const remaining=[...document.querySelectorAll('.space-rock')].filter(el=>el!==b&&!el.classList.contains('destroyed')),bonus=remaining.length*cfg.remaining_planet_bonus;score+=bonus;blastBonus+=bonus;blastLevelProgress=0;blastLevel++;advanced=true;remaining.forEach(el=>{el.classList.add('bonus-collected');const label=document.createElement('span');label.className='planet-bonus';label.textContent='+'+cfg.remaining_planet_bonus;el.appendChild(label)});$('#blastMessage').textContent=`+${cfg.correct_score} · Bonus +${bonus} (${remaining.length} × ${cfg.remaining_planet_bonus})`}else $('#blastMessage').textContent='+'+cfg.correct_score+' ✦';blastHUD(advanced);if(!blastPaused)tone(true);delay=setTimeout(()=>{if(!blastRunning)return;$('#blastMessage').textContent='';blastQuestion()},advanced?1450:430)}else{blastErrors++;blastStreak=0;score-=cfg.wrong_penalty;blastLevelProgress-=cfg.wrong_penalty;b.classList.add('miss');b.disabled=true;$('#blastMessage').textContent='−'+cfg.wrong_penalty+' · Try a different target';blastHUD();if(!blastPaused)tone(false);delay=setTimeout(()=>{blastLocked=false;b.classList.remove('miss');if($('#blastMessage'))$('#blastMessage').textContent=''},400)}},170)}
+function shootRock(b,id){if(blastLocked||blastPaused||!blastRunning||b.disabled)return;blastLocked=true;const round=++blastRound;const field=$('#cosmos').getBoundingClientRect(),target=b.getBoundingClientRect(),ship=$('#ship'),x=field.width/2,y=field.height-60,tx=target.left-field.left+target.width/2,ty=target.top-field.top+target.height/2,angle=Math.atan2(tx-x,y-ty)*180/Math.PI;ship.style.transform=`translateX(-50%) rotate(${angle}deg)`;const laser=document.createElement('i');laser.className='laser';laser.style.cssText=`left:${x}px;top:${y}px;height:${Math.hypot(tx-x,ty-y)}px;transform:translateX(-50%) rotate(${angle}deg)`;$('#cosmos').appendChild(laser);const ok=b.dataset.answer===back(pairs()[id]);notifyLesson("lexi-attempt",{mode:"blast",correct:ok});delay=setTimeout(()=>{laser.remove();if(!blastRunning||round!==blastRound)return;if(ok){blastStreak++;blastHits++;score+=cfg.correct_score;blastLevelProgress+=cfg.correct_score;mark(id);b.classList.add('destroyed');let advanced=false;if(blastLevelProgress>=blastLevelStep){const remaining=[...document.querySelectorAll('.space-rock')].filter(el=>el!==b&&!el.classList.contains('destroyed')),bonus=remaining.length*cfg.remaining_planet_bonus;score+=bonus;blastBonus+=bonus;blastLevelProgress=0;blastLevel++;advanced=true;remaining.forEach(el=>{el.classList.add('bonus-collected');const label=document.createElement('span');label.className='planet-bonus';label.textContent='+'+cfg.remaining_planet_bonus;el.appendChild(label)});$('#blastMessage').textContent=`+${cfg.correct_score} · Bonus +${bonus} (${remaining.length} × ${cfg.remaining_planet_bonus})`}else $('#blastMessage').textContent='+'+cfg.correct_score+' ✦';blastHUD(advanced);if(!blastPaused)tone(true);delay=setTimeout(()=>{if(!blastRunning)return;$('#blastMessage').textContent='';blastQuestion()},advanced?1450:430)}else{blastErrors++;blastStreak=0;score-=cfg.wrong_penalty;blastLevelProgress-=cfg.wrong_penalty;b.classList.add('miss');b.disabled=true;$('#blastMessage').textContent='−'+cfg.wrong_penalty+' · Try a different target';blastHUD();delay=setTimeout(()=>{blastLocked=false;b.classList.remove('miss');if($('#blastMessage'))$('#blastMessage').textContent=''},400)}},170)}
 function blastHUD(advanced=false){$('#blastLevel').textContent='Lvl '+blastLevel;$('#blastXP').textContent=blastLevelProgress+' / '+blastLevelStep;$('#blastXP').title='Points in this level';$('#blastXPbar').style.width=Math.max(0,blastLevelProgress)/blastLevelStep*100+'%';$('#blastScore').textContent=score+' points';$('#blastStreak').textContent='Streak: '+blastStreak;$('#blastStreakbar').style.width=Math.min(blastStreak*10,100)+'%';updateLevelSymbol(advanced)}
 function toggleBlastPause(record=false){if(!blastRunning)return;if(!blastPaused){blastRemaining=Math.max(0,blastDeadline-performance.now());blastPaused=true;stage.classList.add('paused');$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✦</span><h2>${record?'Your best: '+blastRecord+' points':'Flight paused'}</h2><p>The timer is paused. Ready to continue?</p><button class="primary" id="resumeBlast">Resume</button><button class="space-secondary" id="leaveBlast">Exit</button></div></div>`;$('#resumeBlast').onclick=()=>toggleBlastPause();$('#leaveBlast').onclick=()=>setMode('cards')}else{blastPaused=false;blastDeadline=performance.now()+blastRemaining;stage.classList.remove('paused');$('#blastModal').innerHTML=''}}
-function endBlast(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();blastRunning=false;blastRound++;if(score>blastRecord){blastRecord=score;try{localStorage.setItem('lexi-blast-offline-record-v2',String(score))}catch(e){}notifyLesson('lexi-record',{score})}$('#blastTime').textContent='0';$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✧</span><div class="eyebrow">MISSION COMPLETE</div><h2>${score} points</h2><p>${blastHits} hits · ${blastErrors} mistakes<br>Planet bonus: +${blastBonus}<br>Best: ${blastRecord} · Level ${currentBlastLevel()}</p><button class="primary" id="againBlast">Play again</button><button class="space-secondary" id="exitBlast">Back to flashcards</button></div></div>`;$('#againBlast').onclick=startBlast;$('#exitBlast').onclick=()=>setMode('cards')}
+function endBlast(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();blastRunning=false;blastRound++;if(score>blastRecord){blastRecord=score;try{localStorage.setItem('lexi-blast-offline-record-v2',String(score))}catch(e){}notifyLesson('lexi-record',{score})}playEffect('complete');$('#blastTime').textContent='0';$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✧</span><div class="eyebrow">MISSION COMPLETE</div><h2>${score} points</h2><p>${blastHits} hits · ${blastErrors} mistakes<br>Planet bonus: +${blastBonus}<br>Best: ${blastRecord} · Level ${currentBlastLevel()}</p><button class="primary" id="againBlast">Play again</button><button class="space-secondary" id="exitBlast">Back to flashcards</button></div></div>`;$('#againBlast').onclick=startBlast;$('#exitBlast').onclick=()=>setMode('cards')}
 let effectsAudio;
+let pageNoise;
+
+function pageSound(audio, now) {
+  const duration = .16;
+  if (!pageNoise) {
+    pageNoise = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
+    const samples = pageNoise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+  noise.buffer = pageNoise;
+  filter.type = 'bandpass';
+  filter.Q.setValueAtTime(.8, now);
+  filter.frequency.setValueAtTime(1900, now);
+  filter.frequency.exponentialRampToValueAtTime(560, now + duration);
+  gain.gain.setValueAtTime(.001, now);
+  gain.gain.exponentialRampToValueAtTime(.12, now + .035);
+  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+  noise.connect(filter).connect(gain).connect(audio.destination);
+  noise.start(now);
+}
+
+function effectNote(audio, at, duration, first, last, volume, type) {
+  const oscillator = audio.createOscillator(), gain = audio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(first, at);
+  oscillator.frequency.exponentialRampToValueAtTime(last, at + duration);
+  gain.gain.setValueAtTime(.001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + .005);
+  gain.gain.exponentialRampToValueAtTime(.001, at + duration);
+  oscillator.connect(gain).connect(audio.destination);
+  oscillator.start(at);
+  oscillator.stop(at + duration);
+}
+
 function playEffect(effect) {
   if (!sound) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -607,17 +721,16 @@ function playEffect(effect) {
   try {
     effectsAudio ??= new AudioContext();
     if (effectsAudio.state === 'suspended') effectsAudio.resume().catch(() => {});
-    const oscillator = effectsAudio.createOscillator(), gain = effectsAudio.createGain();
     const now = effectsAudio.currentTime;
-    const [start, end, duration] = effect === 'page' ? [500, 220, .115] : [850, 410, .048];
-    oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(start, now);
-    oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
-    gain.gain.setValueAtTime(.035, now);
-    gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-    oscillator.connect(gain).connect(effectsAudio.destination);
-    oscillator.start(now);
-    oscillator.stop(now + duration);
+    if (effect === 'page') {
+      pageSound(effectsAudio, now);
+    } else if (effect === 'complete') {
+      for (const [index, frequency] of [523.25, 659.25, 783.99, 1046.5].entries()) {
+        effectNote(effectsAudio, now + index * .085, .20, frequency, frequency, .055, 'sine');
+      }
+    } else {
+      effectNote(effectsAudio, now, .045, 920, 420, .055, 'triangle');
+    }
   } catch {}
 }
 function tone(ok) { if (ok) playEffect('click'); }
@@ -628,10 +741,10 @@ document.addEventListener('click', event => {
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='blast'&&blastRunning&&!blastPaused)toggleBlastPause()});
 function result(icon,title,text,again=()=>setMode(mode),label='Play another round'){stage.innerHTML=`<div class="result"><div class="big">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="primary" id="again">${esc(label)}</button></div>`;$('#again').onclick=again}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#restart').onclick=()=>setMode(mode);$('#deck').onchange=e=>{current=e.target.value;persist();meta();setMode(mode)};$('#reverse').onclick=()=>{rev=!rev;meta();setMode(mode)};$('#sound').onclick=()=>{sound=!sound;meta();if(sound&&mode==='cards')speak(pairs()[order[index]])};
-$('#edit').onclick=()=>{clean();$('#deckname').value=deck().name;$('#pairs').value=pairs().map(p=>p.join('\t')).join('\n');$('#importError').textContent='';$('#editor').showModal()};$('#editor').addEventListener('close',()=>setMode(mode));
-$('#save').onclick=()=>{const lines=$('#pairs').value.split(/\r?\n/).filter(s=>s.trim()),out=[],invalid=[];lines.forEach((line,i)=>{const split=line.split(/\t|\s+[—–]\s+|;/);if(split.length<2||!split[0].trim()||!split.slice(1).join(' ').trim())invalid.push(i+1);else out.push([split[0].trim(),split.slice(1).join(' ; ').trim()])});if(invalid.length){$('#importError').textContent='Check the separator on lines: '+invalid.join(', ');return}if(out.length<2){$('#importError').textContent='Add at least two word pairs.';return}if(out.length>500){$('#importError').textContent='A deck can have up to 500 pairs.';return}const name=$('#deckname').value.trim();if(!name){$('#importError').textContent='Enter a deck name.';return}const existing=decks.find(d=>d.name===name);const id=existing?existing.id:'deck-'+Date.now();if(existing){existing.pairs=out;progress[id]=[]}else decks.push({id,name,pairs:out});current=id;if(!persist()){$('#importError').textContent='Your browser could not save the deck. Export it to keep a copy.';return}selectors();$('#editor').close()};
-$('#export').onclick=()=>{const blob=new Blob([$('#pairs').value],{type:'text/tab-separated-values;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('#deckname').value.trim()||'vocabulary').replace(/[^\p{L}\p{N} _-]/gu,'')+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};$('#delete').onclick=()=>{if(decks.length===1){$('#importError').textContent='Keep at least one deck. Create a new deck first.';return}if(confirm('Delete the current deck “'+deck().name+'»?')){decks=decks.filter(d=>d.id!==current);delete progress[current];current=decks[0].id;persist();selectors();$('#editor').close()}};
-document.addEventListener('keydown',e=>{if($('#editor').open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(mode==='cards'){if(e.code==='Space'){e.preventDefault();$('#flip')?.click()}if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}if(mode==='blast'&&blastRunning&&e.key==='Escape'){e.preventDefault();toggleBlastPause()}if(mode==='blast'&&blastRunning&&/^[1-4]$/.test(e.key))document.querySelectorAll('.space-rock')[+e.key-1]?.click()});
+$('#edit').onclick=()=>{clean();$('#deckname').value=deck().name;$('#pairs').value=deckEditorText();$('#importError').textContent='';$('#editor').showModal()};$('#editor').addEventListener('close',()=>setMode(mode));
+$('#save').onclick=()=>{const lines=$('#pairs').value.split(/\r?\n/).filter(s=>s.trim());const {out, cardDefinitions, invalid}=readDeckRows(lines);if(invalid.length){$('#importError').textContent='Check the separator on lines: '+invalid.join(', ');return}if(out.length<2){$('#importError').textContent='Add at least two word pairs.';return}if(out.length>500){$('#importError').textContent='A deck can have up to 500 pairs.';return}const name=$('#deckname').value.trim();if(!name){$('#importError').textContent='Enter a deck name.';return}const existing=decks.find(d=>d.name===name);const id=existing?existing.id:'deck-'+Date.now();if(existing){existing.pairs=out;existing.cardDefinitions=cardDefinitions;progress[id]=[]}else decks.push({id,name,pairs:out,cardDefinitions});current=id;if(!persist()){$('#importError').textContent='Your browser could not save the deck. Export it to keep a copy.';return}selectors();$('#editor').close()};
+$('#export').onclick=()=>{const blob=new Blob([$('#pairs').value],{type:'text/tab-separated-values;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('#deckname').value.trim()||'vocabulary').replace(/[^\p{L}\p{N} _-]/gu,'')+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};$('#delete').onclick=()=>{if(decks.length===1){$('#importError').textContent='Keep at least one deck. Create a new deck first.';return}if(confirm('Delete the current deck “'+deck().name+'”?')){decks=decks.filter(d=>d.id!==current);delete progress[current];current=decks[0].id;persist();selectors();$('#editor').close()}};
+document.addEventListener('keydown',e=>{if($('#editor').open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(mode==='cards'){if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#flip')?.click()}if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}if(mode==='blast'&&blastRunning&&e.key==='Escape'){e.preventDefault();toggleBlastPause()}if(mode==='blast'&&blastRunning&&/^[1-4]$/.test(e.key))document.querySelectorAll('.space-rock')[+e.key-1]?.click()});
 if (!embedded) { selectors(); setMode('cards'); }
 
 
@@ -639,7 +752,7 @@ function exportCurrentIni(){const values={...cfg,points_per_level:blastLevelStep
 function downloadIni(){const blob=new Blob([exportCurrentIni()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='config.ini';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('#downloadIni').onclick=downloadIni;
 $('#loadIni').onclick=()=>$('#iniFile').click();
-$('#iniFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('The file is larger than 1 MB.');const text=await file.text(),parsed=parseGameIni(text);clean();cfg=parsed.settings;levelSymbols.splice(0,levelSymbols.length,...cfg.symbols);const id='ini:'+parsed.name,existing=decks.find(d=>d.id===id);if(existing){existing.name=parsed.name;existing.pairs=parsed.pairs}else decks.push({id,name:parsed.name,pairs:parsed.pairs});current=id;progress[id]=[];rev=cfg.target_language==='english';blastLevelStep=cfg.points_per_level;try{localStorage.setItem('lexi-offline-ini-v1',text)}catch(err){}persist();selectors();setMode(mode);$('#configStatus').textContent='✓ '+file.name+' · '+parsed.name+' · '+parsed.pairs.length+' words';$('#configStatus').classList.remove('config-error')}catch(err){$('#configStatus').textContent='Could not load INI: '+err.message;$('#configStatus').classList.add('config-error')}finally{e.target.value=''}};
+$('#iniFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('The file is larger than 1 MB.');const text=await file.text(),parsed=parseGameIni(text);clean();cfg=parsed.settings;levelSymbols.splice(0,levelSymbols.length,...cfg.symbols);const id='ini:'+parsed.name,existing=decks.find(d=>d.id===id);if(existing){existing.name=parsed.name;existing.pairs=parsed.pairs;delete existing.cardDefinitions}else decks.push({id,name:parsed.name,pairs:parsed.pairs});current=id;progress[id]=[];rev=cfg.target_language==='english';blastLevelStep=cfg.points_per_level;try{localStorage.setItem('lexi-offline-ini-v1',text)}catch(err){}persist();selectors();setMode(mode);$('#configStatus').textContent='✓ '+file.name+' · '+parsed.name+' · '+parsed.pairs.length+' words';$('#configStatus').classList.remove('config-error')}catch(err){$('#configStatus').textContent='Could not load INI: '+err.message;$('#configStatus').classList.add('config-error')}finally{e.target.value=''}};
 $('#configStatus').textContent='Offline edition · '+startup.name+' · Load an INI file to change decks';
 
 const lessonOrigin = location.origin;
@@ -674,7 +787,7 @@ if (embedded) {
 
     lessonRevision = message.revision;
     current = 'lesson';
-    decks = [{ id: current, name: message.title, pairs: message.pairs }];
+    decks = [{ id: current, name: message.title, pairs: message.pairs, cardDefinitions: message.cardDefinitions }];
     progress = { [current]: Array.isArray(message.known)
       ? message.known.filter(index => Number.isInteger(index) && index >= 0 && index < message.pairs.length)
       : [] };
