@@ -742,40 +742,100 @@ function audioContext() {
 
 function createBlastMusic(audio) {
   const sampleRate = 22050;
-  const duration = 24;
-  const buffer = audio.createBuffer(1, sampleRate * duration, sampleRate);
+  const beat = 60 / 150;
+  const step = beat / 4;
+  const bars = 8;
+  const buffer = audio.createBuffer(1, Math.round(sampleRate * beat * 4 * bars), sampleRate);
   const samples = buffer.getChannelData(0);
+  const tau = 2 * Math.PI;
+  let noiseState = 0x3e27b419;
 
-  function addNote(midiNote, starts, lasts, volume, attack, release, overtone) {
-    const radians = (2 * Math.PI * 440 * 2 ** ((midiNote - 69) / 12)) / sampleRate;
-    const first = Math.round(starts * sampleRate);
-    const frames = Math.round(lasts * sampleRate);
+  function noise() {
+    noiseState ^= noiseState << 13;
+    noiseState ^= noiseState >>> 17;
+    noiseState ^= noiseState << 5;
+    return (noiseState >>> 0) / 2147483648 - 1;
+  }
+
+  function mix(at, duration, render) {
+    const first = Math.round(at * sampleRate);
+    const frames = Math.round(duration * sampleRate);
     for (let frame = 0; frame < frames; frame++) {
       const time = frame / sampleRate;
-      const envelope = Math.min(1, time / attack, (lasts - time) / release);
-      const phase = radians * frame;
-      const sample = Math.sin(phase) + overtone * Math.sin(phase * 2);
-      samples[(first + frame + samples.length) % samples.length] += volume * envelope ** 2 * sample;
+      const tail = Math.min(1, (duration - time) / .012);
+      samples[(first + frame) % samples.length] += render(time) * tail;
     }
   }
 
-  const chords = [
-    [50, 53, 57, 60, 64], // D minor ninth
-    [46, 53, 57, 62], // B-flat major seventh
-    [41, 52, 57, 60], // F major seventh
-    [48, 55, 62, 64]  // C added ninth
-  ];
-  chords.forEach((chord, bar) => {
-    for (const note of chord) addNote(note, bar * 6 - .7, 7.4, .037, 1.35, 1.55, .08);
-  });
+  function kick(at) {
+    mix(at, .19, time => {
+      const phase = tau * (49 * time + 1.65 * (1 - Math.exp(-time / .016)));
+      const attack = Math.min(1, time / .003);
+      return .29 * Math.sin(phase) * attack * Math.exp(-time / .058);
+    });
+  }
 
-  const melody = [
-    [1.15, 69], [3.4, 76], [5.1, 72], [7.6, 69], [10, 65],
-    [13.05, 67], [15.2, 72], [16.8, 76], [19.25, 74], [21.75, 67]
+  function snare(at) {
+    let last = 0;
+    mix(at, .135, time => {
+      const raw = noise();
+      const crisp = raw - last * .7;
+      last = raw;
+      const body = .28 * Math.sin(tau * (176 * time - 110 * time ** 2));
+      return .13 * (crisp + body) * Math.min(1, time / .003) * Math.exp(-time / .036);
+    });
+  }
+
+  function hat(at, open, strength) {
+    let last = 0;
+    mix(at, open ? .145 : .045, time => {
+      const raw = noise();
+      const bright = raw - last;
+      last = raw;
+      return strength * bright * Math.min(1, time / .002) * Math.exp(-time / (open ? .041 : .013));
+    });
+  }
+
+  function synth(at, midi, duration, volume, decay, color) {
+    const frequency = 440 * 2 ** ((midi - 69) / 12);
+    mix(at, duration, time => {
+      const phase = tau * frequency * time;
+      const envelope = Math.min(1, time / .007) * Math.exp(-time / decay);
+      const wave = Math.sin(phase) + color * Math.sin(phase * 2 + .3);
+      return volume * envelope * wave;
+    });
+  }
+
+  const roots = [38, 34, 41, 36, 38, 34, 41, 36];
+  const motifs = [
+    [[0, 74], [3, 77], [6, 81], [10, 79], [13, 77]],
+    [[2, 74], [6, 70], [9, 77], [12, 72]],
+    [[0, 77], [3, 81], [6, 84], [10, 81], [14, 79]],
+    [[2, 76], [5, 79], [9, 74], [13, 72]],
+    [[0, 74], [3, 77], [6, 81], [10, 84], [13, 81]],
+    [[2, 82], [6, 77], [9, 74], [12, 77]],
+    [[0, 81], [3, 84], [6, 86], [10, 84], [14, 81]],
+    [[2, 79], [5, 76], [9, 74], [13, 72], [15, 69]]
   ];
-  for (const [at, note] of melody) {
-    addNote(note, at, 2.45, .065, .12, 2.23, .12);
-    addNote(note, at + .46, 2.25, .021, .16, 2.04, .07);
+
+  for (let bar = 0; bar < bars; bar++) {
+    const at = bar * beat * 4;
+    for (let pulse = 0; pulse < 4; pulse++) {
+      const hit = at + pulse * beat;
+      kick(hit);
+      if (pulse % 2) snare(hit);
+      hat(hit + step, false, .025);
+      hat(hit + step * 2, true, .048);
+      hat(hit + step * 3, false, .032);
+    }
+    for (const [offset, interval] of [[2, 0], [6, 0], [8, 12], [10, 0], [14, 7]]) {
+      synth(at + offset * step, roots[bar] + interval, .175, .145, .092, .29);
+    }
+    for (const [offset, note] of motifs[bar]) {
+      const leadAt = at + offset * step;
+      synth(leadAt, note, .25, .079, .091, .23);
+      synth(leadAt + step * 3, note, .19, .019, .064, .12);
+    }
   }
   return buffer;
 }
@@ -792,7 +852,7 @@ function startBlastMusic() {
     track.connect(gain).connect(audio.destination);
     const now = audio.currentTime;
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(.42, now + .45);
+    gain.gain.linearRampToValueAtTime(.42, now + .09);
     track.onended = () => { track.disconnect(); gain.disconnect(); };
     track.start(now, blastMusicOffset);
     blastMusic = { audio, track, gain, started: now };
