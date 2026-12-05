@@ -39,10 +39,11 @@ header{gap:10px}.config-status{color:#827a98;padding:0 7px 16px;font-size:12px}.
 #matchHistoryEntries ul{margin:.35rem 0;padding-inline-start:1.25rem}
 #matchHistoryEntries p{margin:.35rem 0}
 .card-definition-language{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;margin:.85rem 0}
+.deckbar{flex-wrap:wrap}.deckbar .voice-control{display:flex;align-items:center;gap:.45rem;min-width:0;margin:0;font-size:.875rem;letter-spacing:normal}.deckbar .voice-control[hidden]{display:none}.voice-control select{min-width:0;max-width:min(16rem,65vw);font-size:.875rem}
 </style></head><body>
 <header><a class="brand" href="#" aria-label="Home">✳ <span>lexi<span class="light">orbit</span><sup>PLAY</sup></span></a><span class="header-note">OFFLINE EDITION</span><button id="loadIni" class="small">↑ Load INI</button><button id="downloadIni" class="small">↓ Download INI</button><input id="iniFile" type="file" accept=".ini,text/plain" hidden><button id="edit" class="small">＋ My decks</button></header>
 <main><div class="intro"><div><div class="eyebrow">YOUR VOCABULARY PLAYGROUND</div><h1>Words that<br><em>stay with you.</em></h1><p>Discover, remember and play. One word at a time.</p></div><div class="orbit" aria-hidden="true"><div class="ring"></div><span class="planet">Aa<span>✦</span></span><span class="tag one">curiosity ↗</span><span class="tag two">curiosity</span><span class="spark">✧</span></div></div>
-<div class="config-status" id="configStatus" role="status"></div><section class="workspace"><div class="deckbar"><div><label for="deck">YOUR DECK</label><select id="deck"></select></div><div class="deck-meta"><span id="wordcount"></span><span class="dot">•</span><span id="mastered"></span></div><button class="icon" id="reverse" title="Reverse word and definition">Word → definition</button><button class="icon" id="sound" title="Sound effects and pronunciation">♫ Sound</button></div>
+<div class="config-status" id="configStatus" role="status"></div><section class="workspace"><div class="deckbar"><div><label for="deck">YOUR DECK</label><select id="deck"></select></div><div class="deck-meta"><span id="wordcount"></span><span class="dot">•</span><span id="mastered"></span></div><button class="icon" id="reverse" title="Reverse word and definition">Word → definition</button><button class="icon" id="sound" title="Sound effects and pronunciation">♫ Sound</button><label class="voice-control" id="voiceControl" for="termVoice" hidden>Voice <select id="termVoice"><option value="">Default English voice</option></select></label></div>
 <nav class="modes" aria-label="Study modes"><button data-mode="cards" class="active"><span>▱</span><b>Flashcards</b><small>Get to know the words</small></button><button data-mode="learn"><span>✧</span><b>Learn</b><small>Practise active recall</small></button><button data-mode="match"><span>⊞</span><b>Match</b><small>Find the matching definition</small></button><button data-mode="blast"><span>↗</span><b>Blast</b><small>Vocabulary in motion</small></button></nav>
 <div class="playhead"><div><span id="modebadge">01 / DISCOVER</span><h2 id="modetitle">Explore the words</h2></div><button id="restart" class="textbutton">↻ Restart</button></div><section id="stage" aria-live="polite"></section>
 </section><footer><span>✦ A little practice goes a long way.</span><span>MADE FOR CURIOUS MINDS</span></footer></main>
@@ -245,11 +246,47 @@ const deck=()=>decks.find(d=>d.id===current), pairs=()=>deck().pairs, front=p=>p
 function persist(){try{localStorage.setItem('lexi-orbit-offline-v1',JSON.stringify({decks,progress,current}));return true}catch(e){return false}}
 function known(){return progress[current]||[]}
 function mark(id){if(known().includes(id))return;progress[current]=[...known(),id];persist();meta();notifyLesson("lexi-known",{index:id})}
-function meta(){$('#wordcount').textContent=pairs().length+' words';$('#mastered').textContent=known().length+' known';$('#reverse').textContent=rev?'Definition → word':'Word → definition';$('#sound').textContent=sound?'♫ Sound on':'♫ Sound off'}
+function meta(){$('#wordcount').textContent=pairs().length+' words';$('#mastered').textContent=known().length+' known';$('#reverse').textContent=rev?'Definition → word':'Word → definition';updateSoundButtons()}
 function selectors(){$('#deck').innerHTML=decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');$('#deck').value=current;meta()}
-function speak(p){if(sound&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(p[0]);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}}
-function clean(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();stage.classList.remove('blast-stage','paused');document.body.classList.remove('blast-active');if(typeof blastRunning!=='undefined')blastRunning=false;session++;if('speechSynthesis' in window)speechSynthesis.cancel()}
-function setMode(m){clean();matchHiddenAt=0;mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));const labels={cards:['01 / DISCOVER','Explore the words'],learn:['02 / REMEMBER','Learn the meanings'],match:['03 / CONNECT','Find the pairs'],blast:['04 / REACT','Play Blast']};$('#modebadge').textContent=labels[m][0];$('#modetitle').textContent=labels[m][1];({cards:initCards,learn:initLearn,match:initMatch,blast:initBlast})[m]()}
+const voicePreferenceKey = 'lexi-english-voice-v1';
+const speech = window.speechSynthesis;
+let voiceURI = readAudioPreference(voicePreferenceKey) || '';
+
+function englishVoices() {
+  return (speech?.getVoices?.() ?? []).filter(voice => /^en(?:[-_]|$)/i.test(voice.lang));
+}
+
+function initVoicePicker() {
+  const selector = $('#termVoice');
+  const refresh = () => {
+    const voices = englishVoices().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+    selector.replaceChildren(new Option('Default English voice', ''), ...voices.map(voice =>
+      new Option(voice.name + ' (' + voice.lang + ')', voice.voiceURI)));
+    selector.value = voices.some(voice => voice.voiceURI === voiceURI) ? voiceURI : '';
+    selector.disabled = !voices.length;
+    selector.title = voices.length ? 'Choose an English voice' : 'No selectable English voices from this browser';
+  };
+  selector.onchange = () => {
+    voiceURI = selector.value;
+    saveAudioPreference(voicePreferenceKey, voiceURI);
+    if (sound && mode === 'cards') speak(pairs()[order[index]]);
+  };
+  speech?.addEventListener?.('voiceschanged', refresh);
+  refresh();
+}
+
+function speak(pair) {
+  if (!sound || !speech || mode === 'blast') return;
+  const voice = englishVoices().find(item => item.voiceURI === voiceURI);
+  const utterance = new SpeechSynthesisUtterance(pair[0]);
+  if (voice) utterance.voice = voice;
+  utterance.lang = voice?.lang || 'en-GB';
+  utterance.rate = .85;
+  speech.cancel();
+  speech.speak(utterance);
+}
+function clean(){clearInterval(timer);clearTimeout(delay);stopBlastMusic(true);stopBlastMotion();stage.classList.remove('blast-stage','paused');document.body.classList.remove('blast-active');if(typeof blastRunning!=='undefined')blastRunning=false;session++;if('speechSynthesis' in window)speechSynthesis.cancel()}
+function setMode(m){clean();matchHiddenAt=0;mode=m;updateSoundButtons();$('#voiceControl').hidden=m!=='cards'&&m!=='learn';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));const labels={cards:['01 / DISCOVER','Explore the words'],learn:['02 / REMEMBER','Learn the meanings'],match:['03 / CONNECT','Find the pairs'],blast:['04 / REACT','Play Blast']};$('#modebadge').textContent=labels[m][0];$('#modetitle').textContent=labels[m][1];({cards:initCards,learn:initLearn,match:initMatch,blast:initBlast})[m]()}
 const sampleDefinitions = {
   curiosity: ['the desire to find out more', 'любопытство'],
   remarkable: ['unusual enough to notice', 'замечательный'],
@@ -672,14 +709,131 @@ function updateLevelSymbol(announce=false){const el=$('#blastLevelSymbol');if(!e
 const rockSVG=`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="rock"><stop stop-color="#4943b5"/><stop offset="1" stop-color="#302d8c"/></radialGradient></defs><path d="M97 5 Q111 0 125 12 Q145 8 156 27 Q178 30 180 51 Q198 64 190 84 Q204 105 190 121 Q193 145 173 153 Q170 175 148 178 Q132 197 112 190 Q90 204 73 190 Q49 194 41 176 Q20 174 20 152 Q0 140 9 119 Q-2 97 10 81 Q4 58 24 47 Q29 24 50 24 Q65 6 84 13Z" fill="url(#rock)" stroke="#8074ef" stroke-width="2.5"/><g fill="#27247d" stroke="#6058c5" stroke-width="2" opacity=".65"><ellipse cx="61" cy="35" rx="19" ry="9" transform="rotate(-25 61 35)"/><ellipse cx="118" cy="29" rx="21" ry="11" transform="rotate(18 118 29)"/><ellipse cx="164" cy="58" rx="10" ry="20" transform="rotate(-24 164 58)"/><ellipse cx="27" cy="87" rx="7" ry="15"/><ellipse cx="55" cy="161" rx="17" ry="9" transform="rotate(30 55 161)"/><ellipse cx="125" cy="170" rx="21" ry="9" transform="rotate(-15 125 170)"/><ellipse cx="172" cy="131" rx="7" ry="15"/><ellipse cx="87" cy="135" rx="13" ry="18" transform="rotate(-30 87 135)"/></g></svg>`;
 const shipSVG=`<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="95" r="70" fill="#26d9ae" stroke="#178f8e" stroke-width="5"/><circle cx="90" cy="95" r="53" fill="#18b6a4" stroke="#56f0b6" stroke-width="9"/><path d="M70 30L73 10h34l3 20" fill="#8c95b6"/><path d="M78 11V0h23v11" fill="#b3bbd1"/><rect x="35" y="69" width="14" height="74" rx="7" fill="#acefc9" transform="rotate(14 42 100)"/><rect x="130" y="69" width="14" height="74" rx="7" fill="#acefc9" transform="rotate(-14 137 100)"/><circle cx="90" cy="94" r="31" fill="#ffdc8c" stroke="#ffc4ed" stroke-width="8"/><path d="M72 106V88q0-19 17-16q19 3 15 22l-13 13" fill="#506ee2"/><circle cx="83" cy="84" r="5" fill="white"/><circle cx="84" cy="84" r="2" fill="#172052"/><path d="M94 88l22 8-22 6" fill="#ffaf33"/><path d="M75 108l-7 9m20-10-3 12" stroke="#fff" stroke-width="5"/><path d="M53 150l-9 22m82-22 9 22" stroke="#7cf8d5" stroke-width="7"/></svg>`;
 function initBlast(){blastRunning=false;stage.classList.remove('blast-stage');document.body.classList.remove('blast-active');stage.innerHTML=`<div class="blast-start new-blast-start"><div class="mini-rocket">✦</div><h3>Blast: vocabulary in orbit</h3><p>Choose the right target as the planets move.<br>+${cfg.correct_score} for a correct answer · −${cfg.wrong_penalty} for an incorrect answer · +${cfg.remaining_planet_bonus} for each planet left at the end of the level</p><div class="blast-settings"><fieldset><legend>Choose what to match</legend><label><input type="radio" name="blastTarget" value="translation" ${!rev?'checked':''}><span>Aim at definitions<small>The word appears above</small></span></label><label><input type="radio" name="blastTarget" value="english" ${rev?'checked':''}><span>Aim at words<small>The definition appears above</small></span></label></fieldset><label class="level-setting" for="blastStep">Points to advance<select id="blastStep">${[...new Set([cfg.points_per_level,50,100,200])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===cfg.points_per_level?'selected':''}>${n} points</option>`).join('')}</select></label></div><button id="launch" class="primary">Start Blast</button><small>Level symbols from level 2 · Keys 1–4 to fire · Esc to pause</small></div>`;$('#launch').onclick=()=>{blastTarget=document.querySelector('input[name="blastTarget"]:checked').value;rev=blastTarget==='english';blastLevelStep=Number($('#blastStep').value);meta();startBlast()}}
-function startBlast(){clean();score=0;blastStreak=0;blastHits=0;blastErrors=0;blastRound=0;blastLevel=1;blastLevelProgress=0;blastBonus=0;blastPool=[];blastLast=-1;blastPaused=false;blastLocked=false;blastRunning=true;blastRemaining=cfg.duration_seconds*1000;blastDeadline=performance.now()+blastRemaining;stage.classList.add('blast-stage');document.body.classList.add('blast-active');stage.innerHTML=`<div class="blast-top"><button id="blastExit" aria-label="Exit Blast"><svg viewBox="0 0 24 24"><path d="m14 5 5-2-2 5-6 6-4-4ZM7 10l-4 1 3 3m5 0-1 5-3-3m-1 0-3 5 5-3"/></svg> <b>Blast</b> ⌄</button><strong>${esc(deck().name)}</strong><div><button id="blastPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="blastRecord" aria-label="High score"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 14v7m-4 0h8"/></svg></button><button id="blastSound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM16 8q5 4 0 8m3-11q8 7 0 14"/></svg></button><button id="blastClose" aria-label="Close Blast">×</button></div></div><div class="blast-prompt"><span id="blastWord"></span><div class="blast-timebar"><i id="blastTimebar"></i></div></div><div class="cosmos" id="cosmos"><div class="space-path path-a"></div><div class="space-path path-b"></div><div class="space-stars" aria-hidden="true"></div><div class="blast-time" id="blastTime">${cfg.duration_seconds}</div><div id="blastLevelSymbol" class="level-symbol" hidden></div><div id="blastLevelNotice" role="status"></div><div id="rocks"></div><div class="ship" id="ship">${shipSVG}</div><div id="blastMessage" role="status"></div><div class="blast-hud"><div class="level-hud"><b id="blastLevel">Lvl 1</b><b id="blastXP">0/50</b><div class="hud-track"><i id="blastXPbar"></i></div><small id="blastScore">0 points</small></div><div class="streak-hud"><b id="blastStreak">Streak: 0</b><div class="hud-track"><i id="blastStreakbar"></i></div><small>Keys 1–4 to fire · Esc to pause</small></div></div><div id="blastModal"></div></div>`;$('#blastExit').onclick=$('#blastClose').onclick=()=>setMode('cards');$('#blastPause').onclick=()=>toggleBlastPause();$('#blastRecord').onclick=()=>toggleBlastPause(true);$('#blastSound').onclick=()=>{sound=!sound;meta();$('#blastSound').setAttribute('aria-pressed',String(sound))};$('#blastSound').setAttribute('aria-pressed',String(sound));blastHUD();blastQuestion();blastResize=new ResizeObserver(layoutPlanets);blastResize.observe($('#cosmos'));blastMotionTime=0;blastRAF=requestAnimationFrame(movePlanets);timer=setInterval(()=>{if(blastPaused)return;blastRemaining=Math.max(0,blastDeadline-performance.now());$('#blastTime').textContent=Math.ceil(blastRemaining/1000);$('#blastTimebar').style.width=blastRemaining/(cfg.duration_seconds*10)+'%';if(!blastRemaining)endBlast()},50)}
-function blastQuestion(){if(!blastRunning)return;blastLocked=false;if(!blastPool.length)blastPool=shuffle(pairs().map((_,i)=>i));if(blastPool.length>1&&blastPool[0]===blastLast)[blastPool[0],blastPool[1]]=[blastPool[1],blastPool[0]];const id=blastPool.shift();blastLast=id;$('#blastWord').textContent=front(pairs()[id]);const answers=options(id);$('#rocks').innerHTML=answers.map((v,i)=>`<button class="space-rock rock-${i}" data-answer="${esc(v)}" aria-label="${i+1}. ${esc(v)}"><span class="rock-art">${rockSVG.replaceAll('id="rock"','id="rock-'+i+'"').replaceAll('url(#rock)','url(#rock-'+i+')')}</span><span class="rock-label">${esc(v)}</span><small>${i+1}</small></button>`).join('');const elements=[...document.querySelectorAll('.space-rock')];elements.forEach(el=>el.onclick=()=>shootRock(el,id));bindMovingPlanets(elements);speak(pairs()[id])}
-function shootRock(b,id){if(blastLocked||blastPaused||!blastRunning||b.disabled)return;blastLocked=true;const round=++blastRound;const field=$('#cosmos').getBoundingClientRect(),target=b.getBoundingClientRect(),ship=$('#ship'),x=field.width/2,y=field.height-60,tx=target.left-field.left+target.width/2,ty=target.top-field.top+target.height/2,angle=Math.atan2(tx-x,y-ty)*180/Math.PI;ship.style.transform=`translateX(-50%) rotate(${angle}deg)`;const laser=document.createElement('i');laser.className='laser';laser.style.cssText=`left:${x}px;top:${y}px;height:${Math.hypot(tx-x,ty-y)}px;transform:translateX(-50%) rotate(${angle}deg)`;$('#cosmos').appendChild(laser);const ok=b.dataset.answer===back(pairs()[id]);notifyLesson("lexi-attempt",{mode:"blast",correct:ok});delay=setTimeout(()=>{laser.remove();if(!blastRunning||round!==blastRound)return;if(ok){blastStreak++;blastHits++;score+=cfg.correct_score;blastLevelProgress+=cfg.correct_score;mark(id);b.classList.add('destroyed');let advanced=false;if(blastLevelProgress>=blastLevelStep){const remaining=[...document.querySelectorAll('.space-rock')].filter(el=>el!==b&&!el.classList.contains('destroyed')),bonus=remaining.length*cfg.remaining_planet_bonus;score+=bonus;blastBonus+=bonus;blastLevelProgress=0;blastLevel++;advanced=true;remaining.forEach(el=>{el.classList.add('bonus-collected');const label=document.createElement('span');label.className='planet-bonus';label.textContent='+'+cfg.remaining_planet_bonus;el.appendChild(label)});$('#blastMessage').textContent=`+${cfg.correct_score} · Bonus +${bonus} (${remaining.length} × ${cfg.remaining_planet_bonus})`}else $('#blastMessage').textContent='+'+cfg.correct_score+' ✦';blastHUD(advanced);if(!blastPaused)tone(true);delay=setTimeout(()=>{if(!blastRunning)return;$('#blastMessage').textContent='';blastQuestion()},advanced?1450:430)}else{blastErrors++;blastStreak=0;score-=cfg.wrong_penalty;blastLevelProgress-=cfg.wrong_penalty;b.classList.add('miss');b.disabled=true;$('#blastMessage').textContent='−'+cfg.wrong_penalty+' · Try a different target';blastHUD();delay=setTimeout(()=>{blastLocked=false;b.classList.remove('miss');if($('#blastMessage'))$('#blastMessage').textContent=''},400)}},170)}
+function startBlast(){clean();score=0;blastStreak=0;blastHits=0;blastErrors=0;blastRound=0;blastLevel=1;blastLevelProgress=0;blastBonus=0;blastPool=[];blastLast=-1;blastPaused=false;blastLocked=false;blastRunning=true;blastRemaining=cfg.duration_seconds*1000;blastDeadline=performance.now()+blastRemaining;stage.classList.add('blast-stage');document.body.classList.add('blast-active');stage.innerHTML=`<div class="blast-top"><button id="blastExit" aria-label="Exit Blast"><svg viewBox="0 0 24 24"><path d="m14 5 5-2-2 5-6 6-4-4ZM7 10l-4 1 3 3m5 0-1 5-3-3m-1 0-3 5 5-3"/></svg> <b>Blast</b> ⌄</button><strong>${esc(deck().name)}</strong><div><button id="blastPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="blastRecord" aria-label="High score"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 14v7m-4 0h8"/></svg></button><button id="blastSound" aria-label="Background music"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM16 8q5 4 0 8m3-11q8 7 0 14"/></svg></button><button id="blastClose" aria-label="Close Blast">×</button></div></div><div class="blast-prompt"><span id="blastWord"></span><div class="blast-timebar"><i id="blastTimebar"></i></div></div><div class="cosmos" id="cosmos"><div class="space-path path-a"></div><div class="space-path path-b"></div><div class="space-stars" aria-hidden="true"></div><div class="blast-time" id="blastTime">${cfg.duration_seconds}</div><div id="blastLevelSymbol" class="level-symbol" hidden></div><div id="blastLevelNotice" role="status"></div><div id="rocks"></div><div class="ship" id="ship">${shipSVG}</div><div id="blastMessage" role="status"></div><div class="blast-hud"><div class="level-hud"><b id="blastLevel">Lvl 1</b><b id="blastXP">0/50</b><div class="hud-track"><i id="blastXPbar"></i></div><small id="blastScore">0 points</small></div><div class="streak-hud"><b id="blastStreak">Streak: 0</b><div class="hud-track"><i id="blastStreakbar"></i></div><small>Keys 1–4 to fire · Esc to pause</small></div></div><div id="blastModal"></div></div>`;$('#blastExit').onclick=$('#blastClose').onclick=()=>setMode('cards');$('#blastPause').onclick=()=>toggleBlastPause();$('#blastRecord').onclick=()=>toggleBlastPause(true);$('#blastSound').onclick=toggleBlastMusic;updateSoundButtons();startBlastMusic();blastHUD();blastQuestion();blastResize=new ResizeObserver(layoutPlanets);blastResize.observe($('#cosmos'));blastMotionTime=0;blastRAF=requestAnimationFrame(movePlanets);timer=setInterval(()=>{if(blastPaused)return;blastRemaining=Math.max(0,blastDeadline-performance.now());$('#blastTime').textContent=Math.ceil(blastRemaining/1000);$('#blastTimebar').style.width=blastRemaining/(cfg.duration_seconds*10)+'%';if(!blastRemaining)endBlast()},50)}
+function blastQuestion(){if(!blastRunning)return;blastLocked=false;if(!blastPool.length)blastPool=shuffle(pairs().map((_,i)=>i));if(blastPool.length>1&&blastPool[0]===blastLast)[blastPool[0],blastPool[1]]=[blastPool[1],blastPool[0]];const id=blastPool.shift();blastLast=id;$('#blastWord').textContent=front(pairs()[id]);const answers=options(id);$('#rocks').innerHTML=answers.map((v,i)=>`<button class="space-rock rock-${i}" data-answer="${esc(v)}" aria-label="${i+1}. ${esc(v)}"><span class="rock-art">${rockSVG.replaceAll('id="rock"','id="rock-'+i+'"').replaceAll('url(#rock)','url(#rock-'+i+')')}</span><span class="rock-label">${esc(v)}</span><small>${i+1}</small></button>`).join('');const elements=[...document.querySelectorAll('.space-rock')];elements.forEach(el=>el.onclick=()=>shootRock(el,id));bindMovingPlanets(elements)}
+function shootRock(b,id){if(blastLocked||blastPaused||!blastRunning||b.disabled)return;blastLocked=true;const round=++blastRound;const field=$('#cosmos').getBoundingClientRect(),target=b.getBoundingClientRect(),ship=$('#ship'),x=field.width/2,y=field.height-60,tx=target.left-field.left+target.width/2,ty=target.top-field.top+target.height/2,angle=Math.atan2(tx-x,y-ty)*180/Math.PI;ship.style.transform=`translateX(-50%) rotate(${angle}deg)`;const laser=document.createElement('i');laser.className='laser';laser.style.cssText=`left:${x}px;top:${y}px;height:${Math.hypot(tx-x,ty-y)}px;transform:translateX(-50%) rotate(${angle}deg)`;$('#cosmos').appendChild(laser);const ok=b.dataset.answer===back(pairs()[id]);notifyLesson("lexi-attempt",{mode:"blast",correct:ok});delay=setTimeout(()=>{laser.remove();if(!blastRunning||round!==blastRound)return;if(ok){blastStreak++;blastHits++;score+=cfg.correct_score;blastLevelProgress+=cfg.correct_score;mark(id);b.classList.add('destroyed');let advanced=false;if(blastLevelProgress>=blastLevelStep){const remaining=[...document.querySelectorAll('.space-rock')].filter(el=>el!==b&&!el.classList.contains('destroyed')),bonus=remaining.length*cfg.remaining_planet_bonus;score+=bonus;blastBonus+=bonus;blastLevelProgress=0;blastLevel++;advanced=true;remaining.forEach(el=>{el.classList.add('bonus-collected');const label=document.createElement('span');label.className='planet-bonus';label.textContent='+'+cfg.remaining_planet_bonus;el.appendChild(label)});$('#blastMessage').textContent=`+${cfg.correct_score} · Bonus +${bonus} (${remaining.length} × ${cfg.remaining_planet_bonus})`}else $('#blastMessage').textContent='+'+cfg.correct_score+' ✦';blastHUD(advanced);delay=setTimeout(()=>{if(!blastRunning)return;$('#blastMessage').textContent='';blastQuestion()},advanced?1450:430)}else{blastErrors++;blastStreak=0;score-=cfg.wrong_penalty;blastLevelProgress-=cfg.wrong_penalty;b.classList.add('miss');b.disabled=true;$('#blastMessage').textContent='−'+cfg.wrong_penalty+' · Try a different target';blastHUD();delay=setTimeout(()=>{blastLocked=false;b.classList.remove('miss');if($('#blastMessage'))$('#blastMessage').textContent=''},400)}},170)}
 function blastHUD(advanced=false){$('#blastLevel').textContent='Lvl '+blastLevel;$('#blastXP').textContent=blastLevelProgress+' / '+blastLevelStep;$('#blastXP').title='Points in this level';$('#blastXPbar').style.width=Math.max(0,blastLevelProgress)/blastLevelStep*100+'%';$('#blastScore').textContent=score+' points';$('#blastStreak').textContent='Streak: '+blastStreak;$('#blastStreakbar').style.width=Math.min(blastStreak*10,100)+'%';updateLevelSymbol(advanced)}
-function toggleBlastPause(record=false){if(!blastRunning)return;if(!blastPaused){blastRemaining=Math.max(0,blastDeadline-performance.now());blastPaused=true;stage.classList.add('paused');$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✦</span><h2>${record?'Your best: '+blastRecord+' points':'Flight paused'}</h2><p>The timer is paused. Ready to continue?</p><button class="primary" id="resumeBlast">Resume</button><button class="space-secondary" id="leaveBlast">Exit</button></div></div>`;$('#resumeBlast').onclick=()=>toggleBlastPause();$('#leaveBlast').onclick=()=>setMode('cards')}else{blastPaused=false;blastDeadline=performance.now()+blastRemaining;stage.classList.remove('paused');$('#blastModal').innerHTML=''}}
-function endBlast(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();blastRunning=false;blastRound++;if(score>blastRecord){blastRecord=score;try{localStorage.setItem('lexi-blast-offline-record-v2',String(score))}catch(e){}notifyLesson('lexi-record',{score})}playEffect('complete');$('#blastTime').textContent='0';$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✧</span><div class="eyebrow">MISSION COMPLETE</div><h2>${score} points</h2><p>${blastHits} hits · ${blastErrors} mistakes<br>Planet bonus: +${blastBonus}<br>Best: ${blastRecord} · Level ${currentBlastLevel()}</p><button class="primary" id="againBlast">Play again</button><button class="space-secondary" id="exitBlast">Back to flashcards</button></div></div>`;$('#againBlast').onclick=startBlast;$('#exitBlast').onclick=()=>setMode('cards')}
+function toggleBlastPause(record=false){if(!blastRunning)return;if(!blastPaused){blastRemaining=Math.max(0,blastDeadline-performance.now());blastPaused=true;stopBlastMusic();stage.classList.add('paused');$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✦</span><h2>${record?'Your best: '+blastRecord+' points':'Flight paused'}</h2><p>The timer is paused. Ready to continue?</p><button class="primary" id="resumeBlast">Resume</button><button class="space-secondary" id="leaveBlast">Exit</button></div></div>`;$('#resumeBlast').onclick=()=>toggleBlastPause();$('#leaveBlast').onclick=()=>setMode('cards')}else{blastPaused=false;blastDeadline=performance.now()+blastRemaining;stage.classList.remove('paused');$('#blastModal').innerHTML='';startBlastMusic()}}
+function endBlast(){clearInterval(timer);clearTimeout(delay);stopBlastMusic(true);stopBlastMotion();blastRunning=false;blastRound++;if(score>blastRecord){blastRecord=score;try{localStorage.setItem('lexi-blast-offline-record-v2',String(score))}catch(e){}notifyLesson('lexi-record',{score})}$('#blastTime').textContent='0';$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✧</span><div class="eyebrow">MISSION COMPLETE</div><h2>${score} points</h2><p>${blastHits} hits · ${blastErrors} mistakes<br>Planet bonus: +${blastBonus}<br>Best: ${blastRecord} · Level ${currentBlastLevel()}</p><button class="primary" id="againBlast">Play again</button><button class="space-secondary" id="exitBlast">Back to flashcards</button></div></div>`;$('#againBlast').onclick=startBlast;$('#exitBlast').onclick=()=>setMode('cards')}
 let effectsAudio;
 let pageNoise;
+
+const musicPreferenceKey = 'lexi-blast-music-v1';
+let blastMusicEnabled = readAudioPreference(musicPreferenceKey) !== 'off';
+let blastMusicBuffer;
+let blastMusic;
+let blastMusicOffset = 0;
+
+function readAudioPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function saveAudioPreference(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+
+function audioContext() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return null;
+  effectsAudio ??= new AudioContext();
+  if (effectsAudio.state === 'suspended') effectsAudio.resume().catch(() => {});
+  return effectsAudio;
+}
+
+function createBlastMusic(audio) {
+  const sampleRate = 22050;
+  const duration = 24;
+  const buffer = audio.createBuffer(1, sampleRate * duration, sampleRate);
+  const samples = buffer.getChannelData(0);
+
+  function addNote(midiNote, starts, lasts, volume, attack, release, overtone) {
+    const radians = (2 * Math.PI * 440 * 2 ** ((midiNote - 69) / 12)) / sampleRate;
+    const first = Math.round(starts * sampleRate);
+    const frames = Math.round(lasts * sampleRate);
+    for (let frame = 0; frame < frames; frame++) {
+      const time = frame / sampleRate;
+      const envelope = Math.min(1, time / attack, (lasts - time) / release);
+      const phase = radians * frame;
+      const sample = Math.sin(phase) + overtone * Math.sin(phase * 2);
+      samples[(first + frame + samples.length) % samples.length] += volume * envelope ** 2 * sample;
+    }
+  }
+
+  const chords = [
+    [50, 53, 57, 60, 64], // D minor ninth
+    [46, 53, 57, 62], // B-flat major seventh
+    [41, 52, 57, 60], // F major seventh
+    [48, 55, 62, 64]  // C added ninth
+  ];
+  chords.forEach((chord, bar) => {
+    for (const note of chord) addNote(note, bar * 6 - .7, 7.4, .037, 1.35, 1.55, .08);
+  });
+
+  const melody = [
+    [1.15, 69], [3.4, 76], [5.1, 72], [7.6, 69], [10, 65],
+    [13.05, 67], [15.2, 72], [16.8, 76], [19.25, 74], [21.75, 67]
+  ];
+  for (const [at, note] of melody) {
+    addNote(note, at, 2.45, .065, .12, 2.23, .12);
+    addNote(note, at + .46, 2.25, .021, .16, 2.04, .07);
+  }
+  return buffer;
+}
+
+function startBlastMusic() {
+  if (!blastMusicEnabled || !blastRunning || blastPaused || document.hidden || blastMusic) return;
+  try {
+    const audio = audioContext();
+    if (!audio) return;
+    blastMusicBuffer ??= createBlastMusic(audio);
+    const track = audio.createBufferSource(), gain = audio.createGain();
+    track.buffer = blastMusicBuffer;
+    track.loop = true;
+    track.connect(gain).connect(audio.destination);
+    const now = audio.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(.42, now + .45);
+    track.onended = () => { track.disconnect(); gain.disconnect(); };
+    track.start(now, blastMusicOffset);
+    blastMusic = { audio, track, gain, started: now };
+  } catch {}
+}
+
+function stopBlastMusic(reset = false) {
+  if (blastMusic) {
+    const { audio, track, gain, started } = blastMusic;
+    blastMusic = null;
+    const now = audio.currentTime;
+    blastMusicOffset = (blastMusicOffset + now - started) % track.buffer.duration;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0, now + .12);
+    track.stop(now + .12);
+  }
+  if (reset) blastMusicOffset = 0;
+}
+
+function updateSoundButtons() {
+  const button = $('#sound');
+  const musicMode = mode === 'blast';
+  const enabled = musicMode ? blastMusicEnabled : sound;
+  button.textContent = musicMode ? (enabled ? '♫ Music on' : '♫ Music off') : (enabled ? '♫ Sound on' : '♫ Sound off');
+  button.title = musicMode ? 'Toggle background music' : 'Toggle sound effects and pronunciation';
+  button.setAttribute('aria-pressed', String(enabled));
+  const musicButton = $('#blastSound');
+  if (musicButton) {
+    musicButton.setAttribute('aria-pressed', String(blastMusicEnabled));
+    musicButton.title = blastMusicEnabled ? 'Mute background music' : 'Unmute background music';
+  }
+}
+
+function toggleBlastMusic() {
+  blastMusicEnabled = !blastMusicEnabled;
+  saveAudioPreference(musicPreferenceKey, blastMusicEnabled ? 'on' : 'off');
+  updateSoundButtons();
+  if (blastMusicEnabled) startBlastMusic();
+  else stopBlastMusic();
+}
 
 function pageSound(audio, now) {
   const duration = .16;
@@ -715,36 +869,34 @@ function effectNote(audio, at, duration, first, last, volume, type) {
 }
 
 function playEffect(effect) {
-  if (!sound) return;
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) return;
+  if (!sound || mode === 'blast') return;
   try {
-    effectsAudio ??= new AudioContext();
-    if (effectsAudio.state === 'suspended') effectsAudio.resume().catch(() => {});
-    const now = effectsAudio.currentTime;
+    const audio = audioContext();
+    if (!audio) return;
+    const now = audio.currentTime;
     if (effect === 'page') {
-      pageSound(effectsAudio, now);
+      pageSound(audio, now);
     } else if (effect === 'complete') {
       for (const [index, frequency] of [523.25, 659.25, 783.99, 1046.5].entries()) {
-        effectNote(effectsAudio, now + index * .085, .20, frequency, frequency, .055, 'sine');
+        effectNote(audio, now + index * .085, .20, frequency, frequency, .055, 'sine');
       }
     } else {
-      effectNote(effectsAudio, now, .045, 920, 420, .055, 'triangle');
+      effectNote(audio, now, .045, 920, 420, .055, 'triangle');
     }
   } catch {}
 }
-function tone(ok) { if (ok) playEffect('click'); }
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
-  if (button && !button.disabled && !button.matches('.answer,.tile,.space-rock,#flip,#prev,#next,#shuffle,#know,#listen,#checkTerm')) playEffect('click');
+  if (button && !button.disabled && !button.matches('.answer,.tile,.space-rock,[data-mode="blast"],#flip,#prev,#next,#shuffle,#know,#listen,#checkTerm')) playEffect('click');
 }, true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='blast'&&blastRunning&&!blastPaused)toggleBlastPause()});
 function result(icon,title,text,again=()=>setMode(mode),label='Play another round'){stage.innerHTML=`<div class="result"><div class="big">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="primary" id="again">${esc(label)}</button></div>`;$('#again').onclick=again}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#restart').onclick=()=>setMode(mode);$('#deck').onchange=e=>{current=e.target.value;persist();meta();setMode(mode)};$('#reverse').onclick=()=>{rev=!rev;meta();setMode(mode)};$('#sound').onclick=()=>{sound=!sound;meta();if(sound&&mode==='cards')speak(pairs()[order[index]])};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#restart').onclick=()=>setMode(mode);$('#deck').onchange=e=>{current=e.target.value;persist();meta();setMode(mode)};$('#reverse').onclick=()=>{rev=!rev;meta();setMode(mode)};$('#sound').onclick=()=>{if(mode==='blast'){toggleBlastMusic();return}sound=!sound;meta();if(!sound)speech?.cancel();else if(mode==='cards')speak(pairs()[order[index]])};
 $('#edit').onclick=()=>{clean();$('#deckname').value=deck().name;$('#pairs').value=deckEditorText();$('#importError').textContent='';$('#editor').showModal()};$('#editor').addEventListener('close',()=>setMode(mode));
 $('#save').onclick=()=>{const lines=$('#pairs').value.split(/\r?\n/).filter(s=>s.trim());const {out, cardDefinitions, invalid}=readDeckRows(lines);if(invalid.length){$('#importError').textContent='Check the separator on lines: '+invalid.join(', ');return}if(out.length<2){$('#importError').textContent='Add at least two word pairs.';return}if(out.length>500){$('#importError').textContent='A deck can have up to 500 pairs.';return}const name=$('#deckname').value.trim();if(!name){$('#importError').textContent='Enter a deck name.';return}const existing=decks.find(d=>d.name===name);const id=existing?existing.id:'deck-'+Date.now();if(existing){existing.pairs=out;existing.cardDefinitions=cardDefinitions;progress[id]=[]}else decks.push({id,name,pairs:out,cardDefinitions});current=id;if(!persist()){$('#importError').textContent='Your browser could not save the deck. Export it to keep a copy.';return}selectors();$('#editor').close()};
 $('#export').onclick=()=>{const blob=new Blob([$('#pairs').value],{type:'text/tab-separated-values;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('#deckname').value.trim()||'vocabulary').replace(/[^\p{L}\p{N} _-]/gu,'')+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};$('#delete').onclick=()=>{if(decks.length===1){$('#importError').textContent='Keep at least one deck. Create a new deck first.';return}if(confirm('Delete the current deck “'+deck().name+'”?')){decks=decks.filter(d=>d.id!==current);delete progress[current];current=decks[0].id;persist();selectors();$('#editor').close()}};
 document.addEventListener('keydown',e=>{if($('#editor').open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(mode==='cards'){if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#flip')?.click()}if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}if(mode==='blast'&&blastRunning&&e.key==='Escape'){e.preventDefault();toggleBlastPause()}if(mode==='blast'&&blastRunning&&/^[1-4]$/.test(e.key))document.querySelectorAll('.space-rock')[+e.key-1]?.click()});
+initVoicePicker();
 if (!embedded) { selectors(); setMode('cards'); }
 
 
