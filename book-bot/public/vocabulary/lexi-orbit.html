@@ -29,6 +29,15 @@ header{gap:10px}.config-status{color:#827a98;padding:0 7px 16px;font-size:12px}.
   .lexi-embedded .matchgrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .lexi-embedded .tile { min-width:0; min-height:4.3rem; font-size:.75rem; padding:.4rem; }
 }
+.study-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center}
+.study-actions input{min-width:0;flex:1 1 12rem;padding:.7rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.5rem}
+.study-actions button{min-height:44px}
+.match-history{margin-top:1rem}
+.match-history summary{cursor:pointer;font-weight:600}
+.match-history select{margin:.65rem 0}
+#matchHistoryEntries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;overflow-wrap:anywhere}
+#matchHistoryEntries ul{margin:.35rem 0;padding-inline-start:1.25rem}
+#matchHistoryEntries p{margin:.35rem 0}
 </style></head><body>
 <header><a class="brand" href="#" aria-label="Home">✳ <span>lexi<span class="light">orbit</span><sup>PLAY</sup></span></a><span class="header-note">OFFLINE EDITION</span><button id="loadIni" class="small">↑ Load INI</button><button id="downloadIni" class="small">↓ Download INI</button><input id="iniFile" type="file" accept=".ini,text/plain" hidden><button id="edit" class="small">＋ My decks</button></header>
 <main><div class="intro"><div><div class="eyebrow">YOUR VOCABULARY PLAYGROUND</div><h1>Words that<br><em>stay with you.</em></h1><p>Discover, remember and play. One word at a time.</p></div><div class="orbit" aria-hidden="true"><div class="ring"></div><span class="planet">Aa<span>✦</span></span><span class="tag one">curiosity ↗</span><span class="tag two">curiosity</span><span class="spark">✧</span></div></div>
@@ -227,7 +236,7 @@ const embedded = document.documentElement.classList.contains('lexi-embedded');
 let lessonRevision;
 let matchHiddenAt = 0;
 const defaults=[{id:'ini:'+startup.name,name:startup.name,pairs:startup.pairs}];
-let decks=defaults, progress={}, current=defaults[0].id,mode='cards',rev=cfg.target_language==='english',sound=false,order=[],index=0,flipped=false,timer=null,delay=null,session=0;
+let decks=defaults, progress={}, current=defaults[0].id,mode='cards',rev=cfg.target_language==='english',sound=true,order=[],index=0,flipped=false,timer=null,delay=null,session=0;
 try{const saved=JSON.parse(localStorage.getItem('lexi-orbit-offline-v1'));if(saved&&Array.isArray(saved.decks)&&saved.decks.length&&saved.decks.every(d=>d.id&&typeof d.name==='string'&&Array.isArray(d.pairs)&&d.pairs.length>=2&&d.pairs.every(p=>p.length===2&&p.every(v=>typeof v==='string'&&v.trim())))){decks=saved.decks;progress=saved.progress||{};current=decks.some(d=>d.id===saved.current)?saved.current:decks[0].id}}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -242,79 +251,310 @@ function clean(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();stag
 function setMode(m){clean();matchHiddenAt=0;mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));const labels={cards:['01 / DISCOVER','Explore the words'],learn:['02 / REMEMBER','Learn the meanings'],match:['03 / CONNECT','Find the pairs'],blast:['04 / REACT','Play Blast']};$('#modebadge').textContent=labels[m][0];$('#modetitle').textContent=labels[m][1];({cards:initCards,learn:initLearn,match:initMatch,blast:initBlast})[m]()}
 function initCards(){order=pairs().map((_,i)=>i);index=0;flipped=false;card()}
 function card(){const id=order[index],p=pairs()[id];stage.innerHTML=`<button class="flash ${flipped?'back':''}" id="flip"><span class="lang">${flipped?'DEFINITION':'WORD'} · ${rev?'Definition → word':'Word → definition'}</span><span class="word">${esc(flipped?back(p):front(p))}</span><span class="hint">↻ Tap to flip</span></button><div class="cardcontrols"><button class="round" id="prev" aria-label="Previous card">←</button><span class="counter">${index+1} <span style="color:#c4c8cf">/ ${order.length}</span></span><button class="round" id="next" aria-label="Next card">→</button></div><div class="cardbottom"><button class="textbutton" id="shuffle">⤨ Shuffle</button><button class="textbutton" id="know">${known().includes(id)?'✓ Already known':'✓ I know this word'}</button><button class="textbutton" id="listen">♫ Listen</button></div><p class="keyboard">Space to flip · Arrow keys to browse</p>`;
-$('#flip').onclick=()=>{flipped=!flipped;card();if(!flipped)speak(p)};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#shuffle').onclick=()=>{order=shuffle(order);index=0;flipped=false;card()};$('#know').onclick=()=>{mark(id);move(1)};$('#listen').onclick=()=>{const previous=sound;sound=true;speak(p);sound=previous}}
-function move(n){index=(index+n+order.length)%order.length;flipped=false;card();speak(pairs()[order[index]])}
-let queue=[],learned=0,attempts=0,wrong=0;
+$('#flip').onclick=()=>{playEffect('page');flipped=!flipped;card();if(!flipped)speak(p)};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#shuffle').onclick=()=>{playEffect('page');order=shuffle(order);index=0;flipped=false;card()};$('#know').onclick=()=>{mark(id);move(1)};$('#listen').onclick=()=>{const previous=sound;sound=true;speak(p);sound=previous}}
+function move(n){playEffect('page');index=(index+n+order.length)%order.length;flipped=false;card();speak(pairs()[order[index]])}
+const learnText = {"learned":"learned","round":"Round","left":"left","choose":"Choose the matching answer","correct":"✓ Correct!","missed":"You’ll see this card again. The correct answer is ","finished":"You finished the deck!","answers":"answers","mistakes":"mistakes","type":"Write the term for this definition","term":"Term","check":"Check","written":"Writing test finished","writingMissed":"Correct spelling: "};
+let queue = [], retryQueue = [], round = 1, learned = 0, attempts = 0, wrong = 0;
+let writingQueue = [], writingCorrect = 0;
 function options(id){const correct=back(pairs()[id]);return shuffle([correct,...shuffle([...new Set(pairs().map(back))].filter(v=>v!==correct)).slice(0,3)])}
-function initLearn(){queue=shuffle(pairs().map((_,i)=>i));learned=0;attempts=0;wrong=0;learnQuestion()}
-function learnQuestion(){if(!queue.length){result('✦','You finished the deck!',`${learned} words learned · ${attempts} answers · ${wrong} mistakes to revisit`);return}const id=queue[0];stage.innerHTML=`<div class="stats"><span><strong>${learned}</strong> / ${pairs().length} learned</span><span class="push">${queue.length} left</span></div><div class="progress"><i style="width:${100*learned/pairs().length}%"></i></div><div class="question"><small>Choose the matching answer</small><h3>${esc(front(pairs()[id]))}</h3></div><div class="answers">${options(id).map(v=>`<button class="answer">${esc(v)}</button>`).join('')}</div><div class="feedback" id="feedback"></div>`;speak(pairs()[id]);document.querySelectorAll('.answer').forEach(b=>b.onclick=()=>{attempts++;const ok=b.textContent===back(pairs()[id]);notifyLesson("lexi-attempt",{mode:"learn",correct:ok});document.querySelectorAll('.answer').forEach(a=>{a.disabled=true;if(a.textContent===back(pairs()[id]))a.classList.add('correct')});queue.shift();if(ok){learned++;mark(id);b.classList.add('correct')}else{wrong++;queue.push(id);b.classList.add('wrong')}$('#feedback').innerHTML=(ok?'✓ Correct!':'You’ll see this again. The correct answer is '+esc(back(pairs()[id])))+' <button class="textbutton" id="continue">Continue</button>';$('#continue').onclick=learnQuestion})}
-let matchQueue = [], matchStart = 0;
+
+function initLearn(){
+  queue = shuffle(pairs().map((_, id) => id));
+  retryQueue = [];
+  round = 1;
+  learned = attempts = wrong = 0;
+  learnQuestion();
+}
+
+function studyChoices(title, summary) {
+  stage.innerHTML = `<div class="result"><div class="big">✦</div><h2 tabindex="-1">${esc(title)}</h2><p>${esc(summary)}</p>
+    <div class="study-actions"><button class="textbutton" id="retryLearn">Try one more time</button><button class="primary" id="testWriting">Test your writing</button></div></div>`;
+  stage.querySelector('h2').focus();
+  $('#retryLearn').onclick = () => { setMode('learn'); stage.querySelector('.question h3').focus(); };
+  $('#testWriting').onclick = startWriting;
+}
+
+function advanceStudy(ok, next) {
+  const activeSession = session;
+  delay = setTimeout(() => {
+    if (session !== activeSession) return;
+    next(ok);
+  }, ok ? 550 : 1500);
+}
+
+function learnQuestion(playTransition) {
+  if (!queue.length) {
+    if (!retryQueue.length) {
+      studyChoices(learnText.finished, `${learned} ${learnText.learned} · ${attempts} ${learnText.answers} · ${wrong} ${learnText.mistakes}`);
+      return;
+    }
+    queue = shuffle(retryQueue);
+    retryQueue = [];
+    round++;
+  }
+  if (playTransition) playEffect('page');
+  const id = queue[0], pair = pairs()[id], correctAnswer = back(pair), choices = options(id);
+  stage.innerHTML = `<div class="stats"><span><strong>${learned}</strong> / ${pairs().length} ${learnText.learned}</span><span class="push">${learnText.round} ${round} · ${queue.length} ${learnText.left}</span></div>
+    <div class="progress"><i style="width:${100 * learned / pairs().length}%"></i></div>
+    <div class="question"><small>${learnText.choose}</small><h3 tabindex="-1">${esc(front(pair))}</h3></div>
+    <div class="answers">${choices.map(value => `<button class="answer">${esc(value)}</button>`).join('')}</div>
+    <div class="feedback" id="feedback" role="status"></div>`;
+  if (playTransition !== undefined) stage.querySelector('.question h3').focus();
+  if (!rev && playTransition !== false) speak(pair);
+  const buttons = [...stage.querySelectorAll('.answer')];
+  buttons.forEach((button, choice) => button.onclick = () => {
+    if (button.disabled) return;
+    const ok = choices[choice] === correctAnswer;
+    buttons.forEach((answer, i) => {
+      answer.disabled = true;
+      if (choices[i] === correctAnswer) answer.classList.add('correct');
+    });
+    queue.shift();
+    attempts++;
+    if (ok) {
+      playEffect('click');
+      learned++;
+      mark(id);
+    } else {
+      wrong++;
+      retryQueue.push(id);
+      button.classList.add('wrong');
+    }
+    notifyLesson("lexi-attempt", { mode: "learn", correct: ok });
+    $('#feedback').textContent = ok ? learnText.correct : learnText.missed + correctAnswer;
+    advanceStudy(ok, learnQuestion);
+  });
+}
+
+function startWriting() {
+  writingQueue = shuffle(pairs().map((_, id) => id));
+  writingCorrect = 0;
+  writingQuestion();
+}
+
+function normalizeTerm(value) {
+  return value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function writingQuestion(playTransition) {
+  if (!writingQueue.length) {
+    studyChoices(learnText.written, `${writingCorrect} / ${pairs().length}`);
+    return;
+  }
+  if (playTransition) playEffect('page');
+  const [term, definition] = pairs()[writingQueue[0]];
+  stage.innerHTML = `<div class="stats"><span class="push">${pairs().length - writingQueue.length + 1} / ${pairs().length}</span></div>
+    <div class="question"><small>${learnText.type}</small><h3 id="writingPrompt">${esc(definition)}</h3></div>
+    <div class="study-actions">
+      <input id="writtenTerm" type="text" aria-label="${learnText.term}" aria-describedby="writingPrompt" placeholder="${learnText.term}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="primary" type="button" id="checkTerm">${learnText.check}</button>
+    </div>
+    <div class="feedback" id="feedback" role="status"></div>`;
+  const input = $('#writtenTerm');
+  const checkButton = $('#checkTerm');
+  input.focus();
+  checkButton.onclick = () => {
+    if (input.disabled || !input.value.trim()) return;
+    const ok = normalizeTerm(input.value) === normalizeTerm(term);
+    input.disabled = true;
+    checkButton.disabled = true;
+    writingQueue.shift();
+    if (ok) {
+      playEffect('click');
+      writingCorrect++;
+    }
+    $('#feedback').textContent = ok ? learnText.correct : learnText.writingMissed + term;
+    advanceStudy(ok, writingQuestion);
+  };
+  input.onkeydown = event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    checkButton.click();
+  };
+}
+const matchText = document.documentElement.lang === 'en' ? {
+  mastery: 'Pairs mastered', round: 'Round', correct: 'Correct', errors: 'Incorrect',
+  history: 'Round history', current: 'Latest round', empty: 'No attempts yet.',
+  guide: 'Match each term with its definition. Three correct matches in a row master a pair.',
+  perfect: 'Well done! You mastered every pair.', again: 'Play again?',
+  play: 'Play again', stop: 'Finish', next: 'Next round starting…'
+} : {
+  mastery: 'Пар усвоено', round: 'Раунд', correct: 'Правильно', errors: 'Ошибки',
+  history: 'История раундов', current: 'Последний раунд', empty: 'Пока нет попыток.',
+  guide: 'Соединяй термины с определениями. Три правильных совпадения подряд закрепляют пару.',
+  perfect: 'Отлично! Все пары усвоены.', again: 'Сыграть ещё раз?',
+  play: 'Сыграть снова', stop: 'Закончить', next: 'Начинается следующий раунд…'
+};
+let matchPending = [], matchStreaks = [], matchRounds = [], matchMastered = 0, matchStart = 0;
+let matchHistoryOpen = false, matchHistoryValue = 'latest';
 
 function initMatch() {
-  const ids = shuffle(pairs().map((_, index) => index));
-  matchQueue = embedded ? ids : ids.slice(0, 6);
+  matchPending = shuffle(pairs().map((_, id) => id));
+  matchStreaks = pairs().map(() => 0);
+  matchRounds = [];
+  matchMastered = 0;
+  matchHistoryOpen = false;
+  matchHistoryValue = 'latest';
   drawMatchBoard();
 }
 
-function drawMatchBoard() {
-  const ids = matchQueue.splice(0, 6);
+function matchProgress() {
+  return `<div class="stats"><strong>${matchText.mastery}</strong><span class="push" id="matchProgressCount"></span></div>
+    <div class="progress" id="matchProgress" role="progressbar" aria-label="${matchText.mastery}" aria-valuemin="0" aria-valuemax="${pairs().length}"><i></i></div>`;
+}
+
+function updateMatchProgress() {
+  const bar = $('#matchProgress');
+  $('#matchProgressCount').textContent = `${matchMastered} / ${pairs().length}`;
+  bar.setAttribute('aria-valuenow', String(matchMastered));
+  bar.firstElementChild.style.width = `${100 * matchMastered / pairs().length}%`;
+}
+
+function matchHistory() {
+  return `<details class="match-history" id="matchHistory"${matchHistoryOpen ? ' open' : ''}>
+    <summary>${matchText.history}</summary>
+    <select id="matchHistoryRound" aria-label="${matchText.history}">
+      <option value="latest">${matchText.current}</option>
+      ${matchRounds.map((_, index) => `<option value="${index}">${matchText.round} ${index + 1}</option>`).join('')}
+    </select>
+    <div id="matchHistoryEntries"></div>
+  </details>`;
+}
+
+function drawMatchHistory() {
+  const currentRound = matchHistoryValue === 'latest' ? matchRounds.at(-1) : matchRounds[Number(matchHistoryValue)];
+  const fields = [
+    { title: matchText.correct, count: currentRound.correct.length, pairs: currentRound.correct.map(id => pairs()[id]) },
+    { title: matchText.errors, count: currentRound.errors, pairs: [...currentRound.mistakes.values()] }
+  ];
+  $('#matchHistoryEntries').innerHTML = fields.map(({ title, count, pairs: entries }) =>
+    `<div><strong>${title} · ${count}</strong>${entries.length
+      ? `<ul>${entries.map(([left, right, attempts]) => `<li>${esc(left)} ↔ ${esc(right)}${attempts > 1 ? ` ×${attempts}` : ''}</li>`).join('')}</ul>`
+      : `<p>${matchText.empty}</p>`}</div>`).join('');
+}
+
+function bindMatchHistory() {
+  $('#matchHistory').ontoggle = event => { matchHistoryOpen = event.currentTarget.open; };
+  const selector = $('#matchHistoryRound');
+  selector.value = matchHistoryValue;
+  selector.onchange = () => {
+    matchHistoryValue = selector.value;
+    drawMatchHistory();
+  };
+  drawMatchHistory();
+}
+
+function finishMatch() {
+  stage.innerHTML = `${matchProgress()}<div class="result"><div class="big">✧</div>
+    <h2 tabindex="-1">${matchText.perfect}</h2><p id="matchAgainQuestion">${matchText.again}</p>
+    <div class="study-actions" id="matchFinishActions">
+      <button class="textbutton" id="stopMatch">${matchText.stop}</button>
+      <button class="primary" id="playMatch">${matchText.play}</button></div></div>${matchHistory()}`;
+  updateMatchProgress();
+  bindMatchHistory();
+  const heading = stage.querySelector('h2');
+  heading.focus();
+  $('#playMatch').onclick = () => { setMode('match'); stage.querySelector('.tile').focus(); };
+  $('#stopMatch').onclick = () => {
+    $('#matchAgainQuestion').remove();
+    $('#matchFinishActions').remove();
+    heading.focus();
+  };
+}
+
+function drawMatchBoard(playTransition) {
+  if (playTransition) playEffect('page');
+  const ids = matchPending.splice(0, 6);
   const tiles = shuffle(ids.flatMap(id => [
     { id, side: 0, text: front(pairs()[id]) },
     { id, side: 1, text: back(pairs()[id]) }
   ]));
-  const buttons = tiles.map((tile, index) =>
-    '<button class="tile" data-tile="' + index + '">' + esc(tile.text) + '</button>').join('');
-  stage.innerHTML = '<div class="stats"><span>⏱ <strong id="clock">0.0</strong> seconds</span>'
-    + '<span class="push" id="matchcount">0 / ' + ids.length + ' pairs</span></div>'
-    + '<div class="matchgrid">' + buttons + '</div>'
-    + '<p class="keyboard">Pair each word with its definition. A mistake adds three seconds.</p>';
-
-  let first = null, matched = 0, penalty = 0, busy = false;
+  const currentRound = { correct: [], errors: 0, mistakes: new Map() };
+  matchRounds.push(currentRound);
+  stage.innerHTML = `${matchProgress()}
+    <div class="stats"><strong>${matchText.round} ${matchRounds.length}</strong><span>⏱ <strong id="clock">0.0</strong></span>
+      <span class="push" id="matchCounts" role="status"></span></div>
+    <div class="matchgrid">${tiles.map((tile, index) => `<button class="tile" data-tile="${index}" aria-pressed="false">${esc(tile.text)}</button>`).join('')}</div>
+    <p class="keyboard" id="matchHint">${matchText.guide}</p>${matchHistory()}`;
+  updateMatchProgress();
+  bindMatchHistory();
+  const counts = $('#matchCounts'), clock = $('#clock');
+  const buttons = [...stage.querySelectorAll('.tile')];
+  if (playTransition) buttons[0].focus();
+  let first = null, busy = false;
   matchStart = Date.now();
-  const elapsed = () => ((Date.now() - matchStart) / 1000 + penalty).toFixed(1);
-  const clock = $('#clock');
-  timer = setInterval(() => { if (!matchHiddenAt) clock.textContent = elapsed(); }, 100);
+  if (typeof matchHiddenAt !== 'undefined' && matchHiddenAt) matchHiddenAt = matchStart;
+  const elapsedSeconds = () => (Date.now() - matchStart) / 1000 + currentRound.errors * 3;
+  timer = setInterval(() => {
+    if (typeof matchHiddenAt === 'undefined' || !matchHiddenAt) clock.textContent = elapsedSeconds().toFixed(1);
+  }, 100);
+  const updateCounts = () => {
+    counts.textContent = `${matchText.correct} ${currentRound.correct.length}/${ids.length} · ${matchText.errors} ${currentRound.errors}`;
+  };
+  updateCounts();
 
-  stage.querySelectorAll('.tile').forEach(button => button.onclick = () => {
-    if (busy || button.classList.contains('done') || first === button) return;
+  buttons.forEach((button, index) => button.onclick = () => {
+    if (busy || button.disabled || first === button) return;
     button.classList.add('selected');
+    button.setAttribute('aria-pressed', 'true');
     if (!first) {
+      playEffect('click');
       first = button;
       return;
     }
     const other = first;
+    const firstIndex = Number(other.dataset.tile);
     first = null;
-    const a = tiles[Number(other.dataset.tile)], b = tiles[Number(button.dataset.tile)];
+    const a = tiles[firstIndex], b = tiles[index];
     const correct = a.id === b.id && a.side !== b.side;
-    notifyLesson("lexi-attempt", { mode: "match", correct });
     if (correct) {
-      other.classList.add('done');
-      button.classList.add('done');
-      mark(a.id);
-      matched++;
-      $('#matchcount').textContent = matched + ' / ' + ids.length + ' pairs';
-      if (matched === ids.length) {
-        clearInterval(timer);
-        const time = elapsed() + ' seconds including penalties';
-        if (matchQueue.length) {
-          result('✧', 'All pairs in this round found!', time, () => {
-            drawMatchBoard();
-            stage.querySelector('.tile').focus();
-          }, 'Next round');
-        } else {
-          result('✧', 'All pairs found!', time);
-        }
+      playEffect('click');
+      for (const tile of [other, button]) {
+        tile.classList.add('done');
+        tile.disabled = true;
       }
-      return;
+      currentRound.correct.push(a.id);
+      if (++matchStreaks[a.id] === 3) {
+        matchMastered++;
+        mark(a.id);
+        updateMatchProgress();
+      } else {
+        matchPending.push(a.id);
+      }
+      const nextTile = buttons.find(tile => !tile.disabled);
+      nextTile?.focus();
+    } else {
+      currentRound.errors++;
+      matchStreaks[a.id] = matchStreaks[b.id] = 0;
+      const key = Math.min(firstIndex, index) + ':' + Math.max(firstIndex, index);
+      const mistake = currentRound.mistakes.get(key) ?? [a.text, b.text, 0];
+      mistake[2]++;
+      currentRound.mistakes.set(key, mistake);
+      busy = true;
+      other.classList.add('error');
+      button.classList.add('error');
+      delay = setTimeout(() => {
+        for (const tile of [other, button]) {
+          tile.classList.remove('selected', 'error');
+          tile.setAttribute('aria-pressed', 'false');
+        }
+        busy = false;
+      }, 650);
     }
-    penalty += 3;
-    busy = true;
-    other.classList.add('error');
-    button.classList.add('error');
-    delay = setTimeout(() => {
-      [other, button].forEach(tile => tile.classList.remove('selected', 'error'));
-      busy = false;
-    }, 650);
+    updateCounts();
+    if (matchHistoryValue === 'latest' || Number(matchHistoryValue) === matchRounds.length - 1) drawMatchHistory();
+    const complete = currentRound.correct.length === ids.length;
+    notifyLesson("lexi-attempt", { mode: "match", correct });
+    if (complete) {
+      clearInterval(timer);
+      clock.textContent = elapsedSeconds().toFixed(1);
+      if (matchPending.length) {
+        $('#matchHint').textContent = matchText.next;
+        delay = setTimeout(() => drawMatchBoard(true), 950);
+      } else {
+        delay = setTimeout(finishMatch, 550);
+      }
+    }
   });
 }
 let score=0,blastRunning=false,blastStreak=0,blastHits=0,blastErrors=0,blastDeadline=0,blastRemaining=cfg.duration_seconds*1000,blastPaused=false,blastLocked=false,blastRound=0,blastPool=[],blastLast=-1,blastRecord=0;
@@ -359,7 +599,32 @@ function shootRock(b,id){if(blastLocked||blastPaused||!blastRunning||b.disabled)
 function blastHUD(advanced=false){$('#blastLevel').textContent='Lvl '+blastLevel;$('#blastXP').textContent=blastLevelProgress+' / '+blastLevelStep;$('#blastXP').title='Points in this level';$('#blastXPbar').style.width=Math.max(0,blastLevelProgress)/blastLevelStep*100+'%';$('#blastScore').textContent=score+' points';$('#blastStreak').textContent='Streak: '+blastStreak;$('#blastStreakbar').style.width=Math.min(blastStreak*10,100)+'%';updateLevelSymbol(advanced)}
 function toggleBlastPause(record=false){if(!blastRunning)return;if(!blastPaused){blastRemaining=Math.max(0,blastDeadline-performance.now());blastPaused=true;stage.classList.add('paused');$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✦</span><h2>${record?'Your best: '+blastRecord+' points':'Flight paused'}</h2><p>The timer is paused. Ready to continue?</p><button class="primary" id="resumeBlast">Resume</button><button class="space-secondary" id="leaveBlast">Exit</button></div></div>`;$('#resumeBlast').onclick=()=>toggleBlastPause();$('#leaveBlast').onclick=()=>setMode('cards')}else{blastPaused=false;blastDeadline=performance.now()+blastRemaining;stage.classList.remove('paused');$('#blastModal').innerHTML=''}}
 function endBlast(){clearInterval(timer);clearTimeout(delay);stopBlastMotion();blastRunning=false;blastRound++;if(score>blastRecord){blastRecord=score;try{localStorage.setItem('lexi-blast-offline-record-v2',String(score))}catch(e){}notifyLesson('lexi-record',{score})}$('#blastTime').textContent='0';$('#blastModal').innerHTML=`<div class="space-overlay"><div><span>✧</span><div class="eyebrow">MISSION COMPLETE</div><h2>${score} points</h2><p>${blastHits} hits · ${blastErrors} mistakes<br>Planet bonus: +${blastBonus}<br>Best: ${blastRecord} · Level ${currentBlastLevel()}</p><button class="primary" id="againBlast">Play again</button><button class="space-secondary" id="exitBlast">Back to flashcards</button></div></div>`;$('#againBlast').onclick=startBlast;$('#exitBlast').onclick=()=>setMode('cards')}
-let blastAudio=null;function tone(ok){if(!sound)return;try{blastAudio=blastAudio||new (window.AudioContext||window.webkitAudioContext)();if(blastAudio.state==='suspended')blastAudio.resume();const o=blastAudio.createOscillator(),g=blastAudio.createGain(),t=blastAudio.currentTime;o.type=ok?'sine':'triangle';o.frequency.setValueAtTime(ok?650:150,t);o.frequency.exponentialRampToValueAtTime(ok?1250:65,t+.12);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(blastAudio.destination);o.start(t);o.stop(t+.2)}catch(e){}}
+let effectsAudio;
+function playEffect(effect) {
+  if (!sound) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try {
+    effectsAudio ??= new AudioContext();
+    if (effectsAudio.state === 'suspended') effectsAudio.resume().catch(() => {});
+    const oscillator = effectsAudio.createOscillator(), gain = effectsAudio.createGain();
+    const now = effectsAudio.currentTime;
+    const [start, end, duration] = effect === 'page' ? [500, 220, .115] : [850, 410, .048];
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(start, now);
+    oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
+    gain.gain.setValueAtTime(.035, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+    oscillator.connect(gain).connect(effectsAudio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + duration);
+  } catch {}
+}
+function tone(ok) { if (ok) playEffect('click'); }
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button && !button.disabled && !button.matches('.answer,.tile,.space-rock,#flip,#prev,#next,#shuffle,#know,#listen,#checkTerm')) playEffect('click');
+}, true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='blast'&&blastRunning&&!blastPaused)toggleBlastPause()});
 function result(icon,title,text,again=()=>setMode(mode),label='Play another round'){stage.innerHTML=`<div class="result"><div class="big">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="primary" id="again">${esc(label)}</button></div>`;$('#again').onclick=again}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#restart').onclick=()=>setMode(mode);$('#deck').onchange=e=>{current=e.target.value;persist();meta();setMode(mode)};$('#reverse').onclick=()=>{rev=!rev;meta();setMode(mode)};$('#sound').onclick=()=>{sound=!sound;meta();if(sound&&mode==='cards')speak(pairs()[order[index]])};
