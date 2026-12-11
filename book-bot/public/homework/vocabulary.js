@@ -8,6 +8,52 @@
     return element;
   }
 
+  window.renderHomeworkGlossary = (words, title) => {
+    const details = node("details");
+    const list = node("ul", "", "glossary");
+    const hasTranslation = words.some(({ translation }) => Boolean(translation));
+    const key = "homework-glossary-language";
+    let language = "en";
+    try { if (localStorage.getItem(key) === "ru") language = "ru"; } catch {}
+
+    function renderWords() {
+      list.replaceChildren(...words.map(({ word, meaning, translation, example }) => {
+        const row = node("li");
+        const translated = hasTranslation && language === "ru" && translation;
+        const definition = node("span", translated || meaning);
+        definition.lang = translated ? "ru" : "en";
+        row.append(node("strong", word), document.createTextNode(" — "), definition);
+        if (example) row.append(node("small", example, "word-example"));
+        return row;
+      }));
+    }
+
+    details.append(node("summary", title));
+    if (hasTranslation) {
+      const label = node("label", "Definition language");
+      const select = node("select");
+      for (const [value, text] of [["en", "English"], ["ru", "Русский"]]) {
+        const option = node("option", text);
+        option.value = value;
+        option.lang = value;
+        select.append(option);
+      }
+      select.value = language;
+      select.addEventListener("change", () => {
+        language = select.value;
+        try { localStorage.setItem(key, language); } catch {}
+        renderWords();
+      });
+      label.append(select);
+      const controls = node("div", "", "deck-controls");
+      controls.append(label);
+      details.append(controls);
+    }
+    details.append(list);
+    renderWords();
+    return details;
+  };
+
   const modes = new Set(["learn", "match", "blast"]);
   function resultCount(value) { return Number.isSafeInteger(value) && value >= 0 ? value : 0; }
 
@@ -32,10 +78,7 @@
     if (!scope.value) scope.value = "all";
     label.append(scope);
     const count = node("p", "", "muted deck-count");
-    const dictionary = node("details");
-    const summary = node("summary", "Word list");
-    const list = node("ul", "", "glossary");
-    dictionary.append(summary, list);
+    const dictionary = node("div");
     controls.append(label, count);
 
     const frame = node("iframe", "", "game-frame");
@@ -74,13 +117,10 @@
 
     function setWords() {
       words = vocabulary.filter(({ part }) => scope.value === "all" || Number(part) === Number(scope.value));
-      summary.textContent = "Word list (" + words.length + ")";
-      list.replaceChildren(...words.map(({ word, meaning, example }) => {
-        const item = node("li");
-        item.append(node("strong", word), document.createTextNode(" — " + meaning));
-        if (example) item.append(node("span", example, "word-example"));
-        return item;
-      }));
+      const wasOpen = dictionary.firstElementChild?.open;
+      const glossary = window.renderHomeworkGlossary(words, "Word list (" + words.length + ")");
+      glossary.open = Boolean(wasOpen);
+      dictionary.replaceChildren(glossary);
       countWords();
       sendDeck();
     }

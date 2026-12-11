@@ -351,18 +351,7 @@
     const words = part.glossary || vocabulary.filter((word) => word.part === part.vocabularyPart);
     if (!part.passage?.length && !words.length) return null;
     const panel = element("section", "panel");
-    if (words.length) {
-      const details = element("details");
-      const glossary = element("ul", "glossary");
-      for (const { word, meaning, example } of words) {
-        const row = element("li");
-        row.append(element("strong", "", word), document.createTextNode(" — " + meaning));
-        if (example) row.append(element("small", "word-example", example));
-        glossary.append(row);
-      }
-      details.append(element("summary", "", "Words in context"), glossary);
-      panel.append(details);
-    }
+    if (words.length) panel.append(window.renderHomeworkGlossary(words, "Words in context"));
     if (part.passage?.length) {
       const details = element("details");
       const passage = element("div", "passage");
@@ -571,7 +560,7 @@
       layout.append(chapterNavigation(chapter, partIndex), work);
       main.replaceChildren(...top, layout);
     }
-    const games = part.kind === "practice" && chapter.gameLesson === lessonId && vocabulary.length
+    const games = part.kind === "practice" && part.inlineGames !== false && chapter.gameLesson === lessonId && vocabulary.length
       ? element("section") : null;
     if (games) {
       const gamesHeading = element("h2", "", "Word games");
