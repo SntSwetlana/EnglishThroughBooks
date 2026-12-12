@@ -224,13 +224,24 @@ module.exports = async function homework(req, res) {
 
   const { initData, assignment, action, lessonId, partId, answers, readingAnswers, exerciseAnswers } = req.body || {};
   const browser = !initData && browserSession(req);
-  const student = browser ? { id: browser.id, name: browser.name } : telegramUser(initData);
+  let student = browser && { id: browser.id, name: browser.name };
+  let assignmentToken;
+  if (!browser) {
+    for (const token of [process.env.BOT_TOKEN, process.env.BOOKS_BOT_TOKEN]) {
+      if (!token) continue;
+      student = telegramUser(initData, token);
+      if (student) {
+        assignmentToken = token;
+        break;
+      }
+    }
+  }
   if (!student) return res.status(401).json({ error: initData ? "telegram" : "sign-in" });
   const userId = student.id;
   const teacher = browser ? browser.role === "teacher" : isLinkAdmin(userId);
   const bookId = browser
     ? (teacher ? req.body.bookId || "Narnia" : browser.bookId)
-    : assignedBook(assignment, userId);
+    : assignedBook(assignment, userId, undefined, assignmentToken);
   if (typeof bookId !== "string" || !getPrivateBook(bookId)) {
     return res.status(403).json({ error: "assignment" });
   }

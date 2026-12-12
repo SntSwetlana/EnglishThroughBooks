@@ -1,4 +1,4 @@
-const { Telegraf, Markup } = require("telegraf");
+const { Composer, Telegraf, Markup } = require("telegraf");
 const fs = require("fs/promises");
 const path = require("path");
 const { Readable } = require("node:stream");
@@ -11,7 +11,7 @@ const {
   HOMEWORK_URL, BOOK_LINK_PREFIX, constantTimeMatch, personalSignature, makeBookAssignment, assignedBook, isLinkAdmin
 } = require("../lib/book-access");
 
-const bot = new Telegraf(process.env.BOT_TOKEN);
+const commands = new Composer();
 
 const BOOKS = {
   theHG: {
@@ -70,10 +70,10 @@ function parseStudentId(text) {
 }
 
 function sendBookLink(ctx, studentId, bookId) {
-  if (!process.env.TELEGRAM_WEBHOOK_SECRET) {
+  if (!ctx.state.verifiedWebhook) {
     return ctx.reply("Personal book links require a verified Telegram webhook.");
   }
-  const assignment = makeBookAssignment(studentId, bookId);
+  const assignment = makeBookAssignment(studentId, bookId, ctx.state.botToken);
   return ctx.reply("https://t.me/" + ctx.botInfo.username + "?start=" + assignment, {
     link_preview_options: { is_disabled: true }
   });
@@ -84,7 +84,7 @@ function lessonButton(ctx, label, callbackData) {
     return Markup.button.callback(label, callbackData);
   }
 
-  const signature = personalSignature(ctx.from.id, "button", callbackData);
+  const signature = personalSignature(ctx.from.id, "button", callbackData, ctx.state.botToken);
   return Markup.button.callback(label, `${CALLBACK_PREFIX}${callbackData}:${signature}`);
 }
 
@@ -291,7 +291,7 @@ function showHomeworkHome(ctx) {
   if (canIssueBookLinks(ctx)) {
     const rows = Object.entries(privateBooks).map(([bookId, book]) => {
       const url = new URL(HOMEWORK_URL);
-      url.searchParams.set("assignment", makeBookAssignment(ctx.from.id, bookId));
+      url.searchParams.set("assignment", makeBookAssignment(ctx.from.id, bookId, ctx.state.botToken));
       return [Markup.button.webApp(book.title + " · Homework", url.href)];
     });
     return ctx.reply("HomeWorks\n\nOpen assignments and teacher reports. For a Narnia browser invitation, use /narniaweb followed by the student's name.",
@@ -301,20 +301,20 @@ function showHomeworkHome(ctx) {
   return ctx.reply("HomeWorks\n\nOpen the homework link your teacher sent you. Keep that link to return to earlier chapters and your saved drafts.");
 }
 
-bot.start(async (ctx) => {
+commands.start(async (ctx) => {
   const payload = ctx.startPayload;
   const review = REVIEW_LINK_PATTERN.exec(payload || "");
   if (review || payload?.startsWith(BOOK_LINK_PREFIX)) {
-    if (!process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat.type !== PRIVATE_CHAT) {
+    if (!ctx.state.verifiedWebhook || ctx.chat.type !== PRIVATE_CHAT) {
       return ctx.reply(LINK_UNAVAILABLE);
     }
     if (review) {
       const [, bookId] = review;
       if (!isLinkAdmin(ctx.from.id) || !Object.hasOwn(MINI_APP_BOOKS, bookId)) return ctx.reply(LINK_UNAVAILABLE);
-      return openHomework(ctx, bookId, makeBookAssignment(ctx.from.id, bookId));
+      return openHomework(ctx, bookId, makeBookAssignment(ctx.from.id, bookId, ctx.state.botToken));
     }
 
-    const bookId = assignedBook(payload, ctx.from.id, assignableBook);
+    const bookId = assignedBook(payload, ctx.from.id, assignableBook, ctx.state.botToken);
     if (!bookId) return ctx.reply(LINK_UNAVAILABLE);
     if (Object.hasOwn(MINI_APP_BOOKS, bookId)) return openHomework(ctx, bookId, payload);
 
@@ -343,17 +343,17 @@ bot.start(async (ctx) => {
   return ctx.reply(text, options);
 });
 
-bot.command("myid", (ctx) => {
+commands.command("myid", (ctx) => {
   if (ctx.chat.type === PRIVATE_CHAT) {
     return ctx.reply(`Telegram ID: ${ctx.from.id}`);
   }
 });
 
-bot.command("homework", (ctx) => {
+commands.command("homework", (ctx) => {
   if (!isBooksBot(ctx)) return showHomeworkHome(ctx);
 });
 
-bot.command("books", (ctx) => {
+commands.command("books", (ctx) => {
   if (ctx.chat.type !== PRIVATE_CHAT) return;
   if (!isBooksBot(ctx)) {
     return ctx.reply("The book catalogue is in @" + BOOKS_BOT_USERNAME + ".",
@@ -370,7 +370,7 @@ bot.command("books", (ctx) => {
   return ctx.reply("Choose a book to create a personal access link.", Markup.inlineKeyboard(rows));
 });
 
-bot.command("booklink", (ctx) => {
+commands.command("booklink", (ctx) => {
   if (!canIssueBookLinks(ctx)) return;
   const fields = ctx.payload.trim().split(/\s+/);
   const bookId = fields.pop();
@@ -382,8 +382,8 @@ bot.command("booklink", (ctx) => {
   return sendBookLink(ctx, studentId, bookId);
 });
 
-bot.command("narniaweb", async (ctx) => {
-  if (!canIssueBookLinks(ctx) || !process.env.TELEGRAM_WEBHOOK_SECRET) return;
+commands.command("narniaweb", async (ctx) => {
+  if (!canIssueBookLinks(ctx) || !ctx.state.verifiedWebhook) return;
 
   try {
     const url = await makeInvitation("Narnia", ctx.payload);
@@ -404,12 +404,12 @@ function bookLinkPrompt(bookId, book) {
 }
 
 for (const [command, bookId] of Object.entries(BOOK_COMMANDS)) {
-  bot.command(command, async (ctx) => {
+  commands.command(command, async (ctx) => {
     if (ctx.chat.type !== PRIVATE_CHAT) return;
 
     const book = assignableBook(bookId);
     if (canIssueBookLinks(ctx)) {
-      if (!process.env.TELEGRAM_WEBHOOK_SECRET) return ctx.reply(LINK_UNAVAILABLE);
+      if (!ctx.state.verifiedWebhook) return ctx.reply(LINK_UNAVAILABLE);
       return ctx.reply(bookLinkPrompt(bookId, book), Markup.forceReply());
     }
 
@@ -423,17 +423,17 @@ for (const [command, bookId] of Object.entries(BOOK_COMMANDS)) {
   });
 }
 
-bot.action(/^issue:([A-Za-z0-9]{1,44})$/, async (ctx) => {
+commands.action(/^issue:([A-Za-z0-9]{1,44})$/, async (ctx) => {
   const bookId = ctx.match[1];
   const book = assignableBook(bookId);
-  if (!canIssueBookLinks(ctx) || !book || !process.env.TELEGRAM_WEBHOOK_SECRET) {
+  if (!canIssueBookLinks(ctx) || !book || !ctx.state.verifiedWebhook) {
     return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
   }
   await ctx.answerCbQuery();
   return ctx.reply(bookLinkPrompt(bookId, book), Markup.forceReply());
 });
 
-bot.on("text", (ctx) => {
+commands.on("text", (ctx) => {
   if (!canIssueBookLinks(ctx)) return;
   const prompt = ctx.message.reply_to_message;
   if (prompt?.from?.id !== ctx.botInfo.id || typeof prompt.text !== "string") return;
@@ -449,7 +449,7 @@ bot.on("text", (ctx) => {
   return sendBookLink(ctx, studentId, bookId);
 });
 
-bot.on("callback_query", async (ctx, next) => {
+commands.on("callback_query", async (ctx, next) => {
   const callback = ctx.callbackQuery;
   const data = callback.data;
   if (!data) return next();
@@ -458,9 +458,9 @@ bot.on("callback_query", async (ctx, next) => {
     const end = data.lastIndexOf(":");
     const action = data.slice(CALLBACK_PREFIX.length, end);
     const signature = data.slice(end + 1);
-    const expected = personalSignature(ctx.from.id, "button", action);
+    const expected = personalSignature(ctx.from.id, "button", action, ctx.state.botToken);
 
-    if (!process.env.TELEGRAM_WEBHOOK_SECRET || ctx.chat?.type !== PRIVATE_CHAT ||
+    if (!ctx.state.verifiedWebhook || ctx.chat?.type !== PRIVATE_CHAT ||
         end < CALLBACK_PREFIX.length ||
         !constantTimeMatch(expected, signature)) {
       return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
@@ -479,7 +479,7 @@ bot.on("callback_query", async (ctx, next) => {
   return next();
 });
 
-bot.action(/^homework:([^:]+):(\d+)$/, async (ctx) => {
+commands.action(/^homework:([^:]+):(\d+)$/, async (ctx) => {
   const [, bookId, page] = ctx.match;
   if (!ctx.state.personalBookAccess || !getPrivateBook(bookId)) {
     return ctx.answerCbQuery(LINK_UNAVAILABLE, { show_alert: true });
@@ -493,14 +493,14 @@ bot.action(/^homework:([^:]+):(\d+)$/, async (ctx) => {
   }
 });
 
-bot.action("books", async (ctx) => {
+commands.action("books", async (ctx) => {
   await ctx.answerCbQuery();
 
   const { text, options } = studentBooksCatalog();
   return ctx.editMessageText(text, options);
 });
 
-bot.action(/^book:([^:]+)$/, async (ctx) => {
+commands.action(/^book:([^:]+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -518,7 +518,7 @@ bot.action(/^book:([^:]+)$/, async (ctx) => {
   });
 });
 
-bot.action("chapters", async (ctx) => {
+commands.action("chapters", async (ctx) => {
   await ctx.answerCbQuery();
 
   await ctx.editMessageText("📚 Choose a chapter:", {
@@ -526,7 +526,7 @@ bot.action("chapters", async (ctx) => {
   });
 });
 
-bot.action(/^chapter:([^:]+):(\d+)$/, async (ctx) => {
+commands.action(/^chapter:([^:]+):(\d+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -550,7 +550,7 @@ bot.action(/^chapter:([^:]+):(\d+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^lesson:([^:]+):(.+)$/, async (ctx) => {
+commands.action(/^lesson:([^:]+):(.+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -569,7 +569,7 @@ bot.action(/^lesson:([^:]+):(.+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^text:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
+commands.action(/^text:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -594,7 +594,7 @@ bot.action(/^text:([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   }
 });
 
-bot.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
+commands.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -631,7 +631,7 @@ bot.action(/^audio:([^:]+):([^:]+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^(?:quizlet|v):([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
+commands.action(/^(?:quizlet|v):([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -668,7 +668,7 @@ bot.action(/^(?:quizlet|v):([^:]+):([^:]+):(B2|C1|C2)$/, async (ctx) => {
   }
 });
 
-bot.action(/^q:([^:]+):([^:]+):(\d+)$/, async (ctx) => {
+commands.action(/^q:([^:]+):([^:]+):(\d+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -702,7 +702,7 @@ bot.action(/^q:([^:]+):([^:]+):(\d+)$/, async (ctx) => {
   }
 });
 
-bot.action(/^a:([^:]+):([^:]+):(\d+):(\d+)$/, async (ctx) => {
+commands.action(/^a:([^:]+):([^:]+):(\d+):(\d+)$/, async (ctx) => {
   await ctx.answerCbQuery();
 
   const bookId = ctx.match[1];
@@ -739,20 +739,36 @@ bot.action(/^a:([^:]+):([^:]+):(\d+):(\d+)$/, async (ctx) => {
   }
 });
 
+function createBot(token) {
+  if (!token) return null;
+  const bot = new Telegraf(token);
+  bot.use((ctx, next) => {
+    ctx.state.botToken = token;
+    ctx.state.verifiedWebhook = true;
+    return next();
+  });
+  bot.use(commands.middleware());
+  return bot;
+}
+
+const webhookBots = [
+  { bot: createBot(process.env.BOT_TOKEN), secret: process.env.TELEGRAM_WEBHOOK_SECRET },
+  { bot: createBot(process.env.BOOKS_BOT_TOKEN), secret: process.env.BOOKS_WEBHOOK_SECRET }
+];
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(200).send("Bot is running.");
   }
 
-  const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
   const receivedSecret = req.headers?.[TELEGRAM_WEBHOOK_HEADER];
-  if (webhookSecret && (typeof receivedSecret !== "string" ||
-      !constantTimeMatch(webhookSecret, receivedSecret))) {
+  const matches = webhookBots.filter(({ bot, secret }) => bot && secret && constantTimeMatch(secret, receivedSecret));
+  if (matches.length !== 1) {
     return res.status(403).send("Forbidden");
   }
 
   try {
-    await bot.handleUpdate(req.body);
+    await matches[0].bot.handleUpdate(req.body);
     res.status(200).send("OK");
   } catch (error) {
     console.error(error);

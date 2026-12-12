@@ -13,30 +13,29 @@ function constantTimeMatch(expected, received) {
   return signature.length === reference.length && timingSafeEqual(signature, reference);
 }
 
-function personalSignature(userId, purpose, value) {
-  return createHmac("sha256", process.env.BOT_TOKEN)
+function personalSignature(userId, purpose, value, token = process.env.BOT_TOKEN) {
+  return createHmac("sha256", token)
     .update(JSON.stringify(["book-bot", purpose, String(userId), value]))
     .digest()
     .subarray(0, 12)
     .toString("base64url");
 }
 
-function makeBookAssignment(userId, bookId) {
-  return BOOK_LINK_PREFIX + bookId + "_" + personalSignature(userId, "book", bookId);
+function makeBookAssignment(userId, bookId, token) {
+  return BOOK_LINK_PREFIX + bookId + "_" + personalSignature(userId, "book", bookId, token);
 }
 
-function assignedBook(assignment, userId, findBook = getPrivateBook) {
+function assignedBook(assignment, userId, findBook = getPrivateBook, token) {
   const match = typeof assignment === "string" && BOOK_LINK_PATTERN.exec(assignment);
   if (!match || !findBook(match[1])) return null;
-  return constantTimeMatch(makeBookAssignment(userId, match[1]), assignment) ? match[1] : null;
+  return constantTimeMatch(makeBookAssignment(userId, match[1], token), assignment) ? match[1] : null;
 }
 
 function isLinkAdmin(userId) {
   return String(userId) === process.env.LESSON_LINK_ADMIN_ID?.trim();
 }
 
-function telegramUser(initData) {
-  const token = process.env.BOT_TOKEN;
+function telegramUser(initData, token = process.env.BOT_TOKEN) {
   if (!token || typeof initData !== "string" || initData.length > 12_000) return null;
 
   const fields = new URLSearchParams(initData);
