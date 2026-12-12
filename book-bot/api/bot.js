@@ -44,6 +44,7 @@ const BOOK_COMMANDS = {
 };
 
 const DEFAULT_BOOK_ID = "theHG";
+const BOOKS_BOT_USERNAME = "EnglishThroughBooks_bot";
 const REVIEW_LINK_PATTERN = /^review_([A-Za-z0-9]{1,44})$/;
 const CALLBACK_PREFIX = "p:";
 const TELEGRAM_WEBHOOK_HEADER = "x-telegram-bot-api-secret-token";
@@ -280,6 +281,26 @@ function openHomework(ctx, bookId, assignment) {
     Markup.inlineKeyboard([[Markup.button.webApp("Open chapter library", url.href)]]));
 }
 
+function isBooksBot(ctx) {
+  return ctx.botInfo.username.toLowerCase() === BOOKS_BOT_USERNAME.toLowerCase();
+}
+
+function showHomeworkHome(ctx) {
+  if (ctx.chat?.type !== PRIVATE_CHAT) return;
+
+  if (canIssueBookLinks(ctx)) {
+    const rows = Object.entries(privateBooks).map(([bookId, book]) => {
+      const url = new URL(HOMEWORK_URL);
+      url.searchParams.set("assignment", makeBookAssignment(ctx.from.id, bookId));
+      return [Markup.button.webApp(book.title + " · Homework", url.href)];
+    });
+    return ctx.reply("HomeWorks\n\nOpen assignments and teacher reports. For a Narnia browser invitation, use /narniaweb followed by the student's name.",
+      Markup.inlineKeyboard(rows));
+  }
+
+  return ctx.reply("HomeWorks\n\nOpen the homework link your teacher sent you. Keep that link to return to earlier chapters and your saved drafts.");
+}
+
 bot.start(async (ctx) => {
   const payload = ctx.startPayload;
   const review = REVIEW_LINK_PATTERN.exec(payload || "");
@@ -300,6 +321,8 @@ bot.start(async (ctx) => {
     ctx.state.personalBookAccess = true;
     return ctx.reply(BOOKS[bookId].title + "\n\nChoose a chapter:", await chapterMenu(ctx, bookId));
   }
+
+  if (!isBooksBot(ctx)) return showHomeworkHome(ctx);
 
   if (payload) {
     const separator = payload.indexOf(":");
@@ -326,8 +349,16 @@ bot.command("myid", (ctx) => {
   }
 });
 
+bot.command("homework", (ctx) => {
+  if (!isBooksBot(ctx)) return showHomeworkHome(ctx);
+});
+
 bot.command("books", (ctx) => {
   if (ctx.chat.type !== PRIVATE_CHAT) return;
+  if (!isBooksBot(ctx)) {
+    return ctx.reply("The book catalogue is in @" + BOOKS_BOT_USERNAME + ".",
+      Markup.inlineKeyboard([[Markup.button.url("Open English Through Books", "https://t.me/" + BOOKS_BOT_USERNAME)]]));
+  }
   if (!canIssueBookLinks(ctx)) {
     const { text, options } = studentBooksCatalog();
     return ctx.reply(text, options);
