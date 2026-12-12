@@ -18,6 +18,5 @@
         }
       ]
     }
-  ],
-  "buildCommand": "node scripts/verify-telegram-identities.cjs"
+  ]
 }
