@@ -18,5 +18,6 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "node scripts/connect-books-webhook.cjs"
 }
