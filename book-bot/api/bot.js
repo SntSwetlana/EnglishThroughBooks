@@ -273,12 +273,18 @@ async function showHomework(ctx, bookId, requestedPage, edit = false) {
   return edit ? ctx.editMessageText(message, options) : ctx.reply(message, options);
 }
 
-function openHomework(ctx, bookId, assignment) {
+function homeworkButton(bookId, assignment, label) {
   const book = MINI_APP_BOOKS[bookId];
   const url = new URL(book.url || HOMEWORK_URL);
   if (!book.url) url.searchParams.set("assignment", assignment);
+  return Markup.button.webApp(label, url.href);
+}
+
+function openHomework(ctx, bookId, assignment) {
+  const book = MINI_APP_BOOKS[bookId];
+  const label = bookId === "Durrell" ? "Durrell · Homework" : "Open chapter library";
   return ctx.reply("📚 " + book.title,
-    Markup.inlineKeyboard([[Markup.button.webApp("Open chapter library", url.href)]]));
+    Markup.inlineKeyboard([[homeworkButton(bookId, assignment, label)]]));
 }
 
 function isBooksBot(ctx) {
@@ -289,10 +295,9 @@ function showHomeworkHome(ctx) {
   if (ctx.chat?.type !== PRIVATE_CHAT) return;
 
   if (canIssueBookLinks(ctx)) {
-    const rows = Object.entries(privateBooks).map(([bookId, book]) => {
-      const url = new URL(HOMEWORK_URL);
-      url.searchParams.set("assignment", makeBookAssignment(ctx.from.id, bookId, ctx.state.botToken));
-      return [Markup.button.webApp(book.title + " · Homework", url.href)];
+    const rows = Object.entries(MINI_APP_BOOKS).map(([bookId, book]) => {
+      const label = (bookId === "Durrell" ? "Durrell" : book.title) + " · Homework";
+      return [homeworkButton(bookId, makeBookAssignment(ctx.from.id, bookId, ctx.state.botToken), label)];
     });
     return ctx.reply("HomeWorks\n\nOpen assignments and teacher reports. For a Narnia browser invitation, use /narniaweb followed by the student's name.",
       Markup.inlineKeyboard(rows));
